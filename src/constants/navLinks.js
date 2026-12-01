@@ -6,6 +6,7 @@ export const NAV_LINKS = [
   { id: 'seasons', label: 'المواسم والمجموعات', path: '/seasons' },
   { id: 'membership', label: 'العضوية والباقات', path: '/membership' },
 ];
+
 export const FOOTER_PLATFORM_LINKS = [
   { id: 'all-specialties', label: 'استعراض كافة التخصصات', path: '/skills' },
   { id: 'time-bank-ledger', label: 'دفتر حسابات الساعات', path: '/time-bank' },
@@ -27,6 +28,7 @@ export const FOOTER_CONTACT_ITEMS = [
     value: '+966 11 456 7890',
     href: 'tel:+966114567890',
     icon: 'Phone',
+    iconColor: '#0B2D7A',
   },
   {
     id: 'email',
@@ -34,6 +36,7 @@ export const FOOTER_CONTACT_ITEMS = [
     value: 'support@maharah.community',
     href: 'mailto:support@maharah.community',
     icon: 'Mail',
+    iconColor: '#F5A623',
   },
   {
     id: 'website',
@@ -41,5 +44,6 @@ export const FOOTER_CONTACT_ITEMS = [
     value: 'www.maharah.community',
     href: 'https://www.maharah.community',
     icon: 'Globe',
+    iconColor: '#EAB308',
   },
 ];

@@ -23,17 +23,28 @@ export default function Footer() {
         {/* القسم العلوي: 4 أعمدة */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-10">
 
-          {/* العمود 1: الشعار والوصف */}
+          {/* العمود 1: بطاقة الشعار مع SKILLINK ورحلتك تبدأ من هنا */}
           <div className="lg:col-span-3 flex flex-col items-start gap-4">
             <Link
               to="/"
-              className="bg-white rounded-xl px-3.5 py-2 inline-flex items-center shadow-sm"
+              className="bg-white rounded-2xl px-4 py-2.5 inline-flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow"
             >
               <img
                 src={logo}
                 alt="Skil-Link"
-                className="h-10 w-auto object-contain"
+                className="h-10 w-auto object-contain shrink-0"
               />
+              <div className="flex flex-col items-start leading-tight">
+                <span
+                  dir="ltr"
+                  className="text-xl font-extrabold tracking-wide text-[#0B2D7A]"
+                >
+                  SKILLINK
+                </span>
+                <span className="text-[11px] font-semibold text-[#0B2D7A]/85">
+                  رحلتك تبدأ من هنا
+                </span>
+              </div>
             </Link>
 
             <p className="text-xs leading-relaxed text-white/85 max-w-[230px]">
@@ -100,11 +111,14 @@ export default function Footer() {
                     className="flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-md bg-white text-[#0B2D7A] flex items-center justify-center shrink-0 group-hover:bg-[#FFC629] transition-colors">
+                      <span
+                        className="w-7 h-7 rounded-md bg-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
+                        style={{ color: item.iconColor }}
+                      >
                         <SkillLinkIcon
                           name={item.icon}
                           size={15}
-                          strokeWidth={2.2}
+                          strokeWidth={2.3}
                         />
                       </span>
                       <span className="text-xs font-medium text-white/90 group-hover:text-white">
@@ -132,11 +146,9 @@ export default function Footer() {
           </p>
 
           <div className="flex items-center gap-4">
-            <span className="text-xs text-white/80">
-              المجتمع التكافلي العربي المعرفي
-            </span>
 
-            <div className="flex items-center gap-3">
+
+            <div className="flex items-center gap-3.5">
               {SOCIAL_LINKS.map((social) => (
                 <a
                   key={social.id}
@@ -148,6 +160,9 @@ export default function Footer() {
                 </a>
               ))}
             </div>
+             <span className="text-xs text-[#FFC629]git add .">
+              المجتمع التكافلي العربي المعرفي
+            </span>
           </div>
         </div>
 
