@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* 1. تعريف الألوان والمسافات لـ Tailwind CSS v4 */
 @theme {
@@ -50,89 +51,79 @@
 
 /* 2. القيم الافتراضية (Light Mode + شاشات الموبايل) */
 :root {
-  /* ألوان الهوية الأساسية */
   --bg-neutral: #F4F0E2;
   --primary-blue: #0B2D7A;
   --secondary-blue: #7CC7FF;
   --accent-orange: #F5A623;
   --golden-yellow: #FFC629;
 
-  /* ألوان الهوية الأساسية بشفافية 80% */
   --primary-blue-80: #0B2D7ACC;
   --secondary-blue-80: #7CC7FFCC;
   --accent-orange-80: #F5A623CC;
   --golden-yellow-80: #FFC629CC;
 
-  /* ألوان الأسطح والبطاقات */
   --surface: #FAF8F2;
   --surface-elevated: #FFFFFF;
 
-  /* ألوان النصوص */
   --text-primary: #0B2D7A;
   --text-secondary: #2B4C7E;
   --text-muted: #5C7699;
   --ink-black: #111111;
 
-  /* ألوان الحدود */
   --border-subtle: #E2DCC8;
   --border-strong: #C9C1A8;
 
-  /* ألوان الحالة */
   --color-success: #1F8A5B;
   --color-warning: #FFC629;
   --color-error: #D94826;
   --color-info: #0B2D7A;
 
-  /* متغيرات المسافات والكونتينر (موبايل) */
-  --space-xs: 0.25rem;        /* 4px */
-  --space-sm: 0.5rem;         /* 8px */
-  --space-md: 1rem;           /* 16px */
-  --space-lg: 1.25rem;        /* 20px */
-  --space-xl: 1.75rem;        /* 28px */
-  --space-2xl: 2.5rem;        /* 40px */
-  --space-3xl: 3.5rem;        /* 56px */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.25rem;
+  --space-xl: 1.75rem;
+  --space-2xl: 2.5rem;
+  --space-3xl: 3.5rem;
 
-  --container-padding-x: 1rem;     /* 16px على الموبايل */
-  --container-max-width: 1440px;   /* مطابق لـ Max width في Figma */
-  --section-padding-y: 2.5rem;     /* 40px على الموبايل */
-  --section-gap: 2rem;             /* 32px */
-  --card-padding: 1.25rem;         /* 20px */
+  --container-padding-x: 1rem;
+  --container-max-width: 1440px;
+  --section-padding-y: 2.5rem;
+  --section-gap: 2rem;
+  --card-padding: 1.25rem;
 }
 
-/* شاشات التابلت والابتوب الصغيرة (من 640px فأعلى) */
 @media (min-width: 640px) {
   :root {
-    --space-lg: 1.5rem;            /* 24px */
-    --space-xl: 2rem;              /* 32px */
-    --space-2xl: 3rem;             /* 48px */
-    --space-3xl: 3.5rem;           /* 56px */
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 3.5rem;
 
-    --container-padding-x: 2rem;   /* 32px */
-    --section-padding-y: 3.5rem;   /* 56px */
-    --section-gap: 2.5rem;         /* 40px */
-    --card-padding: 1.5rem;        /* 24px */
+    --container-padding-x: 2rem;
+    --section-padding-y: 3.5rem;
+    --section-gap: 2.5rem;
+    --card-padding: 1.5rem;
   }
 }
 
-/* شاشات الديسكتوب واللابتوب (من 1024px فأعلى - مطابق لـ Figma) */
 @media (min-width: 1024px) {
   :root {
-    --container-padding-x: 4rem;   /* 64px مطابق لـ Padding Right/Left في Figma */
-    --container-max-width: 1440px; /* مطابق لـ Max width في Figma */
-    --section-padding-y: 5rem;     /* 80px مطابق لـ Padding Top/Bottom في Figma */
-    --section-gap: 3.5rem;         /* 56px مطابق لـ Gap في Figma */
-    --card-padding: 1.75rem;       /* 28px */
+    --container-padding-x: 4rem;
+    --container-max-width: 1440px;
+    --section-padding-y: 5rem;
+    --section-gap: 3.5rem;
+    --card-padding: 1.75rem;
   }
 }
 
-/* الشاشات الكبيرة والعريضة جداً (من 1536px / 2K / 4K) */
 @media (min-width: 1536px) {
   :root {
-    --container-padding-x: 4rem;   /* 64px */
+    --container-padding-x: 4rem;
     --container-max-width: 1536px;
-    --section-padding-y: 5.5rem;   /* 88px */
-    --section-gap: 3.5rem;         /* 56px */
-    --card-padding: 2rem;          /* 32px */
+    --section-padding-y: 5.5rem;
+    --section-gap: 3.5rem;
+    --card-padding: 2rem;
   }
 }
 

@@ -30,7 +30,7 @@ export const useThemeStore = create(
       },
     }),
     {
-      name: 'skillink-theme',
+      name: 'skillink-theme-v2',
       onRehydrateStorage: () => (state) => {
         if (state) applyThemeClass(state.theme);
       },

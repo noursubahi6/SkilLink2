@@ -1,6 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
-import HomePage from '../pages/HomePage';
+import HomePage from '../pages/home/HomePage';
 
 function PlaceholderPage({ title }) {
   return (
