@@ -1,6 +1,7 @@
 import  { useEffect } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { useThemeStore } from './store/useThemeStore';
+import AppRoutes from './routes/AppRoutes';
 
 export default function App() {
   const initTheme = useThemeStore((state) => state.initTheme);
@@ -11,13 +12,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-dvh bg-bg-neutral text-text-primary">
-        <div className="skillink-container py-section-y">
-          <h1 className="text-2xl font-bold text-primary-blue">
-            تم تأسيس بنية Skil-Link بنجاح
-          </h1>
-        </div>
-      </div>
+      <AppRoutes />
     </BrowserRouter>
   );
 }
