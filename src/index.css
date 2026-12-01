@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 /* 1. تعريف الألوان والمسافات لـ Tailwind CSS v4 */
 @theme {
@@ -35,7 +34,14 @@
   --color-error: var(--color-error);
   --color-info: var(--color-info);
 
-  /* مسافات الكونتينر والأقسام */
+  /* المسافات */
+  --spacing-xs: var(--space-xs);
+  --spacing-sm: var(--space-sm);
+  --spacing-md: var(--space-md);
+  --spacing-lg: var(--space-lg);
+  --spacing-xl: var(--space-xl);
+  --spacing-2xl: var(--space-2xl);
+  --spacing-3xl: var(--space-3xl);
   --spacing-container-x: var(--container-padding-x);
   --spacing-section-y: var(--section-padding-y);
   --spacing-card: var(--card-padding);
@@ -44,111 +50,121 @@
 
 /* 2. القيم الافتراضية (Light Mode + شاشات الموبايل) */
 :root {
-  --bg-neutral: #ffffff;
-  --primary-blue: #0b2d7a;
-  --secondary-blue: #7cc7ff;
-  --accent-orange: #f5a623;
-  --golden-yellow: #ffc629;
+  /* ألوان الهوية الأساسية */
+  --bg-neutral: #F5F9FE;
+  --primary-blue: #0B2D7A;
+  --secondary-blue: #7CC7FF;
+  --accent-orange: #F5A623;
+  --golden-yellow: #FFC629;
 
-  --primary-blue-80: #0b2d7acc;
-  --secondary-blue-80: #7cc7ffcc;
-  --accent-orange-80: #f5a623cc;
-  --golden-yellow-80: #ffc629cc;
+  /* ألوان الهوية الأساسية بشفافية 80% */
+  --primary-blue-80: #0B2D7ACC;
+  --secondary-blue-80: #7CC7FFCC;
+  --accent-orange-80: #F5A623CC;
+  --golden-yellow-80: #FFC629CC;
 
-  --surface: #faf8f2;
-  --surface-elevated: #ffffff;
+  /* ألوان الأسطح والبطاقات */
+  --surface: #FAF8F2;
+  --surface-elevated: #FFFFFF;
 
-  --text-primary: #0b2d7a;
-  --text-secondary: #253047;
+  /* ألوان النصوص */
+  --text-primary: #0B2D7A;
+  --text-secondary: #2B4C7E;
+  --text-muted: #5C7699;
   --ink-black: #111111;
-  --text-muted: #7b8495;
 
-  --border-subtle: #e2dcc8;
-  --border-strong: #c9c1a8;
+  /* ألوان الحدود */
+  --border-subtle: #E2DCC8;
+  --border-strong: #C9C1A8;
 
-  --color-success: #1f8a5b;
-  --color-warning: #ffc629;
-  --color-error: #d94826;
-  --color-info: #0b2d7a;
+  /* ألوان الحالة */
+  --color-success: #1F8A5B;
+  --color-warning: #FFC629;
+  --color-error: #D94826;
+  --color-info: #0B2D7A;
 
-  --space-xs: 0.25rem;
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 1.25rem;
-  --space-xl: 1.75rem;
-  --space-2xl: 2.5rem;
-  --space-3xl: 3.5rem;
+  /* متغيرات المسافات والكونتينر (موبايل) */
+  --space-xs: 0.25rem;        /* 4px */
+  --space-sm: 0.5rem;         /* 8px */
+  --space-md: 1rem;           /* 16px */
+  --space-lg: 1.25rem;        /* 20px */
+  --space-xl: 1.75rem;        /* 28px */
+  --space-2xl: 2.5rem;        /* 40px */
+  --space-3xl: 3.5rem;        /* 56px */
 
-  --container-padding-x: 1rem;
-  --container-max-width: 1440px;
-  --section-padding-y: 2.5rem;
-  --section-gap: 2rem;
-  --card-padding: 1.25rem;
+  --container-padding-x: 1rem;     /* 16px على الموبايل */
+  --container-max-width: 1440px;   /* مطابق لـ Max width في Figma */
+  --section-padding-y: 2.5rem;     /* 40px على الموبايل */
+  --section-gap: 2rem;             /* 32px */
+  --card-padding: 1.25rem;         /* 20px */
 }
 
+/* شاشات التابلت والابتوب الصغيرة (من 640px فأعلى) */
 @media (min-width: 640px) {
   :root {
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
-    --space-2xl: 3rem;
-    --space-3xl: 3.5rem;
+    --space-lg: 1.5rem;            /* 24px */
+    --space-xl: 2rem;              /* 32px */
+    --space-2xl: 3rem;             /* 48px */
+    --space-3xl: 3.5rem;           /* 56px */
 
-    --container-padding-x: 2rem;
-    --section-padding-y: 3.5rem;
-    --section-gap: 2.5rem;
-    --card-padding: 1.5rem;
+    --container-padding-x: 2rem;   /* 32px */
+    --section-padding-y: 3.5rem;   /* 56px */
+    --section-gap: 2.5rem;         /* 40px */
+    --card-padding: 1.5rem;        /* 24px */
   }
 }
 
+/* شاشات الديسكتوب واللابتوب (من 1024px فأعلى - مطابق لـ Figma) */
 @media (min-width: 1024px) {
   :root {
-    --container-padding-x: 4rem;
-    --container-max-width: 1440px;
-    --section-padding-y: 5rem;
-    --section-gap: 3.5rem;
-    --card-padding: 1.75rem;
+    --container-padding-x: 4rem;   /* 64px مطابق لـ Padding Right/Left في Figma */
+    --container-max-width: 1440px; /* مطابق لـ Max width في Figma */
+    --section-padding-y: 5rem;     /* 80px مطابق لـ Padding Top/Bottom في Figma */
+    --section-gap: 3.5rem;         /* 56px مطابق لـ Gap في Figma */
+    --card-padding: 1.75rem;       /* 28px */
   }
 }
 
+/* الشاشات الكبيرة والعريضة جداً (من 1536px / 2K / 4K) */
 @media (min-width: 1536px) {
   :root {
-    --container-padding-x: 4rem;
+    --container-padding-x: 4rem;   /* 64px */
     --container-max-width: 1536px;
-    --section-padding-y: 5.5rem;
-    --section-gap: 3.5rem;
-    --card-padding: 2rem;
+    --section-padding-y: 5.5rem;   /* 88px */
+    --section-gap: 3.5rem;         /* 56px */
+    --card-padding: 2rem;          /* 32px */
   }
 }
 
 /* 3. قيم الألوان لوضع Dark */
 .dark,
 :root[data-theme="dark"] {
-  --bg-neutral: #12121d;
-  --primary-blue: #4e79d6;
-  --secondary-blue: #2d5899;
-  --accent-orange: #ffbe3b;
-  --golden-yellow: #ffd14d;
+  --bg-neutral: #12121D;
+  --primary-blue: #4E79D6;
+  --secondary-blue: #2D5899;
+  --accent-orange: #FFBE3B;
+  --golden-yellow: #FFD14D;
 
-  --primary-blue-80: #4e79d6cc;
-  --secondary-blue-80: #2d5899cc;
-  --accent-orange-80: #ffbe3bcc;
-  --golden-yellow-80: #ffd14dcc;
+  --primary-blue-80: #4E79D6CC;
+  --secondary-blue-80: #2D5899CC;
+  --accent-orange-80: #FFBE3BCC;
+  --golden-yellow-80: #FFD14DCC;
 
-  --surface: #1c1c2b;
-  --surface-elevated: #26263a;
+  --surface: #1C1C2B;
+  --surface-elevated: #26263A;
 
-  --text-primary: #f4f0e2;
-  --text-secondary: #b8c4e0;
-  /* --text-muted: #7B8495; */
-  --ink-black: #f4f0e2;
+  --text-primary: #F4F0E2;
+  --text-secondary: #B8C4E0;
+  --text-muted: #7F8EAD;
+  --ink-black: #F4F0E2;
 
-  --border-subtle: #2e2e45;
+  --border-subtle: #2E2E45;
   --border-strong: #434363;
 
-  --color-success: #34b87e;
-  --color-warning: #ffd14d;
-  --color-error: #ff6b4a;
-  --color-info: #4e79d6;
+  --color-success: #34B87E;
+  --color-warning: #FFD14D;
+  --color-error: #FF6B4A;
+  --color-info: #4E79D6;
 }
 
 /* 4. قواعد أساسية لمنع التمدد الأفقي وضمان التجاوب */
@@ -162,14 +178,14 @@
 
   html {
     direction: rtl;
-    font-family: "Cairo", sans-serif;
+    font-family: 'Cairo', sans-serif;
     scroll-behavior: smooth;
     overflow-x: clip;
     max-width: 100%;
   }
 
   body {
-    /* background-color: var(--bg-neutral); */
+    background-color: var(--bg-neutral);
     color: var(--text-primary);
     margin: 0;
     padding: 0;
@@ -180,9 +196,7 @@
     overflow-x: clip;
     max-width: 100%;
     overflow-wrap: break-word;
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   img,
