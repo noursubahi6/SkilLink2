@@ -160,7 +160,7 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-             <span className="text-xs text-[#FFC629]git add .">
+             <span className="text-xs text-[#FFC629] ">
               المجتمع التكافلي العربي المعرفي
             </span>
           </div>

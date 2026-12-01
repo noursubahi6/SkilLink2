@@ -35,14 +35,7 @@
   --color-error: var(--color-error);
   --color-info: var(--color-info);
 
-  /* المسافات */
-  --spacing-xs: var(--space-xs);
-  --spacing-sm: var(--space-sm);
-  --spacing-md: var(--space-md);
-  --spacing-lg: var(--space-lg);
-  --spacing-xl: var(--space-xl);
-  --spacing-2xl: var(--space-2xl);
-  --spacing-3xl: var(--space-3xl);
+  /* مسافات الكونتينر والأقسام */
   --spacing-container-x: var(--container-padding-x);
   --spacing-section-y: var(--section-padding-y);
   --spacing-card: var(--card-padding);
