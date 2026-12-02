@@ -1,5 +1,6 @@
 import HeroSection from './components/HeroSection';
 import HowItWorksSection from './components/HowItWorksSection';
+import TargetAudienceSection from './components/TargetAudienceSection';
 import TimeBankSection from './components/TimeBankSection';
 
 export default function HomePage() {
@@ -8,6 +9,7 @@ export default function HomePage() {
       <HeroSection />
       <TimeBankSection />
       <HowItWorksSection />
+      <TargetAudienceSection />
     </div>
   );
 }
