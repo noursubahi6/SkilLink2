@@ -1,3 +1,4 @@
+import ActiveSeasonsSection from './components/ActiveSeasonsSection';
 import HeroSection from './components/HeroSection';
 import HowItWorksSection from './components/HowItWorksSection';
 import TargetAudienceSection from './components/TargetAudienceSection';
@@ -10,6 +11,7 @@ export default function HomePage() {
       <TimeBankSection />
       <HowItWorksSection />
       <TargetAudienceSection />
+      <ActiveSeasonsSection />
     </div>
   );
 }
