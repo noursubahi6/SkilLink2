@@ -34,10 +34,10 @@ export default function SectionHeader({
         </div>
       )}
 
-      {/* العنوان الرئيسي */}
+      {/* العنوان الرئيسي بخط Firjar (font-heading) */}
       <h2
         style={{ color: titleColor }}
-        className={`w-full font-extrabold tracking-tight break-normal whitespace-normal ${
+        className={`w-full font-heading font-bold tracking-tight break-normal whitespace-normal ${
           titleSizes[size] || titleSizes.md
         }`}
       >
@@ -45,7 +45,7 @@ export default function SectionHeader({
         {highlightText && (
           <span
             style={{ color: highlightColor }}
-            className={`${highlightBlock ? 'block mt-1.5' : 'inline mr-2'} ${
+            className={`font-heading ${highlightBlock ? 'block mt-1.5' : 'inline mr-2'} ${
               highlightUnderline
                 ? 'relative inline-block pb-1 after:content-[""] after:absolute after:bottom-0 after:right-0 after:left-0 after:h-[3px] after:bg-golden-yellow after:rounded-full'
                 : ''
@@ -56,10 +56,10 @@ export default function SectionHeader({
         )}
       </h2>
 
-      {/* النص الوصفي */}
+      {/* النص الوصفي بخط Cairo (font-sans) */}
       {description && (
         <p
-          className={`w-full mt-3.5 text-sm sm:text-[15px] xl:text-[17px] leading-[1.85] text-text-muted font-normal break-normal whitespace-normal ${
+          className={`w-full mt-3.5 font-sans text-sm sm:text-[15px] xl:text-[17px] leading-[1.85] text-text-muted font-normal break-normal whitespace-normal ${
             isRight ? 'max-w-[650px]' : 'max-w-[650px] mx-auto'
           }`}
         >

@@ -1,6 +1,30 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
+/* 1. تعريف خط Cairo من مجلد src/assets/fonts/cairo */
+@font-face {
+  font-family: 'Cairo';
+  src: url('./assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf') format('truetype');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 2. تعريف خط Firjar للعناوين من مجلد src/assets/fonts/firjar */
+@font-face {
+  font-family: 'Firjar';
+  src: url('./assets/fonts/firjar/Firjar-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 3. ربط الخطوط بمتغيرات Tailwind CSS v4 */
+@theme {
+  --font-sans: 'Cairo', sans-serif;
+  --font-heading: 'Firjar', 'Cairo', sans-serif;
+
+  /* ... اتركي باقي متغيرات الألوان والمسافات لديكِ كما هي ... */
+}
 /* 1. تعريف الألوان والمسافات لـ Tailwind CSS v4 */
 @theme {
   --color-bg-neutral: var(--bg-neutral);
@@ -162,17 +186,17 @@
 
   html {
     direction: rtl;
-    font-family: 'Cairo', sans-serif;
-    scroll-behavior: smooth;
+font-family: var(--font-sans);    scroll-behavior: smooth;
     overflow-x: clip;
     max-width: 100%;
   }
 
   body {
     background-color: var(--bg-neutral);
-    color: var(--text-primary);
+    /* color: var(--text-primary); */
     margin: 0;
     padding: 0;
+    font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.75;
     -webkit-font-smoothing: antialiased;

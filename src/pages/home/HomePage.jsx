@@ -1,4 +1,5 @@
 import HeroSection from './components/HeroSection';
+import HowItWorksSection from './components/HowItWorksSection';
 import TimeBankSection from './components/TimeBankSection';
 
 export default function HomePage() {
@@ -6,6 +7,7 @@ export default function HomePage() {
     <div className="w-full">
       <HeroSection />
       <TimeBankSection />
+      <HowItWorksSection />
     </div>
   );
 }
