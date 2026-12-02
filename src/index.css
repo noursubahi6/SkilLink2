@@ -44,7 +44,7 @@
 
 /* 2. القيم الافتراضية (Light Mode + شاشات الموبايل) */
 :root {
-  --bg-neutral: #F4F0E2;
+  --bg-neutral: #ffffff;
   --primary-blue: #0B2D7A;
   --secondary-blue: #7CC7FF;
   --accent-orange: #F5A623;

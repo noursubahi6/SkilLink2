@@ -9,7 +9,7 @@ import heroImg from '../../../assets/hero-exchange.png';
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-surface-elevated border-b border-border-subtle/60">
+    <section className="relative overflow-hidden bg-surface-elevated border-b border-border-subtle/60 shadow-[0_14px_34px_rgba(55,48,170,0.10)] mb-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 -right-20 w-[380px] h-[380px] rounded-full bg-secondary-blue/35 blur-[100px]"
