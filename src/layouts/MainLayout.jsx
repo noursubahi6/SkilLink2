@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
-import Header from './Header';
-import Footer from './Footer';
+import Header from '../components/shared/Header';
+import Footer from '../components/shared/Footer';
 
 export default function MainLayout() {
   return (
