@@ -1,4 +1,3 @@
-import React from 'react';
 import SkillLinkIcon from './SkillLinkIcon';
 
 export default function Eyebrow({
