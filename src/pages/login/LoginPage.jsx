@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
@@ -6,6 +6,7 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import SkillLinkIcon from "../../components/ui/SkillLinkIcon";
 import useLogin from "../../hooks/auth/useLogin";
+import { useAuthStore } from "../../store/useAuthStore";
 
 import LoginWelcome from "./components/LoginWelcome";
 import LoginInput from "./components/LoginInput";
@@ -14,8 +15,12 @@ import LoginBottom from "./components/LoginBottom";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitPressed, setIsSubmitPressed] = useState(false);
+
+  // المسار الذي كان يريد المستخدم دخوله (مثل /skills) أو /skills افتراضياً
+  const redirectTo = location.state?.from?.pathname || "/skills";
 
   const {
     register,
@@ -47,6 +52,11 @@ export default function LoginPage() {
             response?.data?.token ||
             response?.data?.accessToken;
 
+          const refreshToken =
+            response?.refreshToken || response?.data?.refreshToken;
+
+          const userObj = response?.user || response?.data?.user;
+
           if (token) {
             if (values.remember) {
               localStorage.setItem("token", token);
@@ -55,12 +65,24 @@ export default function LoginPage() {
             }
           }
 
-          const userObj = response?.user || response?.data?.user;
           if (userObj) {
             localStorage.setItem("user", JSON.stringify(userObj));
           }
 
-          navigate("/", { replace: true });
+          // حفظ الجلسة في Zustand store ليقرأها الهيدر و ProtectedRoute فوراً
+          const authState = useAuthStore.getState();
+          if (typeof authState.setAuth === "function") {
+            authState.setAuth({
+              user: userObj,
+              accessToken: token,
+              refreshToken,
+            });
+          } else if (typeof authState.login === "function") {
+            authState.login({ user: userObj, token });
+          }
+
+          // الانتقال إلى /skills (أو الصفحة المحمية التي جاء منها)
+          navigate(redirectTo, { replace: true });
         },
         onError: (err) => {
           console.error("Login failed:", err);

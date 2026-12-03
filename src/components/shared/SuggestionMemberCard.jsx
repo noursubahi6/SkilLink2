@@ -1,0 +1,97 @@
+import Button from "../ui/Button";
+
+export default function SuggestionMemberCard({ member }) {
+  const name = member.name || "عضو مهارة";
+  const avatarUrl = member.avatar;
+  const initial = name.trim().charAt(0) || "ع";
+  const score = Number(member.matchScore) || 90;
+
+  return (
+    <article
+      dir="rtl"
+      className="relative bg-surface-elevated border border-border-subtle rounded-[20px] pt-7 pb-5 px-5 flex flex-col justify-between gap-4 shadow-2xs mt-3"
+    >
+      {/* الكبسولة الصفراء العلوية المتداخلة مع إطار البطاقة كما في Figma */}
+      <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-golden-yellow/35 border border-golden-yellow/60 text-amber-900 font-sans text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
+        {member.badge || "تطابق من الجهتين"}
+      </span>
+
+      {/* الصورة والاسم والمهارات */}
+      <div className="flex flex-col items-center text-center gap-2">
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={name}
+            className="w-16 h-16 rounded-full object-cover border-2 border-surface shadow-xs"
+          />
+        ) : (
+          <div className="w-16 h-16 rounded-full bg-sky-100 text-primary-blue font-heading text-xl font-bold flex items-center justify-center">
+            {initial}
+          </div>
+        )}
+
+        <h3 className="font-heading text-lg font-extrabold text-text-primary m-0 mt-1">
+          {name}
+        </h3>
+
+        <div className="flex flex-col gap-2 w-full mt-1">
+          <div>
+            <span className="block font-sans text-[11px] text-text-muted">
+              يقدم
+            </span>
+            <p className="font-sans text-xs sm:text-sm font-bold text-text-primary m-0 mt-0.5">
+              {member.offers || "مهارة متنوعة"}
+            </p>
+          </div>
+
+          <div>
+            <span className="block font-sans text-[11px] text-text-muted">
+              يريد تعلم
+            </span>
+            <p className="font-sans text-xs sm:text-sm font-bold text-text-primary m-0 mt-0.5">
+              {member.wants || "مهارة جديدة"}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* شريط التوافق + الأزرار السفلية */}
+      <div className="flex flex-col gap-3 pt-1">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between text-xs font-sans">
+            <span className="text-text-muted font-medium">التوافق</span>
+            <strong className="text-text-primary">{score}%</strong>
+          </div>
+          <div
+            dir="ltr"
+            className="w-full h-1.5 rounded-full bg-border-subtle overflow-hidden"
+          >
+            <div
+              className="h-full rounded-full bg-primary-blue transition-all duration-300"
+              style={{ width: `${score}%` }}
+            />
+          </div>
+        </div>
+
+        {/* زرا البطاقة باستخدام Button المعتمد */}
+        <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <Button
+            to={`/users/${member.id}?request=true`}
+            size="sm"
+            className="w-full !rounded-xl !bg-primary-blue !text-white hover:opacity-90"
+          >
+            اطلب تبادلاً
+          </Button>
+
+          <Button
+            to={`/users/${member.id}`}
+            size="sm"
+            className="w-full !rounded-xl border border-border-strong !bg-surface-elevated !text-text-primary hover:!bg-surface"
+          >
+            عرض الملف
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}

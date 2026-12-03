@@ -1,12 +1,11 @@
 export const NAV_LINKS = [
   { id: 'home', label: 'الرئيسية', path: '/' },
-  { id: 'how-it-works', label: 'كيف يعمل؟', path: '/how-it-works' },
   { id: 'explore-skills', label: 'استكشاف المهارات', path: '/skills' },
+  { id: 'my-requests', label: 'طلباتي', path: '/my-requests' },
   { id: 'time-bank', label: 'بنك الساعات', path: '/time-bank' },
   { id: 'seasons', label: 'المواسم والمجموعات', path: '/seasons' },
   { id: 'membership', label: 'العضوية والباقات', path: '/membership' },
 ];
-
 export const FOOTER_PLATFORM_LINKS = [
   { id: 'all-specialties', label: 'استعراض كافة التخصصات', path: '/skills' },
   { id: 'time-bank-ledger', label: 'دفتر حسابات الساعات', path: '/time-bank' },
