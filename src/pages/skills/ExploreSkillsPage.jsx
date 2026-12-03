@@ -112,7 +112,7 @@ export default function ExploreSkillsPage() {
       primaryDescription,
       wantedSkills,
     });
-    navigate("/profile");
+  navigate("/dashboard");
   };
 
   if (isLoading) {

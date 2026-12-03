@@ -20,8 +20,7 @@ export default function LoginPage() {
   const [isSubmitPressed, setIsSubmitPressed] = useState(false);
 
   // المسار الذي كان يريد المستخدم دخوله (مثل /skills) أو /skills افتراضياً
-  const redirectTo = location.state?.from?.pathname || "/skills";
-
+const redirectTo = location.state?.from?.pathname || "/dashboard";
   const {
     register,
     handleSubmit,
