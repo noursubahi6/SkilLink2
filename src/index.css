@@ -1,9 +1,9 @@
 @import "tailwindcss";
-
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap");  
 /* 1. تعريف خط Cairo من مجلد src/assets/fonts/cairo */
 @font-face {
-  font-family: 'Cairo';
-  src: url('./assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf') format('truetype');
+  font-family: "Cairo";
+  src: url("./assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf") format("truetype");
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
@@ -11,8 +11,8 @@
 
 /* 2. تعريف خط Firjar للعناوين من مجلد src/assets/fonts/firjar */
 @font-face {
-  font-family: 'Firjar';
-  src: url('./assets/fonts/firjar/Firjar-Bold.ttf') format('truetype');
+  font-family: "Firjar";
+  src: url("./assets/fonts/firjar/Firjar-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -20,8 +20,8 @@
 
 /* 3. ربط الخطوط بمتغيرات Tailwind CSS v4 */
 @theme {
-  --font-sans: 'Cairo', sans-serif;
-  --font-heading: 'Firjar', 'Cairo', sans-serif;
+  --font-sans: "Cairo", sans-serif;
+  --font-heading: "Firjar", "Cairo", sans-serif;
 
   /* ... اتركي باقي متغيرات الألوان والمسافات لديكِ كما هي ... */
 }
@@ -69,31 +69,31 @@
 /* 2. القيم الافتراضية (Light Mode + شاشات الموبايل) */
 :root {
   --bg-neutral: #ffffff;
-  --primary-blue: #0B2D7A;
-  --secondary-blue: #7CC7FF;
-  --accent-orange: #F5A623;
-  --golden-yellow: #FFC629;
+  --primary-blue: #0b2d7a;
+  --secondary-blue: #7cc7ff;
+  --accent-orange: #f5a623;
+  --golden-yellow: #ffc629;
 
-  --primary-blue-80: #0B2D7ACC;
-  --secondary-blue-80: #7CC7FFCC;
-  --accent-orange-80: #F5A623CC;
-  --golden-yellow-80: #FFC629CC;
+  --primary-blue-80: #0b2d7acc;
+  --secondary-blue-80: #7cc7ffcc;
+  --accent-orange-80: #f5a623cc;
+  --golden-yellow-80: #ffc629cc;
 
-  --surface: #FAF8F2;
-  --surface-elevated: #FFFFFF;
+  --surface: #faf8f2;
+  --surface-elevated: #ffffff;
 
-  --text-primary: #0B2D7A;
-  --text-secondary: #2B4C7E;
-  --text-muted: #5C7699;
+  --text-primary: #0b2d7a;
+  --text-secondary: #2b4c7e;
+  --text-muted: #5c7699;
   --ink-black: #111111;
 
-  --border-subtle: #E2DCC8;
-  --border-strong: #C9C1A8;
+  --border-subtle: #e2dcc8;
+  --border-strong: #c9c1a8;
 
-  --color-success: #1F8A5B;
-  --color-warning: #FFC629;
-  --color-error: #D94826;
-  --color-info: #0B2D7A;
+  --color-success: #1f8a5b;
+  --color-warning: #ffc629;
+  --color-error: #d94826;
+  --color-info: #0b2d7a;
 
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -147,32 +147,32 @@
 /* 3. قيم الألوان لوضع Dark */
 .dark,
 :root[data-theme="dark"] {
-  --bg-neutral: #12121D;
-  --primary-blue: #4E79D6;
-  --secondary-blue: #2D5899;
-  --accent-orange: #FFBE3B;
-  --golden-yellow: #FFD14D;
+  --bg-neutral: #12121d;
+  --primary-blue: #4e79d6;
+  --secondary-blue: #2d5899;
+  --accent-orange: #ffbe3b;
+  --golden-yellow: #ffd14d;
 
-  --primary-blue-80: #4E79D6CC;
-  --secondary-blue-80: #2D5899CC;
-  --accent-orange-80: #FFBE3BCC;
-  --golden-yellow-80: #FFD14DCC;
+  --primary-blue-80: #4e79d6cc;
+  --secondary-blue-80: #2d5899cc;
+  --accent-orange-80: #ffbe3bcc;
+  --golden-yellow-80: #ffd14dcc;
 
-  --surface: #1C1C2B;
-  --surface-elevated: #26263A;
+  --surface: #1c1c2b;
+  --surface-elevated: #26263a;
 
-  --text-primary: #F4F0E2;
-  --text-secondary: #B8C4E0;
-  --text-muted: #7F8EAD;
-  --ink-black: #F4F0E2;
+  --text-primary: #f4f0e2;
+  --text-secondary: #b8c4e0;
+  --text-muted: #7f8ead;
+  --ink-black: #f4f0e2;
 
-  --border-subtle: #2E2E45;
+  --border-subtle: #2e2e45;
   --border-strong: #434363;
 
-  --color-success: #34B87E;
-  --color-warning: #FFD14D;
-  --color-error: #FF6B4A;
-  --color-info: #4E79D6;
+  --color-success: #34b87e;
+  --color-warning: #ffd14d;
+  --color-error: #ff6b4a;
+  --color-info: #4e79d6;
 }
 
 /* 4. قواعد أساسية لمنع التمدد الأفقي وضمان التجاوب */
@@ -186,7 +186,8 @@
 
   html {
     direction: rtl;
-font-family: var(--font-sans);    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
     overflow-x: clip;
     max-width: 100%;
   }
@@ -204,7 +205,9 @@ font-family: var(--font-sans);    scroll-behavior: smooth;
     overflow-x: clip;
     max-width: 100%;
     overflow-wrap: break-word;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
   }
 
   img,

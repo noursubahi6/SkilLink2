@@ -9,6 +9,8 @@ import MainLayout from "../components/layout/MainLayout";
 import AuthLayout from "../components/layout/AuthLayout";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import MemberHomePage from "../pages/memberHome/MemberHomePage";
+import DiscoverPartnersPage from "../pages/discover/DiscoverPartnersPage";
+import PublicProfilePage from "../pages/profile/PublicProfilePage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -22,23 +24,37 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        {/* صفحات عامة */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/how-it-works" element={<PlaceholderPage title="كيف يعمل؟" />} />
-        <Route path="/skills" element={<ExploreSkillsPage />} />
-        <Route path="/time-bank" element={<PlaceholderPage title="بنك الساعات" />} />
-        <Route path="/seasons" element={<PlaceholderPage title="المواسم والمجموعات" />} />
-        <Route path="/membership" element={<PlaceholderPage title="العضوية والباقات" />} />
-<Route path="/dashboard" element={<MemberHomePage />} />
 
-        {/* المسارات المحمية */}
+        <Route path="/how-it-works" element={<PlaceholderPage title="كيف يعمل؟" />} />
+
+        {/* صفحات تحتاج تسجيل الدخول */}
         <Route element={<ProtectedRoute />}>
+          <Route path="/skills" element={<ExploreSkillsPage />} />
+
+          <Route path="/my-requests" element={<PlaceholderPage title="طلباتي" />} />
+
+          <Route path="/time-bank" element={<PlaceholderPage title="بنك الساعات" />} />
+
+          <Route path="/seasons" element={<PlaceholderPage title="المواسم والمجموعات" />} />
+
+          <Route path="/membership" element={<PlaceholderPage title="العضوية والباقات" />} />
+
+          <Route path="/dashboard" element={<MemberHomePage />} />
+
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/users/:userId" element={<PublicProfilePage />} />
+          <Route path="/discover" element={<DiscoverPartnersPage />} />
+
           <Route path="/profile/edit" element={<ProfilePage initialEditMode={true} />} />
         </Route>
       </Route>
 
+      {/* صفحات تسجيل الدخول وإنشاء الحساب */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
+
         <Route path="/register" element={<RegisterPage />} />
       </Route>
     </Routes>

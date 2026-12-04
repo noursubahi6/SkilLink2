@@ -3,7 +3,6 @@ import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { NAV_LINKS } from "../../constants/navLinks";
 import { useThemeStore } from "../../store/useThemeStore";
 import { useAuthStore } from "../../store/useAuthStore";
-import Button from "../ui/Button";
 import SkillLinkIcon from "../ui/SkillLinkIcon";
 import logo from "../../assets/logo.svg";
 
@@ -17,6 +16,10 @@ export default function Header() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
 
+  // تحديد الصفحة الحالية
+  const isLoginPage = location.pathname === "/login";
+  const isRegisterPage = location.pathname === "/register";
+
   // قراءة التوكن من المتجر أو localStorage
   const storedToken =
     authState?.token ||
@@ -27,27 +30,33 @@ export default function Header() {
 
   const isLoggedIn = Boolean(authState?.isAuthenticated || storedToken);
 
-  // إغلاق قائمة البروفايل عند الضغط خارجها أو عند تغيير الصفحة
+  // إغلاق القوائم عند تغيير الصفحة
   useEffect(() => {
     setProfileMenuOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  // إغلاق قائمة البروفايل عند الضغط خارجها
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
         setProfileMenuOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
-  // دالة تسجيل الخروج: تحذف التوكن وتُرجع الهيدر لحالة الزائر
+  // تسجيل الخروج
   const handleLogout = () => {
     if (typeof authState?.logout === "function") {
       authState.logout();
     }
+
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("skillink_token");
@@ -56,6 +65,7 @@ export default function Header() {
     localStorage.removeItem("skillink-auth");
 
     setProfileMenuOpen(false);
+
     navigate("/login", { replace: true });
   };
 
@@ -65,6 +75,32 @@ export default function Header() {
     if (link.guestOnly && isLoggedIn) return false;
     return true;
   });
+
+  // تنسيق زر تسجيل الدخول
+  const loginButtonClass = `
+    h-[44px] px-5 rounded-[10px]
+    inline-flex items-center justify-center
+    text-sm font-bold border
+    transition-all duration-200 whitespace-nowrap
+    ${
+      isLoginPage
+        ? "bg-primary-blue text-white border-primary-blue"
+        : "bg-white text-primary-blue border-border-subtle hover:border-primary-blue/40 hover:bg-primary-blue/5"
+    }
+  `;
+
+  // تنسيق زر إنشاء الحساب
+  const registerButtonClass = `
+    h-[44px] px-6 rounded-[10px]
+    inline-flex items-center justify-center
+    text-sm font-bold border
+    transition-all duration-200 whitespace-nowrap
+    ${
+      isRegisterPage
+        ? "bg-primary-blue text-white border-primary-blue"
+        : "bg-white text-primary-blue border-border-subtle hover:border-primary-blue/40 hover:bg-primary-blue/5"
+    }
+  `;
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 w-full bg-surface-elevated border-b border-border-subtle shadow-[0_4px_20px_-4px_rgba(11,45,122,0.08)] transition-colors duration-200">
@@ -99,17 +135,18 @@ export default function Header() {
         <div className="hidden lg:flex items-center gap-3.5">
           {isLoggedIn ? (
             <>
-              {/* 1. أيقونة الجرس */}
+              {/* أيقونة الإشعارات */}
               <button
                 type="button"
                 aria-label="الإشعارات"
                 className="relative w-11 h-11 rounded-2xl flex items-center justify-center text-primary-blue hover:bg-secondary-blue/15 transition-colors cursor-pointer shrink-0"
               >
                 <SkillLinkIcon name="Bell" size={20} strokeWidth={2} />
+
                 <span className="w-2 h-2 rounded-full bg-golden-yellow absolute top-2.5 right-2.5" />
               </button>
 
-              {/* 2. زر تبديل الثيم */}
+              {/* زر تبديل الثيم */}
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -119,7 +156,7 @@ export default function Header() {
                 <SkillLinkIcon name={theme === "light" ? "Sun" : "Moon"} size={20} strokeWidth={2} />
               </button>
 
-              {/* 3. زر أيقونة الشخص مع القائمة المنسدلة */}
+              {/* أيقونة الشخص والقائمة المنسدلة */}
               <div className="relative" ref={profileMenuRef}>
                 <button
                   type="button"
@@ -131,7 +168,7 @@ export default function Header() {
                   <SkillLinkIcon name="User" size={20} strokeWidth={2} />
                 </button>
 
-                {/* القائمة المنسدلة (البروفايل / تسجيل الخروج) */}
+                {/* القائمة المنسدلة */}
                 {profileMenuOpen && (
                   <div className="absolute left-0 mt-2.5 w-48 bg-surface-elevated border border-border-subtle rounded-2xl shadow-lg py-2 z-50 flex flex-col">
                     <Link
@@ -168,6 +205,7 @@ export default function Header() {
             </>
           ) : (
             <>
+              {/* زر تبديل الثيم */}
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -177,22 +215,15 @@ export default function Header() {
                 <SkillLinkIcon name={theme === "light" ? "Sun" : "Moon"} size={20} strokeWidth={2} />
               </button>
 
+              {/* أزرار تسجيل الدخول وإنشاء الحساب */}
               <div className="flex items-center gap-3 xl:gap-4">
-                <Link
-                  to="/login"
-                  className="h-[44px] px-5 rounded-[10px] inline-flex items-center justify-center text-sm font-bold text-primary-blue border border-border-subtle hover:border-primary-blue/40 hover:bg-primary-blue/10 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
-                >
+                <Link to="/login" className={loginButtonClass}>
                   تسجيل الدخول
                 </Link>
 
-                <Button
-                  to="/register"
-                  variant="primary"
-                  size="md"
-                  className="h-[44px] px-6 rounded-[10px] font-bold hover:brightness-90 hover:-translate-y-0.5 active:translate-y-0 shadow-sm hover:shadow-md transition-all duration-200 whitespace-nowrap"
-                >
+                <Link to="/register" className={registerButtonClass}>
                   إنشاء حساب
-                </Button>
+                </Link>
               </div>
             </>
           )}
@@ -261,6 +292,7 @@ export default function Header() {
                   <SkillLinkIcon name="User" size={18} strokeWidth={2} />
                   <span>الملف الشخصي</span>
                 </Link>
+
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -275,19 +307,26 @@ export default function Header() {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 h-[42px] rounded-[10px] inline-flex items-center justify-center text-sm font-bold text-primary-blue border border-border-subtle hover:bg-primary-blue/10 transition-colors"
+                  className={`flex-1 h-[42px] rounded-[10px] inline-flex items-center justify-center text-sm font-bold border transition-all duration-200 ${
+                    isLoginPage
+                      ? "bg-primary-blue text-white border-primary-blue"
+                      : "bg-white text-primary-blue border-border-subtle"
+                  }`}
                 >
                   تسجيل الدخول
                 </Link>
-                <Button
+
+                <Link
                   to="/register"
-                  variant="primary"
-                  size="md"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 justify-center font-bold"
+                  className={`flex-1 h-[42px] rounded-[10px] inline-flex items-center justify-center text-sm font-bold border transition-all duration-200 ${
+                    isRegisterPage
+                      ? "bg-primary-blue text-white border-primary-blue"
+                      : "bg-white text-primary-blue border-border-subtle"
+                  }`}
                 >
                   إنشاء حساب
-                </Button>
+                </Link>
               </div>
             )}
           </div>
@@ -296,3 +335,4 @@ export default function Header() {
     </header>
   );
 }
+  

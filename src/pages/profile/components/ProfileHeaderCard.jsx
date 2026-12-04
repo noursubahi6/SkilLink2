@@ -1,17 +1,10 @@
 import { useRef } from "react";
-import {
-  Edit3,
-  Camera,
-  ShieldCheck,
-  Calendar,
-  ArrowLeftRight,
-  MapPin,
-  Clock,
-} from "lucide-react";
+import { Edit3, Camera, ShieldCheck, Calendar, ArrowLeftRight, MapPin, Clock } from "lucide-react";
 import Button from "../../../components/ui/Button";
 
 export default function ProfileHeaderCard({
   profile,
+  completedSwaps = 0,
   isEditing,
   formData,
   onChangeField,
@@ -21,8 +14,7 @@ export default function ProfileHeaderCard({
 }) {
   const fileInputRef = useRef(null);
 
-  const displayName =
-    (isEditing ? formData.name : profile?.name) || "ريم العلي";
+  const displayName = (isEditing ? formData.name : profile?.name) || "ريم العلي";
   const initialLetter = displayName.trim().charAt(0) || "ر";
 
   const formattedJoinDate = profile?.createdAt
@@ -31,8 +23,6 @@ export default function ProfileHeaderCard({
         year: "numeric",
       })
     : "نوفمبر 2024";
-
-  const completedSwaps = profile?.progress?.completedAsProvider ?? 3;
 
   return (
     <section
@@ -61,13 +51,10 @@ export default function ProfileHeaderCard({
                 <span>عضو موثوق</span>
               </span>
 
-              <h1 className="font-heading text-2xl font-bold text-primary-blue m-0">
-                {displayName}
-              </h1>
+              <h1 className="font-heading text-2xl font-bold text-primary-blue m-0">{displayName}</h1>
 
               <p className="font-sans text-sm text-text-secondary m-0 max-w-2xl leading-relaxed">
-                {profile?.bio ||
-                  "أعلّم الإنجليزية منذ سنوات وأحب الطبخ. أبحث عن من يساعدني في هويتي البصرية ويعلمني العود."}
+                {formData.bio || profile?.bio || "لا توجد نبذة تعريفية بعد."}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-sans text-text-muted">
@@ -75,31 +62,33 @@ export default function ProfileHeaderCard({
                   <Calendar className="w-3.5 h-3.5 text-primary-blue/70" />
                   انضم في {formattedJoinDate}
                 </span>
+
                 <span className="inline-flex items-center gap-1">
                   <ArrowLeftRight className="w-3.5 h-3.5 text-primary-blue/70" />
                   {completedSwaps} تبادلات مكتملة
                 </span>
+
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-primary-blue/70" />
-                  {profile?.location || "الرياض"}
+                  {profile?.location || "غير محدد"}
                 </span>
+
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-primary-blue/70" />
-                  متاح {profile?.weeklyHours || 5} ساعات أسبوعياً
+                  {profile?.hoursAvailable != null ? `الرصيد المتاح: ${profile.hoursAvailable} ساعة` : "غير محدد"}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* استدعاء كومبوننت Button */}
-       <Button
-  size="md"
-  onClick={onEnterEdit}
-  className="!rounded-xl border border-primary-blue/30 !bg-surface-elevated !text-primary-blue hover:!bg-primary-blue/5 shadow-2xs shrink-0 self-end md:self-center"
->
-  <Edit3 className="w-4 h-4" />
-  <span>تعديل الملف الشخصي</span>
-</Button>
+          <Button
+            size="md"
+            onClick={onEnterEdit}
+            className="!rounded-xl border border-primary-blue/30 !bg-surface-elevated !text-primary-blue hover:!bg-primary-blue/5 shadow-2xs shrink-0 self-end md:self-center"
+          >
+            <Edit3 className="w-4 h-4" />
+            <span>تعديل الملف الشخصي</span>
+          </Button>
         </div>
       ) : (
         /* ================== وضع التحرير ================== */
@@ -151,9 +140,7 @@ export default function ProfileHeaderCard({
 
           <div className="flex-1 w-full flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="font-sans text-xs font-bold text-primary-blue">
-                الاسم الكامل
-              </label>
+              <label className="font-sans text-xs font-bold text-primary-blue">الاسم الكامل</label>
               <input
                 type="text"
                 value={formData.name}
@@ -163,9 +150,7 @@ export default function ProfileHeaderCard({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="font-sans text-xs font-bold text-primary-blue">
-                نبذة تعريفية
-              </label>
+              <label className="font-sans text-xs font-bold text-primary-blue">نبذة تعريفية</label>
               <textarea
                 rows={3}
                 value={formData.bio}
@@ -176,9 +161,7 @@ export default function ProfileHeaderCard({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="font-sans text-xs font-bold text-primary-blue">
-                  المدينة
-                </label>
+                <label className="font-sans text-xs font-bold text-primary-blue">المدينة</label>
                 <input
                   type="text"
                   value={formData.location}
@@ -189,9 +172,7 @@ export default function ProfileHeaderCard({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-sans text-xs font-bold text-primary-blue">
-                  الساعات المتاحة أسبوعياً
-                </label>
+                <label className="font-sans text-xs font-bold text-primary-blue">الساعات المتاحة أسبوعياً</label>
                 <input
                   type="text"
                   value={formData.weeklyHours}
@@ -202,9 +183,7 @@ export default function ProfileHeaderCard({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-sans text-xs font-bold text-primary-blue">
-                  رقم الهاتف
-                </label>
+                <label className="font-sans text-xs font-bold text-primary-blue">رقم الهاتف</label>
                 <input
                   type="tel"
                   dir="ltr"

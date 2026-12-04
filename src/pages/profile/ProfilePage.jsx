@@ -1,7 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
+import { api } from "../../api/axios";
 import Button from "../../components/ui/Button";
 import { useMyProfile, useUpdateProfile, useUploadAvatar } from "../../hooks/user/useProfile";
+import { useMySkills, useSkillMutations } from "../../hooks/skills/useSkills";
 import ProfileHeaderCard from "./components/ProfileHeaderCard";
 import BadgesSidebarCard from "./components/BadgesSidebarCard";
 import OfferedSkillsSection from "./components/OfferedSkillsSection";
@@ -10,9 +13,31 @@ import ReviewsSection from "./components/ReviewsSection";
 import ConfirmSaveModal from "./components/ConfirmSaveModal";
 
 export default function ProfilePage({ initialEditMode = false }) {
-  const { data: apiProfile, isLoading } = useMyProfile();
+  const { data: apiProfile, isLoading: isProfileLoading } = useMyProfile();
+  const { data: apiSkills = [], isLoading: isSkillsLoading } = useMySkills();
+
+  // جلب قائمة الاتفاقيات لحساب إجمالي التبادلات المكتملة وساعات التقديم بدقة
+  const { data: agreementsList = [] } = useQuery({
+    queryKey: ["my-agreements"],
+    queryFn: async () => {
+      const { data } = await api.get("/agreements");
+      return data?.data?.items || data?.data || [];
+    },
+  });
+
+  // جلب تقييمات المستخدم لحساب المتوسط الحقيقي للشارات والرأس
+  const { data: ratingsData } = useQuery({
+    queryKey: ["user-ratings", apiProfile?.id],
+    enabled: Boolean(apiProfile?.id),
+    queryFn: async () => {
+      const { data } = await api.get(`/ratings/user/${apiProfile.id}`);
+      return data?.data || {};
+    },
+  });
+
   const updateProfileMutation = useUpdateProfile();
   const uploadAvatarMutation = useUploadAvatar();
+  const { addSkillMutation, editSkillMutation, removeSkillMutation } = useSkillMutations();
 
   const [isEditing, setIsEditing] = useState(initialEditMode);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
@@ -21,60 +46,77 @@ export default function ProfilePage({ initialEditMode = false }) {
     name: "",
     bio: "",
     location: "",
-    weeklyHours: "",
     phone: "",
   });
 
-  const [offeredSkills, setOfferedSkills] = useState([
-    {
-      id: 1,
-      title: "تعليم الإنجليزية",
-      description: "محادثة وقواعد للمبتدئين والمتوسطين",
-      isPrimary: true,
-    },
-    {
-      id: 2,
-      title: "الطبخ المنزلي",
-      description: "أطباق يومية وصحية",
-      isPrimary: false,
-    },
-    {
-      id: 3,
-      title: "الخياطة الأساسية",
-      description: "تعديل الملابس والغرز الأساسية",
-      isPrimary: false,
-    },
-  ]);
+  // حساب الاتفاقيات المكتملة وإجمالي التبادلات وساعات التقديم
+  const completedAgreements = useMemo(
+    () => (Array.isArray(agreementsList) ? agreementsList : []).filter((a) => a.status === "COMPLETED"),
+    [agreementsList],
+  );
 
-  const [wantedSkills, setWantedSkills] = useState(["الهوية البصرية", "العزف على العود", "الفرنسية"]);
+  const completedSwapsCount = completedAgreements.length;
+
+  const hoursProvidedCount = useMemo(
+    () =>
+      completedAgreements
+        .filter((a) => a.providerId === apiProfile?.id)
+        .reduce((sum, a) => sum + Number(a.hours || 0), 0),
+    [completedAgreements, apiProfile?.id],
+  );
+
+  const averageRatingValue = useMemo(() => {
+    if (ratingsData?.average != null) return Number(ratingsData.average);
+    const items = ratingsData?.items || ratingsData?.ratings || [];
+    if (!Array.isArray(items) || items.length === 0) return 0;
+    const total = items.reduce((sum, r) => sum + Number(r.stars || r.rating || 0), 0);
+    return total / items.length;
+  }, [ratingsData]);
+
+  const ratingsCountValue = useMemo(() => {
+    if (ratingsData?.meta?.total != null) return Number(ratingsData.meta.total);
+    const items = ratingsData?.items || ratingsData?.ratings || [];
+    return Array.isArray(items) ? items.length : 0;
+  }, [ratingsData]);
+
+  // تقسيم المهارات الحقيقية القادمة من GET /api/skills/me
+  const offeredSkills = useMemo(() => {
+    return apiSkills
+      .filter((s) => s.kind === "OFFER")
+      .map((s) => ({
+        id: s.id,
+        title: s.category?.name || s.name || "مهارة",
+        description: s.description || "",
+        isPrimary: Boolean(s.isPrimary),
+        categoryId: s.categoryId || s.category?.id,
+      }));
+  }, [apiSkills]);
+
+  const wantedSkills = useMemo(() => {
+    return apiSkills
+      .filter((s) => s.kind === "WANT")
+      .map((s) => ({
+        id: s.id,
+        name: s.description || s.category?.name || "مهارة",
+        categoryId: s.categoryId || s.category?.id,
+      }));
+  }, [apiSkills]);
+
+  // استخراج وصف المهارة الأساسية لعرضه تحت اسم المستخدم
+  const primaryBio = useMemo(() => {
+    const primary = offeredSkills.find((s) => s.isPrimary) || offeredSkills[0];
+    return apiProfile?.bio || primary?.description || "";
+  }, [apiProfile, offeredSkills]);
 
   useEffect(() => {
     if (!apiProfile) return;
-
     setFormData({
-      name: apiProfile.name || "ريم العلي",
-      bio:
-        apiProfile.bio || "أعلّم الإنجليزية منذ سنوات وأحب الطبخ. أبحث عن من يساعدني في هويتي البصرية ويعلمني العود.",
-      location: apiProfile.location || "الرياض",
-      weeklyHours: apiProfile.weeklyHours || "5 ساعات",
-      phone: apiProfile.phone || "+966 5X XXX XXXX",
+      name: apiProfile.name || "",
+      bio: primaryBio,
+      location: apiProfile.location || "",
+      phone: apiProfile.phone || "",
     });
-
-    if (Array.isArray(apiProfile.skills) && apiProfile.skills.length > 0) {
-      const offers = apiProfile.skills
-        .filter((s) => s.kind === "OFFER")
-        .map((s) => ({
-          id: s.id,
-          title: s.skill?.name || s.name || "مهارة",
-          description: s.description || "",
-          isPrimary: Boolean(s.isPrimary),
-        }));
-      const wants = apiProfile.skills.filter((s) => s.kind === "WANT").map((s) => s.skill?.name || s.name || "مهارة");
-
-      if (offers.length > 0) setOfferedSkills(offers);
-      if (wants.length > 0) setWantedSkills(wants);
-    }
-  }, [apiProfile]);
+  }, [apiProfile, primaryBio]);
 
   const handleFieldChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -82,21 +124,80 @@ export default function ProfilePage({ initialEditMode = false }) {
 
   const handleConfirmSave = async () => {
     try {
-      await updateProfileMutation.mutateAsync({
-        name: formData.name,
-        bio: formData.bio,
-        location: formData.location,
-        phone: formData.phone,
-      });
-    } catch {
-      // إغلاق وضع التحرير والإبقاء على التعديلات المعروضة
+      const payload = {
+        name: formData.name.trim(),
+      };
+
+      if (formData.location.trim()) {
+        payload.location = formData.location.trim();
+      }
+
+      // نرسل الهاتف فقط إذا قام المستخدم بتغييره عن القيمة المحفوظة
+      if (formData.phone.trim() && formData.phone.trim() !== (apiProfile?.phone || "")) {
+        payload.phone = formData.phone.trim();
+      }
+
+      await updateProfileMutation.mutateAsync(payload);
+
+      // إذا عدّل المستخدم النبذة، نحدّث وصف مهارته الأساسية في قاعدة البيانات
+      const primarySkill = offeredSkills.find((s) => s.isPrimary) || offeredSkills[0];
+      if (primarySkill && formData.bio !== primarySkill.description) {
+        await editSkillMutation.mutateAsync({
+          id: primarySkill.id,
+          description: formData.bio.trim(),
+        });
+      }
+    } catch (error) {
+      console.error("فشل تحديث الملف الشخصي:", error?.response?.data || error);
     } finally {
       setIsConfirmModalOpen(false);
       setIsEditing(false);
     }
   };
+  // إضافة مهارة تقدمها إلى قاعدة البيانات
+  const handleAddOfferedSkill = async (skill) => {
+    await addSkillMutation.mutateAsync({
+      categoryId: skill.categoryId || 1,
+      kind: "OFFER",
+      description: skill.description ? `${skill.title} - ${skill.description}` : skill.title,
+      isPrimary: offeredSkills.length === 0,
+    });
+  };
 
-  if (isLoading) {
+  // تعديل مهارة تقدمها في قاعدة البيانات
+  const handleEditOfferedSkill = async (idx, updated) => {
+    const target = offeredSkills[idx];
+    if (!target?.id) return;
+    await editSkillMutation.mutateAsync({
+      id: target.id,
+      description: updated.description || updated.title,
+    });
+  };
+
+  // حذف مهارة تقدمها من قاعدة البيانات
+  const handleDeleteOfferedSkill = async (idx) => {
+    const target = offeredSkills[idx];
+    if (!target?.id) return;
+    await removeSkillMutation.mutateAsync(target.id);
+  };
+
+  // إضافة مهارة تريد تعلمها إلى قاعدة البيانات
+  const handleAddWantedSkill = async (skillName) => {
+    await addSkillMutation.mutateAsync({
+      categoryId: 1,
+      kind: "WANT",
+      description: skillName,
+    });
+  };
+
+  // حذف مهارة تريد تعلمها من قاعدة البيانات
+  const handleRemoveWantedSkill = async (idx) => {
+    const target = wantedSkills[idx];
+    if (!target?.id) return;
+    await removeSkillMutation.mutateAsync(target.id);
+  };
+
+  if (isProfileLoading || isSkillsLoading) {
     return (
       <main dir="rtl" className="py-12 bg-bg-neutral min-h-screen flex items-center justify-center">
         <p className="font-sans text-sm text-text-secondary">جاري تحميل الملف الشخصي...</p>
@@ -124,6 +225,7 @@ export default function ProfilePage({ initialEditMode = false }) {
 
         <ProfileHeaderCard
           profile={apiProfile}
+          completedSwaps={completedSwapsCount}
           isEditing={isEditing}
           formData={formData}
           onChangeField={handleFieldChange}
@@ -137,53 +239,52 @@ export default function ProfilePage({ initialEditMode = false }) {
             <OfferedSkillsSection
               skills={offeredSkills}
               isEditing={isEditing}
-              onAddSkill={(skill) => setOfferedSkills((prev) => [...prev, skill])}
-              onDeleteSkill={(idx) => setOfferedSkills((prev) => prev.filter((_, i) => i !== idx))}
-              onEditSkill={(idx, updated) =>
-                setOfferedSkills((prev) => prev.map((item, i) => (i === idx ? updated : item)))
-              }
+              onAddSkill={handleAddOfferedSkill}
+              onDeleteSkill={handleDeleteOfferedSkill}
+              onEditSkill={handleEditOfferedSkill}
             />
 
             <WantedSkillsSection
-              wantedSkills={wantedSkills}
+              wantedSkills={wantedSkills.map((w) => w.name)}
               isEditing={isEditing}
-              onAddWanted={(name) => setWantedSkills((prev) => (prev.includes(name) ? prev : [...prev, name]))}
-              onRemoveWanted={(idx) => setWantedSkills((prev) => prev.filter((_, i) => i !== idx))}
+              onAddWanted={handleAddWantedSkill}
+              onRemoveWanted={handleRemoveWantedSkill}
             />
+
             <ReviewsSection
               userId={apiProfile?.id}
-              ratingAverage={apiProfile?.ratingAverage ?? 0}
-              ratingCount={apiProfile?.ratingCount ?? 0}
+              ratingAverage={averageRatingValue || apiProfile?.ratingAverage || 0}
+              ratingCount={ratingsCountValue || apiProfile?.ratingCount || 0}
             />
           </div>
 
           <div className="lg:col-span-4">
-            <BadgesSidebarCard profile={apiProfile} />
+            <BadgesSidebarCard
+              profile={apiProfile}
+              completedSwaps={completedSwapsCount}
+              hoursProvided={hoursProvidedCount}
+              averageRating={averageRatingValue}
+            />
           </div>
         </div>
 
-        {/* شريط أزرار الحفظ والإلغاء باستدعاء Button */}
         {isEditing && (
-          <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4">
-            <span className="font-sans text-xs text-text-muted">آخر حفظ قبل يومين</span>
+          <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-end gap-3">
+            <Button
+              size="md"
+              onClick={() => setIsEditing(false)}
+              className="!rounded-xl border border-border-strong !bg-surface-elevated !text-primary-blue hover:!bg-surface shadow-2xs"
+            >
+              إلغاء
+            </Button>
 
-            <div className="flex items-center gap-3">
-              <Button
-                size="md"
-                onClick={() => setIsEditing(false)}
-                className="!rounded-xl border border-border-strong !bg-surface-elevated !text-primary-blue hover:!bg-surface shadow-2xs"
-              >
-                إلغاء
-              </Button>
-
-              <Button
-                size="md"
-                onClick={() => setIsConfirmModalOpen(true)}
-                className="!rounded-xl !bg-primary-blue !text-white hover:opacity-90 shadow-xs"
-              >
-                حفظ التغييرات
-              </Button>
-            </div>
+            <Button
+              size="md"
+              onClick={() => setIsConfirmModalOpen(true)}
+              className="!rounded-xl !bg-primary-blue !text-white hover:opacity-90 shadow-xs"
+            >
+              حفظ التغييرات
+            </Button>
           </div>
         )}
       </div>
@@ -193,7 +294,7 @@ export default function ProfilePage({ initialEditMode = false }) {
         onClose={() => setIsConfirmModalOpen(false)}
         onConfirm={handleConfirmSave}
         offeredSkills={offeredSkills}
-        isSaving={updateProfileMutation.isPending}
+        isSaving={updateProfileMutation.isPending || editSkillMutation.isPending}
       />
     </main>
   );

@@ -54,27 +54,27 @@ export default function ConfirmSaveModal({
           </ul>
         </div>
 
-        {/* استدعاء كومبوننت Button للأزرار السفلية */}
-        <div className="w-full flex items-center gap-3 pt-1">
-          <Button
-            size="md"
-            disabled={isSaving}
-            onClick={onConfirm}
-            className="flex-1 bg-primary-blue text-white hover:opacity-90"
-          >
-            <Check className="w-4 h-4" />
-            <span>{isSaving ? "جاري الحفظ..." : "نعم، تأكيد الحفظ"}</span>
-          </Button>
+      {/* الأزرار السفلية */}
+<div className="w-full flex items-center gap-3 pt-2">
+  <Button
+    size="md"
+    disabled={isSaving}
+    onClick={onConfirm}
+    className="flex-1 !rounded-xl !bg-primary-blue !text-white font-bold hover:opacity-90 shadow-xs"
+  >
+    <Check className="w-4 h-4 shrink-0" />
+    <span>{isSaving ? "جاري الحفظ..." : "نعم، تأكيد الحفظ"}</span>
+  </Button>
 
-          <Button
-            size="md"
-            disabled={isSaving}
-            onClick={onClose}
-            className="border border-border-subtle bg-surface-elevated text-text-secondary hover:bg-surface"
-          >
-            متابعة التعديل
-          </Button>
-        </div>
+  <Button
+    size="md"
+    disabled={isSaving}
+    onClick={onClose}
+    className="!rounded-xl border border-border-strong !bg-surface-elevated !text-primary-blue font-bold hover:!bg-surface px-5 shrink-0"
+  >
+    متابعة التعديل
+  </Button>
+</div>
       </div>
     </div>
   );

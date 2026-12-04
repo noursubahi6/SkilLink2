@@ -72,7 +72,7 @@ export default function MemberHomePage() {
               </Button>
 
               <Button
-                to="/skills"
+                to="/discover"
                 size="md"
                 className="!rounded-xl border border-primary-blue/30 !bg-surface-elevated !text-primary-blue hover:!bg-primary-blue/5"
               >
