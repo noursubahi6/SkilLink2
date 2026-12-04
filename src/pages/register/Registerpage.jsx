@@ -72,23 +72,19 @@ export default function RegisterPage() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="w-[83vw] max-w-[1120px] max-sm:w-[calc(100vw-32px)] mx-auto"
+      className="w-[83vw] max-w-[1120px] max-sm:w-[calc(100vw-32px)] mx-auto py-8 sm:py-12"
+      dir="rtl"
     >
       <Card
         variant="elevated"
         size="lg"
-        className="w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px]"
-        style={{
-          backgroundColor: "#FFFFFF",
-          border: "1px solid #E9EEF5",
-          boxShadow: "0 4px 12px rgba(20, 43, 80, 0.18)",
-        }}
+        className="w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px] !bg-surface-elevated !border !border-border-subtle !shadow-md"
       >
         <div className="flex justify-start mb-3">
           <Eyebrow
             color="var(--golden-yellow)"
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--surface)",
               boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
               borderRadius: "30px",
               padding: "7px 15px",
@@ -99,26 +95,18 @@ export default function RegisterPage() {
               className="inline-block w-[6px] h-[6px] rounded-full shrink-0"
               style={{ backgroundColor: "var(--golden-yellow)" }}
             />
-            <span style={{ color: "var(--golden-yellow)" }}>
-              انضم إلى مجتمع التكافل المعرفي التشاركي
-            </span>
+            <span style={{ color: "var(--golden-yellow)" }}>انضم إلى مجتمع التكافل المعرفي التشاركي</span>
           </Eyebrow>
         </div>
 
-        <div
-          className="text-right flex flex-col"
-          style={{ gap: "8px", marginBottom: "24px" }}
-        >
+        <div className="text-right flex flex-col" style={{ gap: "8px", marginBottom: "24px" }}>
           <h1
             className="text-[26px] sm:text-[30px] font-extrabold m-0 leading-tight"
             style={{ color: "var(--primary-blue)" }}
           >
             إنشاء حساب جديد
           </h1>
-          <p
-            className="text-xs sm:text-sm m-0 leading-relaxed"
-            style={{ color: "var(--text-muted)" }}
-          >
+          <p className="text-xs sm:text-sm m-0 leading-relaxed" style={{ color: "var(--text-muted)" }}>
             سجّل وابدأ رحلة تبادل المهارات والخبرات بلا وساطة مالية - ساعتك هي عملتك الحقيقة.
           </p>
         </div>
@@ -126,15 +114,7 @@ export default function RegisterPage() {
         {isError && (
           <div
             role="alert"
-            className="text-xs sm:text-sm font-medium border text-right"
-            style={{
-              marginBottom: "16px",
-              padding: "10px 14px",
-              borderRadius: "8px",
-              borderColor: "var(--color-error)",
-              color: "var(--color-error)",
-              backgroundColor: "#FFF8F8",
-            }}
+            className="mb-4 rounded-lg border border-error bg-error/10 text-error px-3 py-2 text-right text-xs sm:text-sm font-medium"
           >
             {serverErrorMessage}
           </div>
@@ -143,15 +123,7 @@ export default function RegisterPage() {
         {isSuccess && (
           <div
             role="status"
-            className="text-xs sm:text-sm font-medium border text-right"
-            style={{
-              marginBottom: "16px",
-              padding: "10px 14px",
-              borderRadius: "8px",
-              borderColor: "var(--color-success)",
-              color: "var(--color-success)",
-              backgroundColor: "#F2FBF6",
-            }}
+            className="mb-4 rounded-lg border border-success bg-success/10 text-success px-3 py-2 text-right text-xs sm:text-sm font-medium"
           >
             <p className="m-0">{successMessage}</p>
             <Link
@@ -164,12 +136,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex flex-col"
-          style={{ gap: "22px" }}
-        >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col" style={{ gap: "22px" }}>
           <RegisterInput
             id="name"
             label="الاسم الكامل"
@@ -235,10 +202,7 @@ export default function RegisterPage() {
             setShowConfirmPassword={setShowConfirmPassword}
           />
 
-          <TermsCheckbox
-            register={register}
-            error={errors.terms?.message}
-          />
+          <TermsCheckbox register={register} error={errors.terms?.message} />
 
           <RegisterButton isPending={isPending} />
         </form>

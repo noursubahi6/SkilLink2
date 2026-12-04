@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Edit3, Camera, ShieldCheck, Calendar, ArrowLeftRight, MapPin, Clock } from "lucide-react";
+import { Edit3, Camera, ShieldCheck, User, Calendar, ArrowLeftRight, MapPin, Clock } from "lucide-react";
 import Button from "../../../components/ui/Button";
 
 export default function ProfileHeaderCard({
@@ -17,6 +17,8 @@ export default function ProfileHeaderCard({
   const displayName = (isEditing ? formData.name : profile?.name) || "ريم العلي";
   const initialLetter = displayName.trim().charAt(0) || "ر";
 
+  const isPremium = Boolean(profile?.untilPremium && new Date(profile.untilPremium) > new Date());
+
   const formattedJoinDate = profile?.createdAt
     ? new Date(profile.createdAt).toLocaleDateString("ar-EG", {
         month: "long",
@@ -30,7 +32,6 @@ export default function ProfileHeaderCard({
       className="bg-surface-elevated border border-border-subtle rounded-[16px] p-6 sm:p-8 shadow-[0_2px_10px_rgba(20,43,80,0.04)]"
     >
       {!isEditing ? (
-        /* ================== وضع العرض ================== */
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             {profile?.avatarUrl ? (
@@ -46,10 +47,17 @@ export default function ProfileHeaderCard({
             )}
 
             <div className="flex flex-col gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-secondary-blue/20 text-primary-blue px-3 py-1 rounded-full text-xs font-bold w-fit">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>عضو موثوق</span>
-              </span>
+              {isPremium ? (
+                <span className="inline-flex items-center gap-1.5 bg-secondary-blue/20 text-primary-blue px-3 py-1 rounded-full text-xs font-bold w-fit">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>عضو موثوق</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 bg-surface border border-border-subtle text-text-muted px-3 py-1 rounded-full text-xs font-bold w-fit">
+                  <User className="w-3.5 h-3.5" />
+                  <span>عضو مجاني</span>
+                </span>
+              )}
 
               <h1 className="font-heading text-2xl font-bold text-primary-blue m-0">{displayName}</h1>
 
@@ -91,7 +99,6 @@ export default function ProfileHeaderCard({
           </Button>
         </div>
       ) : (
-        /* ================== وضع التحرير ================== */
         <div className="flex flex-col lg:flex-row items-start gap-6">
           <div className="flex flex-col items-center gap-2 shrink-0 self-center lg:self-start">
             <div className="relative">

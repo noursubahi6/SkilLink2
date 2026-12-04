@@ -6,36 +6,18 @@ import ActiveAgreementCard from "../../components/shared/ActiveAgreementCard";
 import PendingRequestCard from "../../components/shared/PendingRequestCard";
 import SuggestionMemberCard from "../../components/shared/SuggestionMemberCard";
 import { useMemberProfile } from "../../hooks/dashboard/useMemberProfile";
-import { useHoursBalance } from "../../hooks/dashboard/useHoursBalance";
-import {
-  useActiveAgreements,
-  useConfirmAgreement,
-} from "../../hooks/dashboard/useActiveAgreements";
+import { useActiveAgreements, useConfirmAgreement } from "../../hooks/dashboard/useActiveAgreements";
 import { usePendingRequests } from "../../hooks/dashboard/usePendingRequests";
 import { useBestSuggestions } from "../../hooks/dashboard/useBestSuggestions";
 
 export default function MemberHomePage() {
   const { data: user, isLoading: isUserLoading } = useMemberProfile();
-  const {
-    data: hours = { total: 0, reserved: 0, available: 0 },
-    isLoading: isHoursLoading,
-  } = useHoursBalance();
-  const {
-    data: agreements = [],
-    isLoading: isAgreementsLoading,
-  } = useActiveAgreements(1, 5);
-  const {
-    data: requests = [],
-    isLoading: isRequestsLoading,
-  } = usePendingRequests(1, 5);
-  const {
-    data: matches = [],
-    isLoading: isMatchesLoading,
-  } = useBestSuggestions(1, 3);
+  const { data: agreements = [], isLoading: isAgreementsLoading } = useActiveAgreements(1, 5);
+  const { data: requests = [], isLoading: isRequestsLoading } = usePendingRequests(1, 5);
+  const { data: matches = [], isLoading: isMatchesLoading } = useBestSuggestions(1, 3);
 
   const confirmAgreementMutation = useConfirmAgreement();
 
-  const isHeaderLoading = isUserLoading || isHoursLoading;
   const firstName = user?.name?.trim()?.split(" ")?.[0] || "عضو مهارة";
 
   return (
@@ -50,23 +32,15 @@ export default function MemberHomePage() {
             </span>
 
             <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-primary-blue m-0 leading-tight">
-              أهلاً بعودتك يا{" "}
-              <span className="text-golden-yellow">
-                {isHeaderLoading ? "..." : firstName}
-              </span>
+              أهلاً بعودتك يا <span className="text-golden-yellow">{isUserLoading ? "..." : firstName}</span>
             </h1>
 
             <p className="font-sans text-xs sm:text-sm text-text-secondary max-w-xl m-0 leading-relaxed">
-              وقتك له قيمة عند غيرك؛ ابدأ تبادلاً جديداً اليوم فربما تجد من يحتاج
-              مهارتك ويقدم لك ما تتمناه.
+              وقتك له قيمة عند غيرك؛ ابدأ تبادلاً جديداً اليوم فربما تجد من يحتاج مهارتك ويقدم لك ما تتمناه.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button
-                to="/skills"
-                size="md"
-                className="!rounded-xl !bg-primary-blue !text-white hover:opacity-90"
-              >
+              <Button to="/skills" size="md" className="!rounded-xl !bg-primary-blue !text-on-primary hover:opacity-90">
                 <Search className="w-4 h-4" />
                 <span>استكشف المهارات</span>
               </Button>
@@ -83,12 +57,8 @@ export default function MemberHomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <HoursBalanceCard
-              available={hours.available}
-              reserved={hours.reserved}
-              total={hours.total}
-              historyTo="/hours-bank"
-            />
+            {/* الكارت يجلب بياناته بنفسه */}
+            <HoursBalanceCard />
           </div>
         </section>
 
@@ -97,9 +67,7 @@ export default function MemberHomePage() {
           {/* الاتفاقيات النشطة */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-lg font-bold text-primary-blue m-0">
-                الاتفاقيات النشطة
-              </h2>
+              <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الاتفاقيات النشطة</h2>
               <Link
                 to="/requests"
                 className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
@@ -118,11 +86,7 @@ export default function MemberHomePage() {
                 <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
                   لا توجد اتفاقيات نشطة حالياً. ابدأ بطلب تبادل مهارة من الأعضاء!
                 </p>
-                <Button
-                  to="/skills"
-                  size="sm"
-                  className="!rounded-xl !bg-primary-blue !text-white"
-                >
+                <Button to="/skills" size="sm" className="!rounded-xl !bg-primary-blue !text-on-primary">
                   استكشف المهارات الآن
                 </Button>
               </div>
@@ -143,9 +107,7 @@ export default function MemberHomePage() {
           {/* الطلبات المعلقة */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-lg font-bold text-primary-blue m-0">
-                الطلبات المعلقة
-              </h2>
+              <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الطلبات المعلقة</h2>
               <Link
                 to="/requests"
                 className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
@@ -179,9 +141,7 @@ export default function MemberHomePage() {
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-heading text-xl font-bold text-primary-blue m-0">
-                أفضل اقتراحاتك
-              </h2>
+              <h2 className="font-heading text-xl font-bold text-primary-blue m-0">أفضل اقتراحاتك</h2>
               <p className="font-sans text-xs text-text-secondary m-0 mt-0.5">
                 أشخاص يقدمون ما تريد تعلمه ويتطلعون لمهارتك الآن
               </p>
@@ -205,11 +165,7 @@ export default function MemberHomePage() {
               <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
                 لا توجد اقتراحات مطابقة حالياً. أضف المزيد من مهاراتك أو استكشف أعضاء المجتمع!
               </p>
-              <Button
-                to="/skills"
-                size="sm"
-                className="!rounded-xl !bg-primary-blue !text-white"
-              >
+              <Button to="/skills" size="sm" className="!rounded-xl !bg-primary-blue !text-on-primary">
                 استكشف الأعضاء والمهارات
               </Button>
             </div>

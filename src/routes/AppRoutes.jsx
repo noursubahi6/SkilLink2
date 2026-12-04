@@ -11,6 +11,10 @@ import ProtectedRoute from "../components/auth/ProtectedRoute";
 import MemberHomePage from "../pages/memberHome/MemberHomePage";
 import DiscoverPartnersPage from "../pages/discover/DiscoverPartnersPage";
 import PublicProfilePage from "../pages/profile/PublicProfilePage";
+import SwapsRequestsPage from "../pages/requests/SwapsRequestsPage";
+import AgreementDetailPage from "../pages/requests/AgreementDetailPage";
+import DisputeDetailPage from "../pages/requests/DisputeDetailPage";
+import PlansAndMembershipsPage from "../pages/membership/PlansAndMembershipsPage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -32,17 +36,17 @@ export default function AppRoutes() {
         {/* صفحات تحتاج تسجيل الدخول */}
         <Route element={<ProtectedRoute />}>
           <Route path="/skills" element={<ExploreSkillsPage />} />
-
-          <Route path="/my-requests" element={<PlaceholderPage title="طلباتي" />} />
-
+          <Route path="/disputes" element={<DisputeDetailPage />} />
+          <Route path="/disputes/:disputeId" element={<DisputeDetailPage />} />
+          <Route path="/requests" element={<SwapsRequestsPage />} />
           <Route path="/time-bank" element={<PlaceholderPage title="بنك الساعات" />} />
 
           <Route path="/seasons" element={<PlaceholderPage title="المواسم والمجموعات" />} />
 
-          <Route path="/membership" element={<PlaceholderPage title="العضوية والباقات" />} />
+          <Route path="/membership" element={<PlansAndMembershipsPage />} />
 
           <Route path="/dashboard" element={<MemberHomePage />} />
-
+          <Route path="/agreements/:agreementId" element={<AgreementDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/users/:userId" element={<PublicProfilePage />} />
           <Route path="/discover" element={<DiscoverPartnersPage />} />

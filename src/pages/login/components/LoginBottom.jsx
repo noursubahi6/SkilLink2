@@ -25,7 +25,7 @@ export default function LoginBottom() {
       <div
         className="mt-[25px] flex flex-wrap items-center justify-center gap-[7px] border-t pt-[18px] text-center text-[10px] sm:text-xs"
         style={{
-          borderColor: "#EEF1F6",
+          borderColor: "var(--border-subtle)",
           color: "var(--text-muted)",
         }}
       >

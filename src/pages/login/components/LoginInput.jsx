@@ -33,10 +33,10 @@ export default function LoginInput({
           placeholder={placeholder}
           autoComplete={autoComplete}
           {...registration}
-          className="w-full h-[35px] border text-right text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-100"
+          className="w-full h-[38px] border text-right text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-500/20 placeholder:text-[var(--text-muted)]"
           style={{
-            backgroundColor: "#FFFFFF",
-            borderColor: error ? "var(--color-error)" : "#DFE6F0",
+            backgroundColor: "var(--surface)",
+            borderColor: error ? "var(--color-error)" : "var(--border-subtle)",
             color: "var(--text-primary)",
             paddingInlineStart: isPassword ? "45px" : "14px",
             paddingInlineEnd: "38px",

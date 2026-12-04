@@ -1,0 +1,223 @@
+import { useNavigate } from "react-router-dom";
+import { Clock, Calendar, MapPin, CheckCircle2, XCircle, Hourglass, Sparkles, ArrowUpLeft } from "lucide-react";
+
+const getPartnerInfo = (req) => {
+  const partner = req?.provider || req?.receiver || req?.targetUser || req?.user || {};
+
+  const name = partner?.name || partner?.fullName || req?.providerName || req?.receiverName || "مستخدم Skillink";
+
+  const bio = partner?.bio || partner?.about || partner?.headline || req?.providerBio || req?.bio || "";
+
+  const avatarUrl = partner?.avatarUrl || partner?.avatar || "";
+  const location = partner?.location || "";
+
+  return { name, bio, avatarUrl, location };
+};
+
+const getSkillLabel = (req) =>
+  req?.skill?.description || req?.skill?.title || req?.skill?.name || req?.skill?.category?.name || "مهارة متبادلة";
+
+const formatArabicDayLabel = (rawDate) => {
+  if (!rawDate) return "اليوم";
+  const dateObj = new Date(rawDate);
+  if (Number.isNaN(dateObj.getTime())) return "اليوم";
+
+  const now = new Date();
+  const isToday =
+    dateObj.getFullYear() === now.getFullYear() &&
+    dateObj.getMonth() === now.getMonth() &&
+    dateObj.getDate() === now.getDate();
+
+  if (isToday) return "اليوم";
+
+  return dateObj.toLocaleDateString("ar-EG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+const getOfferSummary = (req) => {
+  const offer = req?.offer || {};
+  const hours = offer?.hours ?? req?.offeredHours ?? req?.hours ?? 2;
+
+  const rawDeliveryDate = offer?.deliveryDate || req?.offeredDeliveryDate || req?.deliveryDate || "";
+
+  const deliveryType = offer?.deliveryType || req?.offeredDeliveryType || req?.deliveryType || "ONLINE";
+
+  const formattedDate = rawDeliveryDate
+    ? new Date(rawDeliveryDate).toLocaleDateString("ar-EG", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "موعد مرن";
+
+  const deliveryTypeLabel = deliveryType === "IN_PERSON" ? "شخصياً" : "عبر الإنترنت";
+
+  return { hours, formattedDate, deliveryTypeLabel };
+};
+
+export default function SentRequestsTab({ requests, isLoading }) {
+  const navigate = useNavigate();
+
+  if (isLoading) {
+    return <p className="text-center text-xs text-text-muted py-8">جاري تحميل الطلبات الصادرة...</p>;
+  }
+
+  if (!requests.length) {
+    return (
+      <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center text-xs text-text-muted shadow-2xs">
+        لم تقم بإرسال أي طلبات تبادل بعد.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {requests.map((req) => {
+        const { name, bio, avatarUrl, location } = getPartnerInfo(req);
+        const skillLabel = getSkillLabel(req);
+        const dayLabel = formatArabicDayLabel(req.createdAt);
+        const { hours, formattedDate, deliveryTypeLabel } = getOfferSummary(req);
+        const initial = name.trim().charAt(0) || "م";
+        const status = (req.status || "PENDING").toUpperCase();
+
+        const isAccepted = status === "ACCEPTED" || status === "APPROVED";
+        const targetAgreementId = req?.agreement?.id || req?.agreementId || req?.id;
+
+        const handleCardClick = () => {
+          if (isAccepted && targetAgreementId) {
+            navigate(`/agreements/${targetAgreementId}`);
+          }
+        };
+
+        let statusBadge = (
+          <span className="inline-flex items-center gap-1 font-sans text-[11px] font-bold text-amber-900 bg-golden-yellow/25 px-3 py-1 rounded-full shrink-0">
+            <Hourglass className="w-3.5 h-3.5" />
+            <span>قيد الانتظار</span>
+          </span>
+        );
+
+        if (isAccepted) {
+          statusBadge = (
+            <span className="inline-flex items-center gap-1 font-sans text-[11px] font-bold text-success bg-success/15 px-3 py-1 rounded-full shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>تم قبول العرض</span>
+            </span>
+          );
+        } else if (status === "REJECTED" || status === "DECLINED") {
+          statusBadge = (
+            <span className="inline-flex items-center gap-1 font-sans text-[11px] font-bold text-error bg-error/15 px-3 py-1 rounded-full shrink-0">
+              <XCircle className="w-3.5 h-3.5" />
+              <span>تم رفض العرض</span>
+            </span>
+          );
+        }
+
+        return (
+          <div
+            key={req.id}
+            onClick={handleCardClick}
+            role={isAccepted ? "button" : undefined}
+            tabIndex={isAccepted ? 0 : undefined}
+            onKeyDown={(e) => {
+              if (isAccepted && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                handleCardClick();
+              }
+            }}
+            className={`bg-surface-elevated border border-border-subtle rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs transition-all ${
+              isAccepted ? "cursor-pointer hover:border-primary-blue/50 hover:shadow-md group" : ""
+            }`}
+          >
+            <div className="flex flex-col gap-3">
+              {/* الاسم، التاريخ، وحالة الطلب */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={name}
+                      className="w-12 h-12 rounded-full object-cover border border-border-subtle shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-golden-yellow text-primary-blue font-heading font-bold text-base flex items-center justify-center shrink-0">
+                      {initial}
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="font-heading text-base font-bold text-primary-blue m-0 group-hover:underline">
+                        {name}
+                      </h3>
+                      {isAccepted && (
+                        <ArrowUpLeft className="w-4 h-4 text-primary-blue opacity-70 group-hover:opacity-100" />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 font-sans text-[11px] text-text-muted mt-0.5">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-primary-blue/70" />
+                        {dayLabel}
+                      </span>
+                      {location && <span>• {location}</span>}
+                    </div>
+                  </div>
+                </div>
+
+                {statusBadge}
+              </div>
+
+              {/* البايو */}
+              {bio && (
+                <p className="font-sans text-xs text-text-secondary bg-[#FAF7EC] border border-[#EDE6D3] rounded-xl px-3.5 py-2.5 m-0 leading-relaxed">
+                  {bio}
+                </p>
+              )}
+
+              {/* المهارة ووصف الطلب */}
+              <div className="flex flex-col gap-2">
+                <span className="inline-flex items-center gap-1.5 font-sans text-xs font-bold text-primary-blue bg-primary-blue/10 px-3 py-1 rounded-full w-fit">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {skillLabel}
+                </span>
+
+                <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+                  {req.description || "طلب تبادل مهارة"}
+                </p>
+              </div>
+            </div>
+
+            {/* تفاصيل العرض المختار */}
+            <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-4 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-heading text-xs font-bold text-primary-blue">تفاصيل العرض</span>
+                {isAccepted && (
+                  <span className="font-sans text-[11px] font-bold text-primary-blue">عرض تفاصيل الاتفاقية ←</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-text-secondary">
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-primary-blue" />
+                  {hours} ساعات
+                </span>
+
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-primary-blue" />
+                  {formattedDate}
+                </span>
+
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-primary-blue" />
+                  {deliveryTypeLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

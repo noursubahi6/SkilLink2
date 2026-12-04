@@ -12,7 +12,7 @@ export default function TermsCheckbox({ register, error }) {
           className="mt-[3px] shrink-0 cursor-pointer rounded"
           style={{ accentColor: "var(--primary-blue)" }}
         />
-        <span style={{ color: "var(--ink-black)" }}>
+        <span style={{ color: "var(--text-muted)" }}>
           أوافق على{" "}
           <Link
             to="/terms"

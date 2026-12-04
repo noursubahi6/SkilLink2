@@ -11,7 +11,7 @@ export default function GoogleRegisterButton() {
         title="سيتم تفعيل التسجيل عبر Google بعد إعداد الربط مع الباك إند"
         className="flex w-full items-center justify-center gap-2 border-b pb-3 text-xs sm:text-sm opacity-70 cursor-not-allowed"
         style={{
-          borderColor: "#EEF1F6",
+          borderColor: "var(--border-subtle)",
           color: "var(--text-muted)",
           background: "transparent",
         }}

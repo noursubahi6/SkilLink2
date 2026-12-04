@@ -1,9 +1,9 @@
 export const NAV_LINKS = [
   { id: 'home', label: 'الرئيسية', path: '/' },
   { id: 'explore-skills', label: 'استكشاف المهارات', path: '/skills' },
-  { id: 'my-requests', label: 'طلباتي', path: '/my-requests' },
-  { id: 'time-bank', label: 'بنك الساعات', path: '/time-bank' },
-  { id: 'seasons', label: 'المواسم والمجموعات', path: '/seasons' },
+  { id: 'my-requests', label: 'طلباتي', path: '/requests' },
+  // { id: 'time-bank', label: 'بنك الساعات', path: '/time-bank' },
+  // { id: 'seasons', label: 'المواسم والمجموعات', path: '/seasons' },
   { id: 'membership', label: 'العضوية والباقات', path: '/membership' },
 ];
 export const FOOTER_PLATFORM_LINKS = [

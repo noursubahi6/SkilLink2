@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
@@ -6,21 +6,36 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import SkillLinkIcon from "../../components/ui/SkillLinkIcon";
 import useLogin from "../../hooks/auth/useLogin";
-import { useAuthStore } from "../../store/useAuthStore";
+import { useAuthStore, selectIsLoggedIn } from "../../store/useAuthStore";
 
 import LoginWelcome from "./components/LoginWelcome";
 import LoginInput from "./components/LoginInput";
 import LoginRememberOptions from "./components/LoginRememberOptions";
 import LoginBottom from "./components/LoginBottom";
 
+const DEFAULT_REDIRECT = "/dashboard";
+
+const getRedirectPath = (location) => {
+  const from = location.state?.from;
+  if (!from?.pathname) return DEFAULT_REDIRECT;
+
+  if (from.pathname.startsWith("/login") || from.pathname.startsWith("/register")) {
+    return DEFAULT_REDIRECT;
+  }
+
+  return `${from.pathname}${from.search || ""}${from.hash || ""}`;
+};
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitPressed, setIsSubmitPressed] = useState(false);
+  const isLoggedIn = useAuthStore(selectIsLoggedIn);
 
-  // المسار الذي كان يريد المستخدم دخوله (مثل /skills) أو /skills افتراضياً
-const redirectTo = location.state?.from?.pathname || "/dashboard";
+  const [showPassword, setShowPassword] = useState(false);
+  const [sessionError, setSessionError] = useState("");
+
+  const redirectTo = getRedirectPath(location);
+
   const {
     register,
     handleSubmit,
@@ -30,14 +45,11 @@ const redirectTo = location.state?.from?.pathname || "/dashboard";
     mode: "onTouched",
   });
 
-  const {
-    mutate: submitLogin,
-    isPending,
-    isError,
-    error,
-  } = useLogin();
+  const { mutate: submitLogin, isPending, isError, error } = useLogin();
 
   const onSubmit = (values) => {
+    setSessionError("");
+
     submitLogin(
       {
         email: values.email,
@@ -54,43 +66,35 @@ const redirectTo = location.state?.from?.pathname || "/dashboard";
           const refreshToken =
             response?.refreshToken || response?.data?.refreshToken;
 
-          const userObj = response?.user || response?.data?.user;
+          const user = response?.user || response?.data?.user;
 
-          if (token) {
-            if (values.remember) {
-              localStorage.setItem("token", token);
-            } else {
-              sessionStorage.setItem("token", token);
-            }
+          if (!token) {
+            setSessionError("تعذّر إنشاء الجلسة، حاول مرة أخرى.");
+            return;
           }
 
-          if (userObj) {
-            localStorage.setItem("user", JSON.stringify(userObj));
+          if (refreshToken) {
+            localStorage.setItem("refreshToken", refreshToken);
           }
 
-          // حفظ الجلسة في Zustand store ليقرأها الهيدر و ProtectedRoute فوراً
-          const authState = useAuthStore.getState();
-          if (typeof authState.setAuth === "function") {
-            authState.setAuth({
-              user: userObj,
-              accessToken: token,
-              refreshToken,
-            });
-          } else if (typeof authState.login === "function") {
-            authState.login({ user: userObj, token });
-          }
+          useAuthStore.getState().setAuth({ user, token, refreshToken });
 
-          // الانتقال إلى /skills (أو الصفحة المحمية التي جاء منها)
           navigate(redirectTo, { replace: true });
         },
         onError: (err) => {
           console.error("Login failed:", err);
         },
-      }
+      },
     );
   };
 
-  const serverErrorMessage =
+  if (isLoggedIn && !isPending) {
+    return <Navigate to={redirectTo} replace />;
+  }
+
+  const showError = isError || Boolean(sessionError);
+  const errorMessage =
+    sessionError ||
     error?.response?.data?.message ||
     error?.message ||
     "تعذّر تسجيل الدخول، تحقق من البريد الإلكتروني وكلمة المرور.";
@@ -100,7 +104,7 @@ const redirectTo = location.state?.from?.pathname || "/dashboard";
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="w-full max-w-[1120px] mx-auto"
+      className="w-[83vw] max-w-[1120px] max-sm:w-[calc(100vw-32px)] mx-auto py-8 sm:py-12"
       dir="rtl"
     >
       <Card
@@ -108,33 +112,23 @@ const redirectTo = location.state?.from?.pathname || "/dashboard";
         size="lg"
         className="w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px]"
         style={{
-          backgroundColor: "#FFFFFF",
-          border: "1px solid #E9EEF5",
-          boxShadow: "0 4px 12px rgba(20, 43, 80, 0.10)",
+          backgroundColor: "var(--surface-elevated)",
+          border: "1px solid var(--border-subtle)",
+          boxShadow: "0 4px 12px rgba(20, 43, 80, 0.18)",
         }}
       >
         <LoginWelcome />
 
-        {isError && (
+        {showError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border px-3 py-2 text-right text-xs sm:text-sm font-medium"
-            style={{
-              borderColor: "var(--color-error)",
-              color: "var(--color-error)",
-              backgroundColor: "#FFF8F8",
-            }}
+            className="mb-4 rounded-lg border border-error bg-error/10 text-error px-3 py-2 text-right text-xs sm:text-sm font-medium"
           >
-            {serverErrorMessage}
+            {errorMessage}
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex flex-col"
-          style={{ gap: "14px" }}
-        >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-[14px]">
           <LoginInput
             id="email"
             label="البريد الإلكتروني"
@@ -171,20 +165,12 @@ const redirectTo = location.state?.from?.pathname || "/dashboard";
               <button
                 type="button"
                 onClick={() => setShowPassword((current) => !current)}
-                aria-label={
-                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
-                }
-                className="touch-manipulation cursor-pointer rounded p-1"
-                style={{
-                  color: showPassword
-                    ? "var(--primary-blue)"
-                    : "var(--text-muted)",
-                }}
+                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                className={`touch-manipulation cursor-pointer rounded p-1 transition-colors ${
+                  showPassword ? "text-primary-blue" : "text-text-muted"
+                }`}
               >
-                <SkillLinkIcon
-                  name={showPassword ? "EyeOff" : "Eye"}
-                  size={15}
-                />
+                <SkillLinkIcon name={showPassword ? "EyeOff" : "Eye"} size={15} />
               </button>
             }
           />
@@ -194,29 +180,20 @@ const redirectTo = location.state?.from?.pathname || "/dashboard";
           <motion.div
             whileTap={{ scale: 0.985 }}
             transition={{ duration: 0.14, ease: "easeOut" }}
-            onPointerDown={() => setIsSubmitPressed(true)}
-            onPointerUp={() => setIsSubmitPressed(false)}
-            onPointerCancel={() => setIsSubmitPressed(false)}
-            onPointerLeave={() => setIsSubmitPressed(false)}
-            className="w-full touch-manipulation"
-            style={{ marginTop: "7px" }}
+            className="w-full touch-manipulation mt-[7px]"
           >
             <Button
               type="submit"
               variant="primary"
               size="lg"
               disabled={isPending}
-              className="w-full h-[40px] touch-manipulation transition-all duration-150 !rounded-[9px]"
+              className="w-full h-[40px] touch-manipulation transition-all duration-150 !rounded-[9px] shadow-sm active:brightness-90"
               style={{
-                backgroundColor: isSubmitPressed
-                  ? "var(--primary-blue-80)"
-                  : "var(--primary-blue)",
-                boxShadow: "0 2px 5px rgba(18, 49, 125, 0.16)",
+                backgroundColor: "var(--primary-blue)",
+                color: "#FFFFFF",
               }}
             >
-              <span>
-                {isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
-              </span>
+              <span>{isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}</span>
               <SkillLinkIcon name="ArrowLeft" size={18} />
             </Button>
           </motion.div>

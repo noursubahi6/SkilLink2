@@ -1,22 +1,47 @@
 import Button from "../ui/Button";
 
 export default function SuggestionMemberCard({ member }) {
-  const name = member.name || "عضو مهارة";
-  const avatarUrl = member.avatar;
+  const userObj = member.user || member.partner || member.matchedUser || member;
+  const targetUserId =
+    userObj?.id || member.userId || member.partnerId || member.matchedUserId || member.id;
+
+  const name = userObj?.name || member.name || "عضو مهارة";
+  const avatarUrl =
+    userObj?.avatarUrl || userObj?.avatar || member.avatarUrl || member.avatar;
   const initial = name.trim().charAt(0) || "ع";
-  const score = Number(member.matchScore) || 90;
+  const score = Number(member.matchScore ?? member.score ?? member.compatibility) || 90;
+
+  const userSkills = Array.isArray(userObj?.skills) ? userObj.skills : [];
+  const offeredSkillObj = userSkills.find((s) => s.kind === "OFFER");
+  const wantedSkillObj = userSkills.find((s) => s.kind === "WANT");
+
+  const offersText =
+    member.offers ||
+    member.offeredSkill?.title ||
+    member.offeredSkill?.description ||
+    member.offeredCategory?.name ||
+    offeredSkillObj?.description ||
+    offeredSkillObj?.category?.name ||
+    "مهارة متنوعة";
+
+  const wantsText =
+    member.wants ||
+    member.wantedSkill?.title ||
+    member.wantedSkill?.description ||
+    member.wantedCategory?.name ||
+    wantedSkillObj?.description ||
+    wantedSkillObj?.category?.name ||
+    "مهارة جديدة";
 
   return (
     <article
       dir="rtl"
       className="relative bg-surface-elevated border border-border-subtle rounded-[20px] pt-7 pb-5 px-5 flex flex-col justify-between gap-4 shadow-2xs mt-3"
     >
-      {/* الكبسولة الصفراء العلوية المتداخلة مع إطار البطاقة كما في Figma */}
       <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-golden-yellow/35 border border-golden-yellow/60 text-amber-900 font-sans text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
         {member.badge || "تطابق من الجهتين"}
       </span>
 
-      {/* الصورة والاسم والمهارات */}
       <div className="flex flex-col items-center text-center gap-2">
         {avatarUrl ? (
           <img
@@ -40,7 +65,7 @@ export default function SuggestionMemberCard({ member }) {
               يقدم
             </span>
             <p className="font-sans text-xs sm:text-sm font-bold text-text-primary m-0 mt-0.5">
-              {member.offers || "مهارة متنوعة"}
+              {offersText}
             </p>
           </div>
 
@@ -49,13 +74,12 @@ export default function SuggestionMemberCard({ member }) {
               يريد تعلم
             </span>
             <p className="font-sans text-xs sm:text-sm font-bold text-text-primary m-0 mt-0.5">
-              {member.wants || "مهارة جديدة"}
+              {wantsText}
             </p>
           </div>
         </div>
       </div>
 
-      {/* شريط التوافق + الأزرار السفلية */}
       <div className="flex flex-col gap-3 pt-1">
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between text-xs font-sans">
@@ -73,10 +97,9 @@ export default function SuggestionMemberCard({ member }) {
           </div>
         </div>
 
-        {/* زرا البطاقة باستخدام Button المعتمد */}
         <div className="grid grid-cols-2 gap-2.5 pt-1">
           <Button
-            to={`/users/${member.id}?request=true`}
+            to={`/users/${targetUserId}?request=true`}
             size="sm"
             className="w-full !rounded-xl !bg-primary-blue !text-white hover:opacity-90"
           >
@@ -84,12 +107,12 @@ export default function SuggestionMemberCard({ member }) {
           </Button>
 
           <Button
-            to={`/users/${member.id}`}
+            to={`/users/${targetUserId}`}
             size="sm"
             className="w-full !rounded-xl border border-border-strong !bg-surface-elevated !text-text-primary hover:!bg-surface"
           >
             عرض الملف
-          </Button>
+        </Button>
         </div>
       </div>
     </article>

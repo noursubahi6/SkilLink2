@@ -3,8 +3,8 @@ import { loginUser } from "../../api/auth/login";
 
 const useLogin = (options = {}) => {
   return useMutation({
-    mutationKey: ["loginUser"],
     mutationFn: loginUser,
+    mutationKey: ["loginUser"],
     ...options,
   });
 };

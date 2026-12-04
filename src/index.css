@@ -1,22 +1,23 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap");  
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap");
 /* 1. تعريف خط Cairo من مجلد src/assets/fonts/cairo */
 @font-face {
   font-family: "Cairo";
-  src: url("./assets/fonts/cairo/Cairo-VariableFont_slnt,wght.ttf") format("truetype");
+  src: url("./assets/fonts/cairo/Cairo-ExtraBold.ttf") format("truetype");
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
 }
 
 /* 2. تعريف خط Firjar للعناوين من مجلد src/assets/fonts/firjar */
-@font-face {
+/* @font-face {
   font-family: "Firjar";
-  src: url("./assets/fonts/firjar/Firjar-Bold.ttf") format("truetype");
+  src: url("./assets/fonts/firjar/Firjar_Condensed-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-}
+} */
+
 
 /* 3. ربط الخطوط بمتغيرات Tailwind CSS v4 */
 @theme {

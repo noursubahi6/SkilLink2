@@ -7,7 +7,8 @@ export default function LoginWelcome() {
         <Eyebrow
           color="var(--golden-yellow)"
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "var(--surface)",
+            border: "1px solid var(--border-subtle)",
             boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
             borderRadius: "30px",
             padding: "7px 15px",

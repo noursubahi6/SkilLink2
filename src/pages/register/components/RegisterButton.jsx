@@ -18,6 +18,7 @@ export default function RegisterButton({ isPending }) {
         className="w-full h-[40px] touch-manipulation transition-all duration-150 !rounded-[9px]"
         style={{
           backgroundColor: "var(--primary-blue)",
+          color: "#FFFFFF",
           boxShadow: "0 2px 5px rgba(18, 49, 125, 0.16)",
         }}
       >

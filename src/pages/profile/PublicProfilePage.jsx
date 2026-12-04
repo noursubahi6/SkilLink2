@@ -47,15 +47,12 @@ export default function PublicProfilePage() {
           description: s.description || "",
           isPrimary: Boolean(s.isPrimary),
         })),
-    [userSkills]
+    [userSkills],
   );
 
   const wantedSkills = useMemo(
-    () =>
-      userSkills
-        .filter((s) => s.kind === "WANT")
-        .map((s) => s.description || s.category?.name || "مهارة"),
-    [userSkills]
+    () => userSkills.filter((s) => s.kind === "WANT").map((s) => s.description || s.category?.name || "مهارة"),
+    [userSkills],
   );
 
   const primaryBio = useMemo(() => {
@@ -127,9 +124,7 @@ export default function PublicProfilePage() {
 
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-heading text-2xl font-bold text-primary-blue m-0">
-                  {displayName}
-                </h1>
+                <h1 className="font-heading text-2xl font-bold text-primary-blue m-0">{displayName}</h1>
 
                 {userProfile.untilPremium && (
                   <span className="inline-flex items-center gap-1 bg-golden-yellow text-primary-blue px-2.5 py-0.5 rounded-full text-[11px] font-bold">
@@ -144,9 +139,7 @@ export default function PublicProfilePage() {
                 </span>
               </div>
 
-              <p className="font-sans text-sm text-text-secondary m-0 max-w-2xl leading-relaxed">
-                {primaryBio}
-              </p>
+              <p className="font-sans text-sm text-text-secondary m-0 max-w-2xl leading-relaxed">{primaryBio}</p>
 
               <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-sans text-text-muted">
                 <span className="inline-flex items-center gap-1">
@@ -177,9 +170,7 @@ export default function PublicProfilePage() {
             >
               إرسال طلب تبادل
             </Button>
-            <span className="font-sans text-[10px] text-text-muted">
-              تُحجز الساعات بعد قبول العرض
-            </span>
+            <span className="font-sans text-[10px] text-text-muted">تُحجز الساعات بعد قبول العرض</span>
           </div>
         </section>
 
@@ -207,12 +198,12 @@ export default function PublicProfilePage() {
       </div>
 
       {/* نافذة إرسال طلب التبادل + نافذة النجاح */}
-    <SendProfileRequestModal
-  isOpen={isSwapModalOpen}
-  onClose={() => setIsSwapModalOpen(false)}
-  partnerName={displayName}
-  offeredSkills={offeredSkills}
-/>
+      <SendProfileRequestModal
+        isOpen={isSwapModalOpen}
+        onClose={() => setIsSwapModalOpen(false)}
+        partnerName={displayName}
+        offeredSkills={offeredSkills}
+      />
     </main>
   );
 }

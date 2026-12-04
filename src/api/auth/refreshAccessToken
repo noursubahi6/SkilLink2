@@ -1,0 +1,6 @@
+import { api } from "../axios";
+
+export const refreshAccessToken = async (refreshToken) => {
+  const response = await api.post("/auth/refresh", { refreshToken });
+  return response.data;
+};

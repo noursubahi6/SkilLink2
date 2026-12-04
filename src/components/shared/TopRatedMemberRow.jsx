@@ -18,20 +18,23 @@ export default function TopRatedMemberRow({ member, rank, onRequestSwap }) {
   const offerObj =
     member.offeredSkill ||
     member.offerSkill ||
+    (Array.isArray(member.offeredSkills) ? member.offeredSkills[0] : null) ||
+    (Array.isArray(user.offeredSkills) ? user.offeredSkills[0] : null) ||
     userSkills.find((s) => s.kind === "OFFER");
 
   const offeredSkill =
     offerObj?.description ||
+    offerObj?.title ||
+    offerObj?.name ||
     offerObj?.category?.name ||
     member.offers ||
-    "مهارة متنوعة";
+    "غير محدد";
 
   return (
     <article
       dir="rtl"
       className="bg-surface-elevated border border-border-subtle rounded-[18px] p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs"
     >
-      {/* اليمين: الترتيب + الصورة + الاسم والمهارة */}
       <div className="flex items-center gap-3.5 min-w-0">
         <span className="w-7 h-7 rounded-full bg-golden-yellow/25 text-primary-blue font-sans text-xs font-extrabold flex items-center justify-center shrink-0">
           #{rank}
@@ -62,7 +65,6 @@ export default function TopRatedMemberRow({ member, rank, onRequestSwap }) {
         </div>
       </div>
 
-      {/* اليسار: التقييم + الساعات + الأزرار */}
       <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
         <div className="flex items-center gap-3 font-sans text-xs">
           <span className="inline-flex items-center gap-1 text-text-muted">

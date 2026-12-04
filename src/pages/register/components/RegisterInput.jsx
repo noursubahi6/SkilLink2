@@ -33,11 +33,11 @@ export default function RegisterInput({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           {...registration}
-          className="w-full h-[38px] border text-right text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-100"
+          className="w-full h-[38px] border text-right text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-100 placeholder:text-[#7f8ead]"
           style={{
             backgroundColor: "#FFFFFF",
             borderColor: error ? "var(--color-error)" : "#DFE6F0",
-            color: "var(--text-primary)",
+            color: "#111111",
             paddingInlineStart: action ? "44px" : "14px",
             paddingInlineEnd: icon ? "38px" : "14px",
             borderRadius: "10px",
@@ -57,7 +57,7 @@ export default function RegisterInput({
             <SkillLinkIcon
               name={icon}
               size={15}
-              color="var(--text-muted)"
+              color="#5c7699"
             />
           </span>
         )}

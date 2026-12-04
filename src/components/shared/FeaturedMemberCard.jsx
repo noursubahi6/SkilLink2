@@ -9,24 +9,47 @@ export default function FeaturedMemberCard({ member }) {
   const reviewsCount = user.ratingCount ?? member.ratingCount ?? 0;
   const availableHours = user.hoursAvailable ?? member.hoursAvailable ?? 0;
 
+  const userSkills = Array.isArray(user.skills)
+    ? user.skills
+    : Array.isArray(member.skills)
+    ? member.skills
+    : [];
+
+  const offerObj =
+    member.offeredSkill ||
+    member.offerSkill ||
+    (Array.isArray(member.offeredSkills) ? member.offeredSkills[0] : null) ||
+    (Array.isArray(user.offeredSkills) ? user.offeredSkills[0] : null) ||
+    userSkills.find((s) => s.kind === "OFFER");
+
+  const wantObj =
+    member.wantedSkill ||
+    member.wantSkill ||
+    (Array.isArray(member.wantedSkills) ? member.wantedSkills[0] : null) ||
+    (Array.isArray(user.wantedSkills) ? user.wantedSkills[0] : null) ||
+    userSkills.find((s) => s.kind === "WANT");
+
   const offeredSkill =
-    member.offeredSkill?.description ||
-    member.offeredSkill?.category?.name ||
+    offerObj?.description ||
+    offerObj?.title ||
+    offerObj?.name ||
+    offerObj?.category?.name ||
     member.offers ||
-    "مهارة متنوعة";
+    "غير محدد";
 
   const wantedSkill =
-    member.wantedSkill?.description ||
-    member.wantedSkill?.category?.name ||
+    wantObj?.description ||
+    wantObj?.title ||
+    wantObj?.name ||
+    wantObj?.category?.name ||
     member.wants ||
-    "مهارة جديدة";
+    "غير محدد";
 
   return (
     <article
       dir="rtl"
       className="bg-surface-elevated border border-border-subtle rounded-[20px] p-5 flex flex-col justify-between gap-4 shadow-2xs"
     >
-      {/* الشارات العلوية */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-primary-blue font-sans text-[10px] font-bold">
           <ShieldCheck className="w-3 h-3" />
@@ -37,7 +60,6 @@ export default function FeaturedMemberCard({ member }) {
         </span>
       </div>
 
-      {/* الصورة والاسم والمهارات */}
       <div className="flex flex-col items-center text-center gap-2">
         {user.avatarUrl ? (
           <img
@@ -77,7 +99,6 @@ export default function FeaturedMemberCard({ member }) {
         </div>
       </div>
 
-      {/* الساعات المتاحة وزر البروفايل */}
       <div className="flex flex-col gap-2.5 pt-2 border-t border-border-subtle/70">
         <div className="flex items-center justify-center gap-1 font-sans text-[11px] text-text-muted">
           <Clock className="w-3.5 h-3.5 text-primary-blue" />
