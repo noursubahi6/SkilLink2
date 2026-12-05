@@ -101,7 +101,7 @@ export default function HowItWorksSection() {
 
             {/* زر الانتقال إلى صفحة الاستكشاف على اليسار */}
          <Button
-  to="/explore"
+  to="/skills"
   size="sm"
   className="!bg-transparent !shadow-none !text-golden-yellow font-sans text-xs sm:text-[13px] font-bold px-2 hover:opacity-80 shrink-0"
 >

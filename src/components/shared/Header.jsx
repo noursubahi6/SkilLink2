@@ -21,7 +21,6 @@ export default function Header() {
   const isLoginPage = location.pathname === "/login";
   const isRegisterPage = location.pathname === "/register";
 
-  // إغلاق القوائم عند تغيير الصفحة
   useEffect(() => {
     setProfileMenuOpen(false);
     setMobileMenuOpen(false);
@@ -66,24 +65,24 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 w-full bg-surface-elevated border-b border-border-subtle shadow-md transition-colors duration-200">
-      <div className="skillink-container h-[84px] lg:h-[100px] flex items-center justify-between gap-4">
+      <div className="skillink-container h-[84px] lg:h-[100px] flex items-center justify-between gap-8">
         {/* القسم الأيمن: اللوغو + روابط التنقل */}
-        <div className="flex items-center gap-8 xl:gap-10">
+        <div className="flex items-center gap-10 xl:gap-10">
           <Link to="/" className="shrink-0 flex items-center">
-            <img src={logo} alt="Skil-Link" className="h-11 lg:h-12 w-auto object-contain" />
+            <img src={logo} alt="Skil-Link" className="h-11 lg:h-20 w-20 object-contain" />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-7 font-bold">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
             {visibleLinks.map((link) => (
               <NavLink
                 key={link.id}
                 to={link.path}
                 end={link.path === "/"}
                 className={({ isActive }) =>
-                  `relative py-1.5 text-[13px] xl:text-sm whitespace-nowrap transition-colors duration-200 ${
+                  `relative py-1.5 font-sans font-bold text-[15px] leading-none tracking-normal text-right text-primary-blue whitespace-nowrap transition-opacity duration-200 ${
                     isActive
-                      ? 'text-primary-blue font-bold after:content-[""] after:absolute after:bottom-0 after:right-0 after:left-0 after:h-[2px] after:bg-primary-blue after:rounded-full'
-                      : "text-text-muted font-medium hover:text-primary-blue"
+                      ? 'after:content-[""] after:absolute after:bottom-0 after:right-0 after:left-0 after:h-[2px] after:bg-golden-yellow after:rounded-full'
+                      : "hover:opacity-80"
                   }`
                 }
               >
