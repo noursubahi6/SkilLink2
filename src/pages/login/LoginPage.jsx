@@ -1,3 +1,4 @@
+
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,28 +14,29 @@ import LoginInput from "./components/LoginInput";
 import LoginRememberOptions from "./components/LoginRememberOptions";
 import LoginBottom from "./components/LoginBottom";
 
-const DEFAULT_REDIRECT = "/dashboard";
+const getRole = (user) => String(user?.role || "").toUpperCase();
 
-const getRedirectPath = (location) => {
-  const from = location.state?.from;
-  if (!from?.pathname) return DEFAULT_REDIRECT;
-
-  if (from.pathname.startsWith("/login") || from.pathname.startsWith("/register")) {
-    return DEFAULT_REDIRECT;
+const getRoleHome = (role) => {
+  switch (role) {
+    case "COMPANY":
+      return "/company/dashboard";
+    case "ADMIN":
+      return "/admin";
+    case "USER":
+      return "/dashboard";
+    default:
+      return null;
   }
-
-  return `${from.pathname}${from.search || ""}${from.hash || ""}`;
 };
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const isLoggedIn = useAuthStore(selectIsLoggedIn);
+  const storedUser = useAuthStore((state) => state.user);
 
   const [showPassword, setShowPassword] = useState(false);
   const [sessionError, setSessionError] = useState("");
-
-  const redirectTo = getRedirectPath(location);
 
   const {
     register,
@@ -67,35 +69,65 @@ export default function LoginPage() {
             response?.refreshToken || response?.data?.refreshToken;
 
           const user = response?.user || response?.data?.user;
+          const role = getRole(user);
+          const destination = getRoleHome(role);
 
-          if (!token) {
-            setSessionError("تعذّر إنشاء الجلسة، حاول مرة أخرى.");
+          if (!token || !user || !destination) {
+            setSessionError(
+              "تعذّر تحديد نوع الحساب من بيانات الخادم. يرجى مراجعة إدارة المنصة."
+            );
             return;
           }
 
-          if (refreshToken) {
-            localStorage.setItem("refreshToken", refreshToken);
+          useAuthStore.getState().setAuth({
+            user,
+            token,
+            refreshToken,
+          });
+
+          // لا نسمح لمسار سابق أن يتجاوز صفحة الحساب المناسبة لنوع المستخدم.
+          const requestedPath = location.state?.from?.pathname;
+          const isCompanyPath = requestedPath?.startsWith("/company");
+          const isCustomerPath =
+            requestedPath &&
+            !requestedPath.startsWith("/company") &&
+            !requestedPath.startsWith("/admin") &&
+            !requestedPath.startsWith("/login") &&
+            !requestedPath.startsWith("/register");
+
+          let finalDestination = destination;
+
+          if (role === "COMPANY" && isCompanyPath) {
+            finalDestination = requestedPath;
+          } else if (role === "USER" && isCustomerPath) {
+            finalDestination = requestedPath;
           }
 
-          useAuthStore.getState().setAuth({ user, token, refreshToken });
-
-          navigate(redirectTo, { replace: true });
+          navigate(finalDestination, { replace: true });
         },
         onError: (err) => {
           console.error("Login failed:", err);
         },
-      },
+      }
     );
   };
 
   if (isLoggedIn && !isPending) {
-    return <Navigate to={redirectTo} replace />;
+    const destination = getRoleHome(getRole(storedUser));
+    if (destination) {
+      return <Navigate to={destination} replace />;
+    }
   }
 
   const showError = isError || Boolean(sessionError);
+
   const errorMessage =
     sessionError ||
     error?.response?.data?.message ||
+    error?.response?.data?.error ||
+    (error?.response?.status === 403
+      ? "حساب الشركة لم يحصل على موافقة الإدارة بعد."
+      : "") ||
     error?.message ||
     "تعذّر تسجيل الدخول، تحقق من البريد الإلكتروني وكلمة المرور.";
 
@@ -128,7 +160,11 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-[14px]">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="flex flex-col gap-[14px]"
+        >
           <LoginInput
             id="email"
             label="البريد الإلكتروني"
@@ -165,12 +201,17 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((current) => !current)}
-                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                aria-label={
+                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+                }
                 className={`touch-manipulation cursor-pointer rounded p-1 transition-colors ${
                   showPassword ? "text-primary-blue" : "text-text-muted"
                 }`}
               >
-                <SkillLinkIcon name={showPassword ? "EyeOff" : "Eye"} size={15} />
+                <SkillLinkIcon
+                  name={showPassword ? "EyeOff" : "Eye"}
+                  size={15}
+                />
               </button>
             }
           />
@@ -193,7 +234,9 @@ export default function LoginPage() {
                 color: "#FFFFFF",
               }}
             >
-              <span>{isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}</span>
+              <span>
+                {isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
+              </span>
               <SkillLinkIcon name="ArrowLeft" size={18} />
             </Button>
           </motion.div>
