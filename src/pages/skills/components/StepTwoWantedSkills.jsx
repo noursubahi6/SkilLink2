@@ -3,7 +3,7 @@ import { Search, Clock, Check, ChevronRight } from "lucide-react";
 import SectionHeader from "../../../components/ui/SectionHeader";
 import Button from "../../../components/ui/Button";
 
-export default function StepTwoWantedSkills({
+export default function   StepTwoWantedSkills({
   categories,
   wantedSkills,
   onToggleWantedSkill,

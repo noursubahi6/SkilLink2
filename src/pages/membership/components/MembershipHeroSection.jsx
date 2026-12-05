@@ -82,14 +82,7 @@ export default function MembershipHeroSection() {
             </div>
           </div>
 
-          <Button
-            to="/time-bank"
-            size="md"
-            className="w-full !rounded-xl border border-border-subtle !bg-surface-elevated !text-primary-blue hover:!bg-surface font-bold gap-2"
-          >
-            <span>الانتقال إلى بنك الساعات</span>
-            <ArrowLeft className="w-4 h-4 shrink-0" />
-          </Button>
+       
         </div>
       </div>
     </section>
