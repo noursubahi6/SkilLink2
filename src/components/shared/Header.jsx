@@ -3,11 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { NAV_LINKS } from "../../constants/navLinks";
 import { useThemeStore } from "../../store/useThemeStore";
-import {
-  useAuthStore,
-  selectIsLoggedIn,
-  selectUserRole,
-} from "../../store/useAuthStore";
+import { useAuthStore, selectIsLoggedIn, selectUserRole } from "../../store/useAuthStore";
 
 import { useLogout } from "../../hooks/auth/useLogout";
 import SkillLinkIcon from "../ui/SkillLinkIcon";
@@ -37,17 +33,9 @@ export default function Header() {
   const isRegisterPage = location.pathname === "/register";
 
   // تحديد مسار وعنوان لوحة التحكم حسب الدور
-  const dashboardPath = isAdmin
-  ? "/admin"
-  : isCompany
-    ? "/company/dashboard"
-    : "/dashboard";
+  const dashboardPath = isAdmin ? "/admin" : isCompany ? "/company/dashboard" : "/dashboard";
 
-  const dashboardLabel = isAdmin
-    ? "لوحة الأدمن"
-    : isCompany
-      ? "إدارة الشركة"
-      : "لوحة التحكم";
+  const dashboardLabel = isAdmin ? "لوحة الأدمن" : isCompany ? "إدارة الشركة" : "لوحة التحكم";
 
   // إغلاق القوائم عند تغيير الصفحة
   useEffect(() => {
@@ -58,10 +46,7 @@ export default function Header() {
   // إغلاق قائمة البروفايل عند الضغط خارجها
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target)
-      ) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
         setProfileMenuOpen(false);
       }
     };
@@ -82,48 +67,35 @@ export default function Header() {
 
   // إظهار روابط التنقل للعميل والشركة
   const visibleLinks = isAdmin
-  ? NAV_LINKS.filter((link) => link.path === "/")
-  : NAV_LINKS.filter((link) => !(link.guestOnly && isLoggedIn));
+    ? NAV_LINKS.filter((link) => link.path === "/")
+    : NAV_LINKS.filter((link) => !(link.guestOnly && isLoggedIn));
 
   // تنسيق أزرار الدخول وإنشاء الحساب
   const authButtonBase =
     "h-[44px] rounded-[10px] inline-flex items-center justify-center text-sm font-bold border transition-all duration-200 whitespace-nowrap";
 
-  const authButtonActive =
-    "bg-primary-blue !text-white border-primary-blue";
+  const authButtonActive = "bg-primary-blue !text-white border-primary-blue";
 
   const authButtonIdle =
     "bg-surface-elevated !text-primary-blue border-border-subtle hover:border-primary-blue/40 hover:bg-primary-blue/5";
 
-  const loginButtonClass = `${authButtonBase} px-5 ${
-    isLoginPage ? authButtonActive : authButtonIdle
-  }`;
+  const loginButtonClass = `${authButtonBase} px-5 ${isLoginPage ? authButtonActive : authButtonIdle}`;
 
-  const registerButtonClass = `${authButtonBase} px-6 ${
-    isRegisterPage ? authButtonActive : authButtonIdle
-  }`;
+  const registerButtonClass = `${authButtonBase} px-6 ${isRegisterPage ? authButtonActive : authButtonIdle}`;
 
   const mobileAuthBase =
     "flex-1 h-[42px] rounded-[10px] inline-flex items-center justify-center text-sm font-bold border transition-all duration-200";
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 w-full bg-surface-elevated border-b border-border-subtle shadow-md transition-colors duration-200">
-
       <div className="skillink-container h-[84px] lg:h-[100px] flex items-center justify-between gap-4">
-
         {/* اللوغو وروابط التنقل */}
         <div className="flex items-center gap-8 xl:gap-10">
-
           <Link to="/" className="shrink-0 flex items-center">
-            <img
-              src={logo}
-              alt="Skil-Link"
-              className="h-auto lg:h-12 w-auto object-contain"
-            />
+            <img src={logo} alt="Skil-Link" className="h-12 lg:h-auto w-auto object-contain" />
           </Link>
 
           <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
-
             {visibleLinks.map((link) => (
               <NavLink
                 key={link.id}
@@ -156,16 +128,13 @@ export default function Header() {
                 إدارة الشركة
               </NavLink>
             )}
-
           </nav>
         </div>
 
         {/* الأزرار والأيقونات */}
         <div className="hidden lg:flex items-center gap-3.5">
-
           {isLoggedIn ? (
             <>
-
               {/* الإشعارات */}
               <button
                 type="button"
@@ -184,16 +153,11 @@ export default function Header() {
                 aria-label="تبديل الوضع الليلي والنهاري"
                 className="w-11 h-11 rounded-2xl flex items-center justify-center bg-secondary-blue/25 text-primary-blue hover:bg-secondary-blue/40 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer shrink-0"
               >
-                <SkillLinkIcon
-                  name={theme === "light" ? "Sun" : "Moon"}
-                  size={20}
-                  strokeWidth={2}
-                />
+                <SkillLinkIcon name={theme === "light" ? "Sun" : "Moon"} size={20} strokeWidth={2} />
               </button>
 
               {/* الملف الشخصي */}
               <div className="relative" ref={profileMenuRef}>
-
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((prev) => !prev)}
@@ -206,17 +170,12 @@ export default function Header() {
 
                 {profileMenuOpen && (
                   <div className="absolute left-0 mt-2.5 w-48 bg-surface-elevated border border-border-subtle rounded-2xl shadow-lg py-2 z-50 flex flex-col">
-
                     <Link
                       to={dashboardPath}
                       onClick={() => setProfileMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                     >
-                      <SkillLinkIcon
-                        name="LayoutDashboard"
-                        size={16}
-                        strokeWidth={2}
-                      />
+                      <SkillLinkIcon name="LayoutDashboard" size={16} strokeWidth={2} />
 
                       <span>{dashboardLabel}</span>
                     </Link>
@@ -228,11 +187,7 @@ export default function Header() {
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                       >
-                        <SkillLinkIcon
-                          name="User"
-                          size={16}
-                          strokeWidth={2}
-                        />
+                        <SkillLinkIcon name="User" size={16} strokeWidth={2} />
 
                         <span>الملف الشخصي</span>
                       </Link>
@@ -246,36 +201,23 @@ export default function Header() {
                       disabled={isLoggingOut}
                       className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-error hover:bg-error/10 transition-colors cursor-pointer text-right disabled:opacity-60"
                     >
-                      <SkillLinkIcon
-                        name="LogOut"
-                        size={16}
-                        strokeWidth={2}
-                      />
+                      <SkillLinkIcon name="LogOut" size={16} strokeWidth={2} />
 
-                      <span>
-                        {isLoggingOut ? "جاري الخروج..." : "تسجيل الخروج"}
-                      </span>
+                      <span>{isLoggingOut ? "جاري الخروج..." : "تسجيل الخروج"}</span>
                     </button>
-
                   </div>
                 )}
               </div>
-
             </>
           ) : (
             <>
-
               <button
                 type="button"
                 onClick={toggleTheme}
                 aria-label="تبديل الوضع الليلي والنهاري"
                 className="w-11 h-11 rounded-2xl flex items-center justify-center bg-secondary-blue/25 text-primary-blue hover:bg-secondary-blue/40 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer shrink-0"
               >
-                <SkillLinkIcon
-                  name={theme === "light" ? "Sun" : "Moon"}
-                  size={20}
-                  strokeWidth={2}
-                />
+                <SkillLinkIcon name={theme === "light" ? "Sun" : "Moon"} size={20} strokeWidth={2} />
               </button>
 
               <Link to="/login" className={loginButtonClass}>
@@ -285,26 +227,19 @@ export default function Header() {
               <Link to="/register" className={registerButtonClass}>
                 إنشاء حساب
               </Link>
-
             </>
           )}
-
         </div>
 
         {/* أزرار الموبايل */}
         <div className="flex lg:hidden items-center gap-2">
-
           <button
             type="button"
             onClick={toggleTheme}
             aria-label="تبديل الوضع الليلي والنهاري"
             className="w-10 h-10 rounded-xl flex items-center justify-center bg-secondary-blue/25 text-primary-blue hover:bg-secondary-blue/40 transition-colors cursor-pointer"
           >
-            <SkillLinkIcon
-              name={theme === "light" ? "Sun" : "Moon"}
-              size={18}
-              strokeWidth={2}
-            />
+            <SkillLinkIcon name={theme === "light" ? "Sun" : "Moon"} size={18} strokeWidth={2} />
           </button>
 
           <button
@@ -314,22 +249,15 @@ export default function Header() {
             aria-expanded={mobileMenuOpen}
             className="w-10 h-10 rounded-xl flex items-center justify-center bg-secondary-blue/25 text-primary-blue hover:bg-secondary-blue/40 transition-colors cursor-pointer"
           >
-            <SkillLinkIcon
-              name={mobileMenuOpen ? "X" : "Menu"}
-              size={20}
-              strokeWidth={2}
-            />
+            <SkillLinkIcon name={mobileMenuOpen ? "X" : "Menu"} size={20} strokeWidth={2} />
           </button>
-
         </div>
       </div>
 
       {/* قائمة الموبايل */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-surface-elevated border-t border-border-subtle px-4 py-4 space-y-4 shadow-lg">
-
           <nav className="flex flex-col gap-1">
-
             {visibleLinks.map((link) => (
               <NavLink
                 key={link.id}
@@ -364,24 +292,17 @@ export default function Header() {
                 إدارة الشركة
               </NavLink>
             )}
-
           </nav>
 
           <div className="pt-3 border-t border-border-subtle">
-
             {isLoggedIn ? (
               <div className="flex flex-col gap-2">
-
                 <Link
                   to={dashboardPath}
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                 >
-                  <SkillLinkIcon
-                    name="LayoutDashboard"
-                    size={16}
-                    strokeWidth={2}
-                  />
+                  <SkillLinkIcon name="LayoutDashboard" size={16} strokeWidth={2} />
 
                   <span>{dashboardLabel}</span>
                 </Link>
@@ -392,11 +313,7 @@ export default function Header() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                   >
-                    <SkillLinkIcon
-                      name="User"
-                      size={16}
-                      strokeWidth={2}
-                    />
+                    <SkillLinkIcon name="User" size={16} strokeWidth={2} />
 
                     <span>الملف الشخصي</span>
                   </Link>
@@ -408,27 +325,17 @@ export default function Header() {
                   disabled={isLoggingOut}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-error hover:bg-error/10 transition-colors cursor-pointer text-right disabled:opacity-60"
                 >
-                  <SkillLinkIcon
-                    name="LogOut"
-                    size={16}
-                    strokeWidth={2}
-                  />
+                  <SkillLinkIcon name="LogOut" size={16} strokeWidth={2} />
 
-                  <span>
-                    {isLoggingOut ? "جاري الخروج..." : "تسجيل الخروج"}
-                  </span>
+                  <span>{isLoggingOut ? "جاري الخروج..." : "تسجيل الخروج"}</span>
                 </button>
-
               </div>
             ) : (
               <div className="flex items-center gap-3">
-
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`${mobileAuthBase} ${
-                    isLoginPage ? authButtonActive : authButtonIdle
-                  }`}
+                  className={`${mobileAuthBase} ${isLoginPage ? authButtonActive : authButtonIdle}`}
                 >
                   تسجيل الدخول
                 </Link>
@@ -436,20 +343,15 @@ export default function Header() {
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`${mobileAuthBase} ${
-                    isRegisterPage ? authButtonActive : authButtonIdle
-                  }`}
+                  className={`${mobileAuthBase} ${isRegisterPage ? authButtonActive : authButtonIdle}`}
                 >
                   إنشاء حساب
                 </Link>
-
               </div>
             )}
-
           </div>
         </div>
       )}
-
     </header>
   );
 }

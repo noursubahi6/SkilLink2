@@ -44,7 +44,7 @@ export default function HowItWorksSection() {
   ];
 
   return (
-    <section dir="rtl" className="py-section-y bg-surface-elevated">
+    <section dir="rtl" className="py-section-y bg-surface-elevated" id="how-it-works">
       <div className="skillink-container">
         {/* الإطار الخارجي للسكشن بالخلفية الكريمية الفاتحة والحواف الدائرية */}
         <div className="bg-surface/70 border border-border-subtle rounded-[16px] overflow-hidden">
