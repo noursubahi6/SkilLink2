@@ -37,13 +37,13 @@
   --color-secondary-blue: var(--secondary-blue);
   --color-accent-orange: var(--accent-orange);
   --color-golden-yellow: var(--golden-yellow);
+  --color-baby-blue:var(--baby-blue);
 
   /* ألوان الهوية الأساسية بشفافية 80% */
   --color-primary-blue-80: var(--primary-blue-80);
   --color-secondary-blue-80: var(--secondary-blue-80);
   --color-accent-orange-80: var(--accent-orange-80);
   --color-golden-yellow-80: var(--golden-yellow-80);
-
   /* ألوان النصوص */
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
@@ -79,7 +79,7 @@
   --secondary-blue-80: #7cc7ffcc;
   --accent-orange-80: #f5a623cc;
   --golden-yellow-80: #ffc629cc;
-
+  --baby-blue: #EFF5FC;
   --surface: #faf8f2;
   --surface-elevated: #ffffff;
 

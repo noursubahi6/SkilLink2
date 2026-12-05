@@ -36,7 +36,7 @@ export default function TrustAndBadgeSection() {
     <section dir="rtl" className="py-10 sm:py-12 bg-surface-elevated">
       <div className="skillink-container max-w-[1200px] flex flex-col gap-22">
         {/* 1. الشريط العلوي: المزايا الأربع */}
-        <div className="w-full bg-[#EFF5FC]! dark:bg-surface rounded-[16px] px-6 sm:px-10 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="w-full bg-baby-blue   rounded-[16px] px-6 sm:px-10 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {TRUST_HIGHLIGHTS.map((item) => {
             const IconComponent = item.icon;
             return (
@@ -48,10 +48,10 @@ export default function TrustAndBadgeSection() {
                   className={`w-[22px] h-[23px] ${item.iconColor} mb-1 shrink-0`}
                   strokeWidth={2}
                 />
-                <h3 className="font-heading text-[13px] font-bold text-[#0B2D7A] dark:text-primary-blue m-0 leading-snug">
+                <h3 className="font-heading text-[13px] font-bold text-primary dark:text-primary-blue m-0 leading-snug">
                   {item.title}
                 </h3>
-                <p className="font-sans font-medium text-[12px] leading-[18px] text-[#7A7B9B] dark:text-text-muted m-0">
+                <p className="font-sans font-medium text-[12px] leading-[18px] text--muted dark:text-text-muted m-0">
                   {item.subtitle}
                 </p>
               </div>
