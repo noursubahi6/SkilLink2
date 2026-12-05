@@ -5,7 +5,6 @@ import MembershipHeroSection from "./components/MembershipHeroSection";
 import MembershipPlanCard from "./components/MembershipPlanCard";
 import HourPackageCard from "./components/HourPackageCard";
 import PurchasePackageModal from "./components/PurchasePackageModal";
-import WorkshopsCtaSection from "./components/WorkshopsCtaSection";
 import { useMyProfile } from "../../hooks/user/useProfile";
 import SectionHeader from "../../components/ui/SectionHeader";
 
@@ -267,10 +266,6 @@ export default function PlansAndMembershipsPage() {
           )}
         </div>
       </section>
-
-      {/* 4. قسم ورش العمل والمواسم */}
-      <WorkshopsCtaSection />
-
       {/* 5. النافذة المنبثقة لتأكيد شراء الباقة */}
       <PurchasePackageModal
         pkg={modalPackage}
