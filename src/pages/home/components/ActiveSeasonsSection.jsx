@@ -60,7 +60,7 @@ export default function TrustAndBadgeSection() {
         </div>
 
         {/* 2. الحاوية البيضاوية السفلية (Frame 143) */}
-        <div className="w-full min-h-[179px] bg-[#F7F5EF]/[0.84] dark:bg-surface border-[4px] border-[#0B2D7A]/[0.53] rounded-[32px] lg:rounded-[200px] px-6 sm:px-12 lg:px-16 py-7 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-12">
+        <div className="w-full min-h-[179px] bg-surface/[0.84] dark:bg-surface border-[4px] border-[#0B2D7A]/[0.53] rounded-[32px] lg:rounded-[200px] px-6 sm:px-12 lg:px-16 py-7 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-12">
           {/* الديف الأول (على اليمين): العنوان والوصف فوق وتحت وبينهما gap */}
           <div className="flex flex-col items-center lg:items-start gap-3 text-center lg:text-right">
             <div className="inline-flex items-center gap-2">
