@@ -74,11 +74,10 @@ export default function Footer() {
 
           {/* العمود 4: تواصل معنا */}
           <div className="lg:col-span-3 flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <SkillLinkIcon name="Headphones" size={18} className="text-white/95" />
+            <div className="flex items-center gap-2.5">
+              
               <h3 className="text-base font-bold text-white">تواصل معنا</h3>
             </div>
-
             <ul className="flex flex-col gap-3.5">
               {FOOTER_CONTACT_ITEMS.map((item) => (
                 <li key={item.id}>
@@ -89,10 +88,7 @@ export default function Footer() {
                     className="flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span
-                        className="w-7 h-7 rounded-md bg-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
-                        style={{ color: item.iconColor }}
-                      >
+                      <span className="w-7 h-7 rounded-md bg-white flex items-center justify-center shrink-0 text-primary-blue group-hover:scale-105 transition-transform">
                         <SkillLinkIcon name={item.icon} size={15} strokeWidth={2.3} />
                       </span>
                       <span className="text-xs font-medium text-golden-yellow group-hover:text-golden-yellow-80">
