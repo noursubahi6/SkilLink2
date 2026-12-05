@@ -75,7 +75,6 @@ export default function Footer() {
           {/* العمود 4: تواصل معنا */}
           <div className="lg:col-span-3 flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
-              
               <h3 className="text-base font-bold text-white">تواصل معنا</h3>
             </div>
             <ul className="flex flex-col gap-3.5">
