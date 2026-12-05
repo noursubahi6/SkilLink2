@@ -15,6 +15,7 @@ import SwapsRequestsPage from "../pages/requests/SwapsRequestsPage";
 import AgreementDetailPage from "../pages/requests/AgreementDetailPage";
 import DisputeDetailPage from "../pages/requests/DisputeDetailPage";
 import PlansAndMembershipsPage from "../pages/membership/PlansAndMembershipsPage";
+import CompanyRegisterPage from "../pages/companyRegister/CompanyRegisterPage";
 
 function PlaceholderPage({ title }) {
   return (
@@ -59,7 +60,14 @@ export default function AppRoutes() {
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
 
+        {/* تسجيل حساب العميل */}
         <Route path="/register" element={<RegisterPage />} />
+
+        {/* تسجيل حساب الشركة */}
+        <Route
+          path="/register/company"
+          element={<CompanyRegisterPage />}
+        />
       </Route>
     </Routes>
   );
