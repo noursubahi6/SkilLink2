@@ -95,29 +95,6 @@ export default function TargetAudienceSection() {
           ))}
         </div>
 
-        {/* 3. الشريط السفلي: القاعدة على اليمين والزر على اليسار */}
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* قاعدة بنك الساعات التكافلي */}
-          <div className="flex items-center gap-2.5 text-right">
-            <span className="w-2.5 h-2.5 rounded-full bg-golden-yellow shrink-0" />
-            <p className="font-sans text-xs sm:text-[13px] text-text-secondary m-0">
-              <strong className="font-bold text-text-primary">
-                قاعدة بنك الساعات التكافلي:{" "}
-              </strong>
-              ساعة واحدة من وقتك وخبراتك تعادل ساعة تعلم في أي مجال تختاره.
-            </p>
-          </div>
-
-          {/* زر البدء الكحلي */}
-          <Button
-            to="/register"
-            size="md"
-            className="bg-primary-blue text-white hover:opacity-90 rounded-xl px-6 shrink-0"
-          >
-            <span>ابدأ تبادل مهاراتك اليوم</span>
-            <ArrowLeft className="w-4 h-4 shrink-0" />
-          </Button>
-        </div>
       </div>
     </section>
   );
