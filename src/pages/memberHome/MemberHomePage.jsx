@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Search, ArrowLeft, Sparkles } from "lucide-react";
 import Button from "../../components/ui/Button";
 import BrandLoader from "../../components/ui/BrandLoader";
@@ -29,31 +30,88 @@ export default function MemberHomePage() {
     <main dir="rtl" className="min-h-screen bg-surface-elevated py-8 sm:py-10 transition-colors duration-200">
       <div className="skillink-container flex flex-col gap-10">
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 flex flex-col items-start text-right gap-4">
-            <span className="inline-flex items-center gap-1.5 bg-surface border border-border-subtle px-3 py-1 rounded-full font-sans text-xs font-bold text-primary-blue">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={{
+              hidden: { opacity: 0 },
+              visible: {
+                opacity: 1,
+                transition: { staggerChildren: 0.14, delayChildren: 0.1 },
+              },
+            }}
+            className="lg:col-span-7 flex flex-col items-start text-right gap-4"
+          >
+            <motion.span
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="inline-flex items-center gap-1.5 bg-surface border border-border-subtle px-3 py-1 rounded-full font-sans text-xs font-bold text-primary-blue"
+            >
               <Sparkles className="w-3.5 h-3.5 text-golden-yellow" />
               <span>لوحة التبادل المعرفي</span>
-            </span>
+            </motion.span>
 
-            <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-primary-blue m-0 leading-tight">
+            <motion.h1
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="font-heading text-2xl sm:text-4xl font-extrabold text-primary-blue m-0 leading-tight"
+            >
               أهلاً بعودتك يا <span className="text-golden-yellow">{isUserLoading ? "..." : firstName}</span>
-            </h1>
+            </motion.h1>
 
-            <p className="font-sans text-xs sm:text-sm text-text-secondary max-w-xl m-0 leading-relaxed">
+            <motion.p
+              variants={{
+                hidden: { opacity: 0, y: 18 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="font-sans text-xs sm:text-sm text-text-secondary max-w-xl m-0 leading-relaxed"
+            >
               وقتك له قيمة عند غيرك؛ ابدأ تبادلاً جديداً اليوم فربما تجد من يحتاج مهارتك ويقدم لك ما تتمناه.
-            </p>
+            </motion.p>
 
-            <div className="pt-1">
-              <Button
-                to="/discover"
-                size="md"
-                className="!rounded-xl !bg-[#0B2D7A] !text-white hover:opacity-90 px-6 gap-2 shadow-xs"
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 16 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="pt-1"
+            >
+              <motion.div
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.25 }}
               >
-                <Search className="w-4 h-4 shrink-0" />
-                <span>ابحث عن شريك تبادل</span>
-              </Button>
-            </div>
-          </div>
+                <Button
+                  to="/discover"
+                  size="md"
+                  className="!rounded-xl !bg-[#0B2D7A] !text-white hover:opacity-90 px-6 gap-2 shadow-xs"
+                >
+                  <Search className="w-4 h-4 shrink-0" />
+                  <span>ابحث عن شريك تبادل</span>
+                </Button>
+              </motion.div>
+            </motion.div>
+          </motion.div>
 
           <div className="lg:col-span-5">
             <HoursBalanceCard />
@@ -66,10 +124,10 @@ export default function MemberHomePage() {
               <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الاتفاقيات النشطة</h2>
               <Link
                 to="/requests"
-                className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
               >
                 <span>عرض الكل</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
               </Link>
             </div>
 
@@ -88,10 +146,11 @@ export default function MemberHomePage() {
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                {agreements.map((ag) => (
+                {agreements.map((ag, idx) => (
                   <ActiveAgreementCard
                     key={ag.id}
                     agreement={ag}
+                    index={idx}
                     onConfirm={confirmAgreementMutation.mutate}
                     isConfirming={confirmAgreementMutation.isPending}
                   />
@@ -105,10 +164,10 @@ export default function MemberHomePage() {
               <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الطلبات المعلقة</h2>
               <Link
                 to="/requests"
-                className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
               >
                 <span>عرض الكل</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
               </Link>
             </div>
 
@@ -124,8 +183,8 @@ export default function MemberHomePage() {
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                {requests.map((req) => (
-                  <PendingRequestCard key={req.id} request={req} />
+                {requests.map((req, idx) => (
+                  <PendingRequestCard key={req.id} request={req} index={idx} />
                 ))}
               </div>
             )}
@@ -143,10 +202,10 @@ export default function MemberHomePage() {
 
             <Link
               to="/discover"
-              className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
+              className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
             >
               <span>كل الاقتراحات</span>
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
             </Link>
           </div>
 
@@ -169,6 +228,7 @@ export default function MemberHomePage() {
                 <SuggestionMemberCard
                   key={(member?.user || member)?.id || member?.id || idx}
                   member={member}
+                  index={idx}
                   onRequestSwap={setSelectedPartnerMember}
                 />
               ))}

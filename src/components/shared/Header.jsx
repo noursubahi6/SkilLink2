@@ -48,7 +48,10 @@ export default function Header() {
       ? "إدارة الشركة"
       : "لوحة التحكم";
 
-  // إغلاق القوائم عند تغيير الصفحة
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   useEffect(() => {
     setProfileMenuOpen(false);
     setMobileMenuOpen(false);
@@ -105,19 +108,16 @@ export default function Header() {
   return (
     <header className="fixed top-0 inset-x-0 z-50 w-full bg-surface-elevated border-b border-border-subtle shadow-md transition-colors duration-200">
       <div className="skillink-container h-[84px] lg:h-[100px] flex items-center justify-between gap-4">
-        {/* اللوغو وروابط التنقل */}
         <div className="flex items-center gap-8 xl:gap-10">
           <Link to="/" className="shrink-0 flex items-center">
-<<<<<<< HEAD
+
             <img
               src={logo}
               alt="Skil-Link"
               className="h-auto lg:h-12 w-auto object-contain"
             />
-=======
-            <img src={logo} alt="Skil-Link" className="h-12 lg:h-auto w-20 object-contain" />
->>>>>>> b0f0c6b (feat: add BrandLoader and smooth Framer Motion animations to home and membership pages)
-          </Link>
+
+            <img src={logo} alt="Skil-Link" className="h-12 lg:h-auto w-20 object-contain" /></Link>
 
           <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
             {visibleLinks.map((link) => (
@@ -125,6 +125,7 @@ export default function Header() {
                 key={link.id}
                 to={link.path}
                 end={link.path === "/"}
+                onClick={scrollToTop}
                 className={({ isActive }) =>
                   `relative py-1.5 font-sans font-bold text-[15px] leading-none tracking-normal text-right text-primary-blue whitespace-nowrap transition-opacity duration-200 ${
                     isActive
@@ -137,10 +138,10 @@ export default function Header() {
               </NavLink>
             ))}
 
-            {/* زر إدارة الشركة بجانب روابط التنقل */}
             {isCompany && (
               <NavLink
                 to="/company/dashboard"
+                onClick={scrollToTop}
                 className={({ isActive }) =>
                   `relative py-1.5 font-sans font-bold text-[15px] leading-none text-right whitespace-nowrap transition-opacity duration-200 ${
                     isActive
@@ -155,11 +156,9 @@ export default function Header() {
           </nav>
         </div>
 
-        {/* الأزرار والأيقونات */}
         <div className="hidden lg:flex items-center gap-3.5">
           {isLoggedIn ? (
             <>
-              {/* الإشعارات */}
               <button
                 type="button"
                 aria-label="الإشعارات"
@@ -199,7 +198,10 @@ export default function Header() {
                   <div className="absolute left-0 mt-2.5 w-48 bg-surface-elevated border border-border-subtle rounded-2xl shadow-lg py-2 z-50 flex flex-col">
                     <Link
                       to={dashboardPath}
-                      onClick={() => setProfileMenuOpen(false)}
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        scrollToTop();
+                      }}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                     >
                       <SkillLinkIcon
@@ -213,7 +215,10 @@ export default function Header() {
                     {isCustomer && (
                       <Link
                         to="/profile"
-                        onClick={() => setProfileMenuOpen(false)}
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          scrollToTop();
+                        }}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                       >
                         <SkillLinkIcon
@@ -315,7 +320,10 @@ export default function Header() {
                 key={link.id}
                 to={link.path}
                 end={link.path === "/"}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  scrollToTop();
+                }}
                 className={({ isActive }) =>
                   `px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
                     isActive
@@ -328,11 +336,13 @@ export default function Header() {
               </NavLink>
             ))}
 
-            {/* إدارة الشركة في قائمة الموبايل */}
             {isCompany && (
               <NavLink
                 to="/company/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  scrollToTop();
+                }}
                 className={({ isActive }) =>
                   `px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
                     isActive

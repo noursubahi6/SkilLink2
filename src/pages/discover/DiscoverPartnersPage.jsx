@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
 import { Search, Check } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Button from "../../components/ui/Button";
@@ -91,16 +92,26 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
     <main dir="rtl" className="min-h-screen bg-surface-elevated transition-colors duration-200">
       <section className="w-full bg-[#f0f7fdcf]! dark:bg-surface py-10 sm:py-[56px] border-b border-border-subtle/50">
         <div className="skillink-container flex flex-col items-center text-center gap-3">
-          <div className="flex flex-col items-center gap-2">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center gap-2"
+          >
             <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-primary-blue m-0">
               اكتشف شريك <span className="text-golden-yellow">تبادلك</span>
             </h1>
             <p className="font-sans text-xs sm:text-sm text-text-secondary m-0">
               أعضاء يقدمون ما تريد تعلمه، ويحتاجون ما تتقنه
             </p>
-          </div>
+          </motion.div>
 
-          <div className="w-full max-w-3xl min-h-[56px] sm:h-[66px] flex items-center gap-2 bg-surface-elevated border border-border-subtle rounded-2xl px-2.5 sm:px-3 py-1.5 sm:py-0 shadow-2xs my-2 sm:my-3">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-3xl min-h-[56px] sm:h-[66px] flex items-center gap-2 bg-surface-elevated border border-border-subtle rounded-2xl px-2.5 sm:px-3 py-1.5 sm:py-0 shadow-2xs my-2 sm:my-3"
+          >
             <div className="relative flex-1 flex items-center min-w-0">
               <Search className="w-4 h-4 text-text-muted mr-1.5 sm:mr-2 shrink-0" />
               <input
@@ -126,16 +137,25 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
               ))}
             </select>
 
-            <Button size="sm" className="!rounded-xl !bg-primary-blue !text-white px-4 sm:px-6 h-10 sm:h-11 shrink-0">
-              بحث
-            </Button>
-          </div>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} className="shrink-0">
+              <Button size="sm" className="!rounded-xl !bg-primary-blue !text-white px-4 sm:px-6 h-10 sm:h-11">
+                بحث
+              </Button>
+            </motion.div>
+          </motion.div>
 
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+          >
             <span className="font-sans text-xs text-text-muted ml-1">التصنيفات:</span>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => setSelectedCategoryId(null)}
               className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full font-sans text-xs font-bold transition-colors cursor-pointer ${
                 selectedCategoryId === null
@@ -145,14 +165,16 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
             >
               <span>الكل</span>
               {selectedCategoryId === null && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-            </button>
+            </motion.button>
 
             {categories.map((cat) => {
               const isSelected = selectedCategoryId === cat.id;
               return (
-                <button
+                <motion.button
                   key={cat.id}
                   type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => setSelectedCategoryId(cat.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full font-sans text-xs font-bold transition-colors cursor-pointer ${
                     isSelected
@@ -162,16 +184,22 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
                 >
                   <span>{cat.name}</span>
                   {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-                </button>
+                </motion.button>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       <section className="py-10 sm:py-[56px]">
         <div className="skillink-container flex flex-col gap-5 sm:gap-6">
-          <div className="flex items-end justify-between gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-end justify-between gap-4"
+          >
             <div>
               <span className="inline-block px-3 py-1 rounded-full bg-golden-yellow/25 text-amber-900 dark:text-golden-yellow font-sans text-[11px] font-bold mb-1.5">
                 أولوية أعلى
@@ -186,31 +214,43 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
               <button
                 type="button"
                 onClick={() => setShowAllMutual((prev) => !prev)}
-                className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
               >
                 <span>{showAllMutual ? "عرض أقل" : "عرض الكل"}</span>
-                <span>‹</span>
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">‹</span>
               </button>
             )}
-          </div>
+          </motion.div>
 
           {isLoading ? (
             <BrandLoader text="جاري البحث عن التطابقات المتبادلة..." />
           ) : visibleMutual.length === 0 ? (
-            <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center"
+            >
               <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
                 لا توجد تطابقات متاحة حالياً ضمن هذا الخيار. جرّب اختيار تصنيف آخر أو إضافة مهارات جديدة لملفك الشخصي.
               </p>
-            </div>
+            </motion.div>
           ) : (
             <div className="flex flex-col gap-3.5">
               {visibleMutual.map((member, idx) => (
-                <MutualMatchCard
+                <motion.div
                   key={(member?.user || member)?.id || idx}
-                  member={member}
-                  index={idx}
-                  onRequestSwap={handleOpenSwapModal}
-                />
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: Math.min(idx * 0.1, 0.35),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={{ y: -4 }}
+                >
+                  <MutualMatchCard member={member} index={idx} onRequestSwap={handleOpenSwapModal} />
+                </motion.div>
               ))}
             </div>
           )}
@@ -219,7 +259,13 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
 
       <section className="py-10 sm:py-[56px] bg-[#FAF7EE] dark:bg-surface border-y border-border-subtle/50">
         <div className="skillink-container flex flex-col gap-5 sm:gap-6">
-          <div className="flex items-end justify-between gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-end justify-between gap-4"
+          >
             <div>
               <h2 className="font-heading text-xl sm:text-2xl font-bold text-primary-blue m-0">الأعضاء المميزون</h2>
               <p className="font-sans text-xs text-text-secondary m-0 mt-1">
@@ -231,22 +277,39 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
               <button
                 type="button"
                 onClick={() => setShowAllFeatured((prev) => !prev)}
-                className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
               >
                 <span>{showAllFeatured ? "عرض أقل" : "عرض الكل"}</span>
-                <span>‹</span>
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">‹</span>
               </button>
             )}
-          </div>
+          </motion.div>
 
           {visibleFeatured.length === 0 ? (
-            <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center"
+            >
               <p className="font-sans text-xs text-text-muted m-0">لا يوجد أعضاء مميزون ضمن نتائج البحث الحالية.</p>
-            </div>
+            </motion.div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
               {visibleFeatured.map((member, idx) => (
-                <FeaturedMemberCard key={(member?.user || member)?.id || idx} member={member} />
+                <motion.div
+                  key={(member?.user || member)?.id || idx}
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: Math.min(idx * 0.12, 0.36),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={{ y: -6 }}
+                >
+                  <FeaturedMemberCard member={member} />
+                </motion.div>
               ))}
             </div>
           )}
@@ -255,7 +318,13 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
 
       <section className="py-10 sm:py-[56px]">
         <div className="skillink-container flex flex-col gap-5 sm:gap-6">
-          <div className="flex items-end justify-between gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-end justify-between gap-4"
+          >
             <div>
               <h2 className="font-heading text-xl sm:text-2xl font-bold text-primary-blue m-0">
                 الأعضاء الأعلى تقييماً
@@ -269,24 +338,41 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
               <button
                 type="button"
                 onClick={() => setShowAllTopRated((prev) => !prev)}
-                className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
               >
                 <span>{showAllTopRated ? "عرض أقل" : "عرض الكل"}</span>
-                <span>‹</span>
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">‹</span>
               </button>
             )}
-          </div>
+          </motion.div>
 
           {visibleTopRated.length === 0 ? (
-            <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center"
+            >
               <p className="font-sans text-xs text-text-muted m-0">
                 لا توجد تقييمات مسجلة للأعضاء بين 4 و 5 في هذه القائمة بعد.
               </p>
-            </div>
+            </motion.div>
           ) : (
             <div className="flex flex-col gap-3">
               {visibleTopRated.map((member, idx) => (
-                <TopRatedMemberRow key={(member?.user || member)?.id || idx} member={member} rank={idx + 1} />
+                <motion.div
+                  key={(member?.user || member)?.id || idx}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: Math.min(idx * 0.09, 0.36),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={{ y: -3 }}
+                >
+                  <TopRatedMemberRow member={member} rank={idx + 1} />
+                </motion.div>
               ))}
             </div>
           )}

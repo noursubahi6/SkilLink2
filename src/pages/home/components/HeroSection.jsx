@@ -94,7 +94,7 @@ export default function HeroSection() {
             <motion.div variants={fadeUpVariants} className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1">
               <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }}>
                 <Button
-                  to="/register"
+                  to="/discover"
                   variant="primary"
                   size="md"
                   className="h-[44px] px-6 rounded-[10px] font-bold hover:brightness-95 transition-all"

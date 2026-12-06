@@ -1,4 +1,5 @@
-  import { Star, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
+import { Star, ShieldCheck } from "lucide-react";
 import Button from "../ui/Button";
 
 export default function FeaturedMemberCard({ member }) {
@@ -35,8 +36,19 @@ export default function FeaturedMemberCard({ member }) {
         ];
 
   return (
-    <article
+    <motion.article
       dir="rtl"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      whileHover="hover"
+      variants={{
+        hover: {
+          y: -5,
+          transition: { type: "spring", stiffness: 280, damping: 22 },
+        },
+      }}
       className="bg-surface-elevated border border-border-subtle rounded-[20px] p-5 flex flex-col justify-between gap-4 shadow-2xs"
     >
       <div className="flex items-center justify-between gap-2">
@@ -50,17 +62,27 @@ export default function FeaturedMemberCard({ member }) {
       </div>
 
       <div className="flex flex-col items-center text-center gap-2">
-        {user.avatarUrl ? (
-          <img
-            src={user.avatarUrl}
-            alt={name}
-            className="w-16 h-16 rounded-full object-cover border border-border-subtle"
-          />
-        ) : (
-          <div className="w-16 h-16 rounded-full bg-primary-blue text-white font-heading text-xl font-bold flex items-center justify-center">
-            {initial}
-          </div>
-        )}
+        <motion.div
+          variants={{
+            hover: {
+              scale: 1.07,
+              rotate: [0, -3, 3, 0],
+              transition: { duration: 0.4, ease: "easeInOut" },
+            },
+          }}
+        >
+          {user.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt={name}
+              className="w-16 h-16 rounded-full object-cover border border-border-subtle"
+            />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-primary-blue text-white font-heading text-xl font-bold flex items-center justify-center">
+              {initial}
+            </div>
+          )}
+        </motion.div>
 
         <h3 className="font-heading text-base font-bold text-primary-blue m-0 mt-1">{name}</h3>
 
@@ -86,14 +108,16 @@ export default function FeaturedMemberCard({ member }) {
       </div>
 
       <div className="pt-2 border-t border-border-subtle/70">
-        <Button
-          to={`/users/${user.id}`}
-          size="sm"
-          className="w-full !rounded-xl border border-primary-blue/40 !bg-surface-elevated !text-primary-blue hover:!bg-primary-blue/5"
-        >
-          عرض الملف الشخصي
-        </Button>
+        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+          <Button
+            to={`/users/${user.id}`}
+            size="sm"
+            className="w-full !rounded-xl border border-primary-blue/40 !bg-surface-elevated !text-primary-blue hover:!bg-primary-blue/5"
+          >
+            عرض الملف الشخصي
+          </Button>
+        </motion.div>
       </div>
-    </article>
+    </motion.article>
   );
 }

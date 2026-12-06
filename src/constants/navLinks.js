@@ -19,7 +19,7 @@ export const FOOTER_PLATFORM_LINKS = [
 export const FOOTER_SUPPORT_LINKS = [
   { id: "safety-charter", label: "ميثاق الأمان والضمان", path: "/#safety" },
   { id: "faq", label: "الأسئلة الشائعة وقواعد التقييم", path: "/#faq" },
-  { id: "terms-privacy", label: "شروط الاستخدام وسياسة الخصوصية", path: null },
+  { id: "terms-privacy", label: "شروط الاستخدام وسياسة الخصوصية", path: "/#faqw"  },
   { id: "support-team", label: "تواصل مع فريق الدعم الفني", path: "mailto:skillink@gmail.com", isExternal: true },
 ];
 

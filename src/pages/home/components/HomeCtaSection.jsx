@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
-import { BadgeCheck, UserPlus } from "lucide-react";
+import { BadgeCheck, UserPlus, Search } from "lucide-react";
 import Eyebrow from "../../../components/ui/Eyebrow";
 import SectionHeader from "../../../components/ui/SectionHeader";
 import Button from "../../../components/ui/Button";
 import WelcomeGiftCard from "./WelcomeGiftCard";
+import { useAuthStore, selectIsLoggedIn } from "../../../store/useAuthStore";
 
 const contentVariants = {
   hidden: { opacity: 0 },
@@ -29,6 +30,8 @@ const fadeUpVariants = {
 };
 
 export default function HomeCtaSection() {
+  const isLoggedIn = useAuthStore(selectIsLoggedIn);
+
   return (
     <section dir="rtl" className="py-section-y bg-surface-elevated">
       <div className="skillink-container">
@@ -80,12 +83,12 @@ export default function HomeCtaSection() {
                   transition={{ duration: 0.2 }}
                 >
                   <Button
-                    to="/register"
+                    to={isLoggedIn ? "/discover" : "/login"}
                     size="lg"
                     className="!bg-primary-blue !text-white rounded-xl px-7 font-sans text-sm font-bold hover:opacity-90 shadow-xs gap-2"
                   >
-                    <span>أنشئ حسابك وابدأ التبادل</span>
-                    <UserPlus className="w-4 h-4 shrink-0" />
+                    {isLoggedIn ? <Search className="w-4 h-4 shrink-0" /> : <UserPlus className="w-4 h-4 shrink-0" />}
+                    <span>{isLoggedIn ? "استكشف التبادلات الآن" : "أنشئ حسابك وابدأ التبادل"}</span>
                   </Button>
                 </motion.div>
               </motion.div>
