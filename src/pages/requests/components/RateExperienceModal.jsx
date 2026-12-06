@@ -11,13 +11,7 @@ const RATING_LABELS = {
   5: "ممتاز - 5 من 5",
 };
 
-export default function RateExperienceModal({
-  isOpen,
-  onClose,
-  agreementId,
-  partnerName,
-  skillName,
-}) {
+export default function RateExperienceModal({ isOpen, onClose, agreementId, partnerName, skillName }) {
   const [stars, setStars] = useState(4);
   const [hoveredStar, setHoveredStar] = useState(0);
   const [comment, setComment] = useState("");
@@ -51,33 +45,25 @@ export default function RateExperienceModal({
   };
 
   return (
-    <div
-      dir="rtl"
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
-    >
+    <div dir="rtl" className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
       <div className="bg-surface-elevated border border-border-subtle rounded-[24px] w-full max-w-[460px] p-6 sm:p-7 relative shadow-xl flex flex-col gap-5">
-        {/* زر الإغلاق العلوي */}
         <button
           type="button"
           onClick={onClose}
           aria-label="إغلاق"
-          className="absolute top-5 left-5 w-8 h-8 rounded-full bg-surface text-text-muted hover:text-primary-blue flex items-center justify-center cursor-pointer"
+          className="absolute top-5 left-5 w-8 h-8 rounded-full bg-surface text-text-muted hover:text-primary-blue flex items-center justify-center cursor-pointer border-0"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* العنوان والوصف */}
         <div className="text-center pt-1">
-          <h3 className="font-heading text-xl font-extrabold text-primary-blue m-0">
-            قيّم تجربتك
-          </h3>
+          <h3 className="font-heading text-xl font-extrabold text-primary-blue m-0">قيّم تجربتك</h3>
           <p className="font-sans text-xs text-text-secondary m-0 mt-1.5">
             شاركنا رأيك وساعدنا على تحسين تجربة تبادل المهارات.
           </p>
         </div>
 
-        {/* بطاقة الشريك والمهارة */}
-        <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-4 flex items-center gap-3.5">
+        <div className="bg-surface border border-border-subtle rounded-2xl p-4 flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-full bg-primary-blue text-white font-heading font-bold text-base flex items-center justify-center shrink-0">
             {initial}
           </div>
@@ -85,13 +71,10 @@ export default function RateExperienceModal({
             <h4 className="font-heading text-sm font-bold text-primary-blue m-0 truncate">
               قيّم تجربتك مع {partnerName}
             </h4>
-            <p className="font-sans text-xs text-text-secondary m-0 mt-0.5 truncate">
-              مقدم الخدمة • {skillName}
-            </p>
+            <p className="font-sans text-xs text-text-secondary m-0 mt-0.5 truncate">مقدم الخدمة • {skillName}</p>
           </div>
         </div>
 
-        {/* النجوم الخمس وشارة التقييم */}
         <div className="flex flex-col items-center gap-2.5">
           <div className="flex items-center gap-2" dir="ltr">
             {[1, 2, 3, 4, 5].map((starNum) => {
@@ -107,9 +90,7 @@ export default function RateExperienceModal({
                 >
                   <Star
                     className={`w-7 h-7 ${
-                      isFilled
-                        ? "fill-[#F6BE1F] text-[#F6BE1F]"
-                        : "fill-slate-200 text-slate-200"
+                      isFilled ? "fill-golden-yellow text-golden-yellow" : "fill-border-subtle text-border-subtle"
                     }`}
                   />
                 </button>
@@ -117,16 +98,13 @@ export default function RateExperienceModal({
             })}
           </div>
 
-          <span className="px-3.5 py-1 rounded-full bg-sky-100 text-primary-blue font-sans text-xs font-bold">
+          <span className="px-3.5 py-1 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue font-sans text-xs font-bold">
             {RATING_LABELS[activeStars] || `${activeStars} من 5`}
           </span>
         </div>
 
-        {/* حقل التعليق الاختياري */}
         <div className="flex flex-col gap-1.5">
-          <label className="font-sans text-xs font-bold text-primary-blue">
-            أضف تعليقاً (اختياري)
-          </label>
+          <label className="font-sans text-xs font-bold text-primary-blue">أضف تعليقاً (اختياري)</label>
           <textarea
             rows={4}
             maxLength={500}
@@ -138,12 +116,9 @@ export default function RateExperienceModal({
         </div>
 
         {errorMsg && (
-          <p className="font-sans text-xs text-error bg-error/10 px-3 py-2 rounded-lg m-0 text-center">
-            {errorMsg}
-          </p>
+          <p className="font-sans text-xs text-error bg-error/10 px-3 py-2 rounded-lg m-0 text-center">{errorMsg}</p>
         )}
 
-        {/* الزران السفليان */}
         <div className="flex items-center gap-2.5">
           <Button
             type="button"

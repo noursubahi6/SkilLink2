@@ -31,7 +31,6 @@ export default function StepOneOfferedSkills({
 
   return (
     <div className="flex flex-col gap-8">
-      {/* ترويسة الخطوة الأولى بالألوان الصحيحة: ما الذي (كحلي) + تتقنه (أصفر) + وتحب أن تشاركه؟ (كحلي) */}
       <div className="text-center max-w-2xl mx-auto flex flex-col gap-3">
         <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary-blue leading-tight m-0">
           ما الذي{" "}
@@ -43,11 +42,8 @@ export default function StepOneOfferedSkills({
         </p>
       </div>
 
-      {/* الشبكة الرئيسية */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-         {/* العمود الأيسر: بطاقة الهدية الترحيبية + ملخص اختياراتك */}
         <div className="lg:col-span-4 flex flex-col gap-5">
-          {/* 1. بطاقة الهدية الترحيبية بالساعات القادمة من الباك إند */}
           <div className="bg-primary-blue text-white rounded-2xl p-6 shadow-sm flex flex-col gap-3 text-right">
             <div className="flex items-center justify-between">
               <span className="bg-white/15 text-golden-yellow font-sans text-[11px] font-bold px-3 py-1 rounded-full">
@@ -73,7 +69,6 @@ export default function StepOneOfferedSkills({
             </p>
           </div>
 
-          {/* 2. بطاقة ملخص اختياراتك */}
           <div className="bg-surface/70 border border-border-subtle rounded-2xl p-5 flex flex-col gap-4 text-right">
             <div className="flex items-center justify-between border-b border-border-subtle pb-3">
               <h4 className="font-sans text-sm font-bold text-primary-blue m-0">
@@ -137,7 +132,7 @@ export default function StepOneOfferedSkills({
             </div>
           </div>
         </div>
-        {/* العمود الأيمن: البحث + التصنيفات */}
+
         <div className="lg:col-span-8 bg-surface-elevated border border-border-subtle rounded-2xl p-5 sm:p-7 shadow-2xs flex flex-col gap-6">
           <div className="relative">
             <Search className="w-4 h-4 text-text-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -197,11 +192,8 @@ export default function StepOneOfferedSkills({
             ))}
           </div>
         </div>
-
-
       </div>
 
-      {/* الشريط السفلي للتنقل */}
       <div className="pt-4 border-t border-border-subtle flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -209,10 +201,10 @@ export default function StepOneOfferedSkills({
             disabled={offeredSkills.length === 0}
             onClick={onNextStep}
             size="md"
-            className="!bg-surface-elevated !text-primary-blue border-2 border-primary-blue rounded-xl px-5 font-sans text-xs sm:text-sm font-bold hover:!bg-primary-blue hover:!text-white disabled:opacity-40 gap-2"
+            className="!bg-surface-elevated !text-[#0B2D7A] dark:!text-primary-blue border-2 border-[#0B2D7A] dark:border-primary-blue rounded-xl px-5 font-sans text-xs sm:text-sm font-bold hover:!bg-primary-blue hover:!text-white disabled:opacity-100 disabled:cursor-not-allowed gap-2"
           >
             <span>التالي: مهارات أريد تعلمها</span>
-            <ChevronLeft className="w-4 h-4 shrink-0" />
+            <ChevronLeft className="w-4 h-4 shrink-0 text-current" />
           </Button>
 
           <span className="px-4 py-2 rounded-xl bg-surface text-text-muted font-sans text-xs font-semibold">

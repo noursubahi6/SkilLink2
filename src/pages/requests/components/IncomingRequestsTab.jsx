@@ -1,17 +1,43 @@
 import { useState } from "react";
 import { useSendRequestOffer } from "../../../hooks/requests/useRequests";
 import Button from "../../../components/ui/Button";
-import { Clock, MapPin, Calendar, Sparkles, CheckCircle2, Send, Plus } from "lucide-react";
+import BrandLoader from "../../../components/ui/BrandLoader";
+import {
+  Clock,
+  MapPin,
+  Calendar,
+  Sparkles,
+  CheckCircle2,
+  Send,
+  Plus,
+  Video,
+  FileEdit,
+} from "lucide-react";
+
+const AVATAR_COLORS = [
+  "bg-primary-blue text-white",
+  "bg-[#175B8A] text-white",
+  "bg-[#0B2D7A] text-white",
+];
 
 const getStudentName = (req) => {
   const name =
-    req?.student?.name || req?.requester?.name || req?.sender?.name || req?.user?.name || req?.studentName || req?.name;
+    req?.student?.name ||
+    req?.requester?.name ||
+    req?.sender?.name ||
+    req?.user?.name ||
+    req?.studentName ||
+    req?.name;
 
   return typeof name === "string" && name.trim().length > 0 ? name.trim() : "مستخدم Skillink";
 };
 
 const getSkillTitle = (req) =>
-  req?.skill?.description || req?.skill?.title || req?.skill?.name || req?.skill?.category?.name || "مهارة مطلوبة";
+  req?.skill?.description ||
+  req?.skill?.title ||
+  req?.skill?.name ||
+  req?.skill?.category?.name ||
+  "مهارة مطلوبة";
 
 const formatRelativeArabicDate = (rawDate) => {
   if (!rawDate) return "اليوم";
@@ -22,7 +48,9 @@ const formatRelativeArabicDate = (rawDate) => {
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfTarget = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 
-  const diffDays = Math.round((startOfToday.getTime() - startOfTarget.getTime()) / (1000 * 60 * 60 * 24));
+  const diffDays = Math.round(
+    (startOfToday.getTime() - startOfTarget.getTime()) / (1000 * 60 * 60 * 24)
+  );
 
   if (diffDays <= 0) return "اليوم";
   if (diffDays === 1) return "أمس";
@@ -131,12 +159,12 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
             [reqId]: formatValidationError(err),
           }));
         },
-      },
+      }
     );
   };
 
   if (isLoading) {
-    return <p className="text-center text-xs text-text-muted py-8">جاري تحميل الطلبات الواردة...</p>;
+    return <BrandLoader text="جاري تحميل الطلبات الواردة..." />;
   }
 
   if (!requests.length) {
@@ -149,17 +177,19 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {requests.map((req) => {
+      {requests.map((req, index) => {
         const isExpanded = expandedId === req.id;
         const studentName = getStudentName(req);
         const skillTitle = getSkillTitle(req);
         const relativeDate = formatRelativeArabicDate(req.createdAt);
 
         const statusUpper = (req.status || "PENDING").toUpperCase();
-        const offerSent = statusUpper === "OFFERED" || statusUpper === "OFFER_SENT" || req.offerHours != null;
+        const offerSent =
+          statusUpper === "OFFERED" || statusUpper === "OFFER_SENT" || req.offerHours != null;
         const isNewPending = statusUpper === "PENDING" && !offerSent;
 
         const initial = studentName.trim().charAt(0) || "م";
+        const avatarColor = AVATAR_COLORS[index % AVATAR_COLORS.length];
 
         const currentForm = formData[req.id] || {
           hours: "",
@@ -170,7 +200,10 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
         const offerHours = req.offerHours ?? 0;
         const offerDeliveryDays = req.offerDeliveryDays ?? null;
         const offerSessionType = req.offerSessionType || "ONLINE";
-        const formattedDelivery = formatDeliveryDateFromDays(req.updatedAt || req.createdAt, offerDeliveryDays);
+        const formattedDelivery = formatDeliveryDateFromDays(
+          req.updatedAt || req.createdAt,
+          offerDeliveryDays
+        );
 
         const errorForCard = rowErrors[req.id];
 
@@ -179,59 +212,59 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
             key={req.id}
             className="bg-surface-elevated border border-border-subtle rounded-[20px] p-5 sm:p-6 flex flex-col gap-4 shadow-2xs"
           >
-            {/* الصف العلوي: الاسم + شارة طلب جديد / تم إرسال العرض + التاريخ، والمهارة بموازاته على اليسار */}
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-primary-blue text-white font-heading font-bold text-base flex items-center justify-center shrink-0">
+                <div
+                  className={`w-11 h-11 rounded-full font-heading font-bold text-base flex items-center justify-center shrink-0 ${avatarColor}`}
+                >
                   {initial}
                 </div>
 
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-sans text-sm sm:text-base font-bold text-primary-blue">{studentName}</span>
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-sans text-sm sm:text-base font-bold text-primary-blue">
+                      {studentName}
+                    </span>
 
                     {isNewPending && (
-                      <span className="inline-flex items-center font-sans text-[10px] font-bold text-amber-950 bg-[#F6BE1F] px-2.5 py-0.5 rounded-full">
+                      <span className="inline-flex items-center whitespace-nowrap font-sans text-xs font-semibold text-[#001E30] bg-golden-yellow px-3 py-1.5 rounded-full leading-none">
                         طلب جديد
                       </span>
                     )}
 
                     {offerSent && (
-                      <span className="inline-flex items-center gap-1 font-sans text-[10px] font-bold text-primary-blue bg-sky-100 px-2.5 py-0.5 rounded-full">
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>تم إرسال العرض</span>
+                      <span className="inline-flex items-center whitespace-nowrap font-sans text-xs font-semibold text-[#001E30] dark:text-primary-blue bg-[#D3ECFF] dark:bg-secondary-blue/25 px-3 py-1.5 rounded-full leading-none">
+                        تم إرسال العرض
                       </span>
                     )}
                   </div>
 
                   <span className="inline-flex items-center gap-1 font-sans text-[11px] text-text-muted">
-                    <Calendar className="w-3 h-3 text-primary-blue/70" />
+                    <Calendar className="w-3 h-3 text-text-muted shrink-0" />
                     {relativeDate}
                   </span>
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 font-sans text-xs font-bold text-primary-blue bg-sky-100 px-3.5 py-1.5 rounded-xl shrink-0">
-                <Sparkles className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-[#001E30] dark:text-primary-blue bg-[#D3ECFF] dark:bg-secondary-blue/25 px-4 py-2 rounded-full w-fit max-w-full leading-snug">
+                <Sparkles className="w-4 h-4 shrink-0" />
                 <span>{skillTitle}</span>
               </span>
             </div>
 
-            {/* نص الطلب */}
             <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
               {req.description || "طلب تبادل مهارة"}
             </p>
 
-            {/* زر إعداد العرض في الأسفل على اليسار */}
             {isNewPending && !isExpanded && (
-              <div className="flex justify-end pt-1">
+              <div className="flex justify-start sm:justify-end pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     setRowErrors((prev) => ({ ...prev, [req.id]: "" }));
                     setExpandedId(req.id);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-blue text-white font-sans text-xs font-bold hover:opacity-90 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary-blue text-white font-sans text-xs font-bold hover:opacity-90 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>إعداد عرض</span>
@@ -239,14 +272,18 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
               </div>
             )}
 
-            {/* صندوق إعداد العرض */}
             {isNewPending && isExpanded && (
-              <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
-                <h4 className="font-heading text-sm font-bold text-primary-blue m-0">إعداد العرض</h4>
+              <div className="bg-[#F5F1E4] dark:bg-surface rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+                <h4 className="inline-flex items-center gap-1.5 font-heading text-sm font-bold text-primary-blue m-0">
+                  <FileEdit className="w-4 h-4 text-secondary-blue" />
+                  <span>إعداد العرض</span>
+                </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-sans text-xs font-bold text-primary-blue">ساعات العمل</label>
+                    <label className="font-sans text-xs font-bold text-text-secondary">
+                      ساعات العمل
+                    </label>
                     <input
                       type="number"
                       min={1}
@@ -254,48 +291,52 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
                       step={1}
                       value={currentForm.hours}
                       onChange={(e) => handleFieldChange(req.id, "hours", e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface-elevated font-sans text-xs text-text-primary focus:outline-none focus:border-primary-blue"
+                      className="w-full h-11 px-3.5 rounded-xl border border-transparent dark:border-border-subtle bg-surface-elevated font-sans text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary-blue"
                       placeholder="مثال: 3"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-sans text-xs font-bold text-primary-blue">تاريخ التسليم</label>
+                    <label className="font-sans text-xs font-bold text-text-secondary">
+                      تاريخ التسليم
+                    </label>
                     <input
                       type="date"
                       value={currentForm.deliveryDate}
                       onChange={(e) => handleFieldChange(req.id, "deliveryDate", e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface-elevated font-sans text-xs text-text-primary focus:outline-none focus:border-primary-blue"
+                      className="w-full h-11 px-3.5 rounded-xl border border-transparent dark:border-border-subtle bg-surface-elevated font-sans text-xs text-text-primary focus:outline-none focus:border-primary-blue"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-sans text-xs font-bold text-primary-blue">طريقة تقديم الخدمة</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label className="font-sans text-xs font-bold text-text-secondary">
+                    طريقة تقديم الخدمة
+                  </label>
+                  <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => handleFieldChange(req.id, "sessionType", "ONLINE")}
-                      className={`h-10 rounded-xl font-sans text-xs font-bold border transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                      className={`h-11 sm:w-44 rounded-xl font-sans text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                         currentForm.sessionType === "ONLINE"
-                          ? "border-primary-blue bg-primary-blue text-white"
-                          : "border-border-subtle bg-surface-elevated text-text-secondary hover:bg-surface"
+                          ? "bg-primary-blue text-white"
+                          : "bg-surface-elevated border border-transparent dark:border-border-subtle text-text-secondary hover:border-primary-blue/40"
                       }`}
                     >
-                      <Clock className="w-3.5 h-3.5" />
+                      <Video className="w-4 h-4 shrink-0" />
                       <span>عبر الإنترنت</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleFieldChange(req.id, "sessionType", "IN_PERSON")}
-                      className={`h-10 rounded-xl font-sans text-xs font-bold border transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                      className={`h-11 sm:w-44 rounded-xl font-sans text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                         currentForm.sessionType === "IN_PERSON"
-                          ? "border-primary-blue bg-primary-blue text-white"
-                          : "border-border-subtle bg-surface-elevated text-text-secondary hover:bg-surface"
+                          ? "bg-primary-blue text-white"
+                          : "bg-surface-elevated border border-transparent dark:border-border-subtle text-text-secondary hover:border-primary-blue/40"
                       }`}
                     >
-                      <MapPin className="w-3.5 h-3.5" />
+                      <MapPin className="w-4 h-4 shrink-0" />
                       <span>شخصياً</span>
                     </button>
                   </div>
@@ -307,11 +348,11 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
                   </p>
                 )}
 
-                <div className="flex items-center justify-end gap-2 pt-1">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={() => setExpandedId(null)}
-                    className="px-4 py-2 rounded-xl border border-border-subtle bg-surface-elevated text-text-secondary font-sans text-xs font-bold hover:bg-surface cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-surface-elevated border border-transparent dark:border-border-subtle text-primary-blue font-sans text-xs font-bold hover:opacity-85 cursor-pointer text-center"
                   >
                     إلغاء
                   </button>
@@ -320,7 +361,7 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
                     size="sm"
                     onClick={() => handleSubmitOffer(req.id, currentForm)}
                     disabled={offerMutation.isPending}
-                    className="!rounded-xl !bg-primary-blue !text-white px-5 inline-flex items-center gap-1.5"
+                    className="!rounded-xl !bg-primary-blue !text-white px-6 py-2.5 inline-flex items-center justify-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{offerMutation.isPending ? "جاري الإرسال..." : "إرسال العرض"}</span>
@@ -329,31 +370,34 @@ export default function IncomingRequestsTab({ requests, isLoading }) {
               </div>
             )}
 
-            {/* صندوق العرض الذي أرسلته بالتنسيقات المطلوبة */}
             {offerSent && (
-              <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-heading text-sm sm:text-base font-extrabold text-[#001953]">
-                    <CheckCircle2 className="w-4 h-4 text-[#001953]" />
+              <div className="bg-[#F5F1E4] dark:bg-surface rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-heading text-xs sm:text-sm font-extrabold text-primary-blue">
+                    <CheckCircle2 className="w-4 h-4 text-secondary-blue shrink-0" />
                     <span>العرض الذي أرسلته</span>
                   </span>
-                  <span className="text-[11px] text-text-muted">بانتظار رد المستفيد</span>
+                  <span className="text-[11px] font-medium text-text-muted">
+                    بانتظار رد المستفيد
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-6 text-xs sm:text-sm font-sans text-black">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-black">
-                    <Clock className="w-3.5 h-3.5 text-[#001953]" />
+                <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-6 text-xs font-sans text-text-primary">
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <Clock className="w-3.5 h-3.5 text-secondary-blue shrink-0" />
                     <span>ساعات العمل: {offerHours} ساعات</span>
                   </span>
 
-                  <span className="inline-flex items-center gap-1.5 font-bold text-black">
-                    <Calendar className="w-3.5 h-3.5 text-[#001953]" />
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <Calendar className="w-3.5 h-3.5 text-secondary-blue shrink-0" />
                     <span>التسليم: {formattedDelivery}</span>
                   </span>
 
-                  <span className="inline-flex items-center gap-1.5 font-bold text-black">
-                    <MapPin className="w-3.5 h-3.5 text-[#001953]" />
-                    <span>الطريقة: {offerSessionType === "IN_PERSON" ? "شخصياً" : "عبر الإنترنت"}</span>
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <Video className="w-3.5 h-3.5 text-secondary-blue shrink-0" />
+                    <span>
+                      الطريقة: {offerSessionType === "IN_PERSON" ? "شخصياً" : "عبر الإنترنت"}
+                    </span>
                   </span>
                 </div>
               </div>

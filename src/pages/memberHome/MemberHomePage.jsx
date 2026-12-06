@@ -1,16 +1,20 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, UserPlus, ArrowLeft, Sparkles } from "lucide-react";
+import { Search, ArrowLeft, Sparkles } from "lucide-react";
 import Button from "../../components/ui/Button";
 import HoursBalanceCard from "../../components/ui/HoursBalanceCard";
 import ActiveAgreementCard from "../../components/shared/ActiveAgreementCard";
 import PendingRequestCard from "../../components/shared/PendingRequestCard";
 import SuggestionMemberCard from "../../components/shared/SuggestionMemberCard";
+import RequestSwapModal from "../../components/shared/RequestSwapModal";
 import { useMemberProfile } from "../../hooks/dashboard/useMemberProfile";
 import { useActiveAgreements, useConfirmAgreement } from "../../hooks/dashboard/useActiveAgreements";
 import { usePendingRequests } from "../../hooks/dashboard/usePendingRequests";
 import { useBestSuggestions } from "../../hooks/dashboard/useBestSuggestions";
 
 export default function MemberHomePage() {
+  const [selectedPartnerMember, setSelectedPartnerMember] = useState(null);
+
   const { data: user, isLoading: isUserLoading } = useMemberProfile();
   const { data: agreements = [], isLoading: isAgreementsLoading } = useActiveAgreements(1, 5);
   const { data: requests = [], isLoading: isRequestsLoading } = usePendingRequests(1, 5);
@@ -21,12 +25,11 @@ export default function MemberHomePage() {
   const firstName = user?.name?.trim()?.split(" ")?.[0] || "عضو مهارة";
 
   return (
-    <main dir="rtl" className="min-h-screen bg-bg-neutral py-8 sm:py-10">
+    <main dir="rtl" className="min-h-screen bg-surface-elevated py-8 sm:py-10 transition-colors duration-200">
       <div className="skillink-container flex flex-col gap-10">
-        {/* 1. القسم العلوي: الترحيب بالعضو + بطاقة الساعات المشتركة */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 flex flex-col items-start text-right gap-4">
-            <span className="inline-flex items-center gap-1.5 bg-surface-elevated border border-border-subtle px-3 py-1 rounded-full font-sans text-xs font-bold text-primary-blue">
+            <span className="inline-flex items-center gap-1.5 bg-surface border border-border-subtle px-3 py-1 rounded-full font-sans text-xs font-bold text-primary-blue">
               <Sparkles className="w-3.5 h-3.5 text-golden-yellow" />
               <span>لوحة التبادل المعرفي</span>
             </span>
@@ -39,32 +42,24 @@ export default function MemberHomePage() {
               وقتك له قيمة عند غيرك؛ ابدأ تبادلاً جديداً اليوم فربما تجد من يحتاج مهارتك ويقدم لك ما تتمناه.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button to="/skills" size="md" className="!rounded-xl !bg-primary-blue !text-on-primary hover:opacity-90">
-                <Search className="w-4 h-4" />
-                <span>استكشف المهارات</span>
-              </Button>
-
+            <div className="pt-1">
               <Button
                 to="/discover"
                 size="md"
-                className="!rounded-xl border border-primary-blue/30 !bg-surface-elevated !text-primary-blue hover:!bg-primary-blue/5"
+                className="!rounded-xl !bg-[#0B2D7A] !text-white hover:opacity-90 px-6 gap-2 shadow-xs"
               >
-                <UserPlus className="w-4 h-4" />
+                <Search className="w-4 h-4 shrink-0" />
                 <span>ابحث عن شريك تبادل</span>
               </Button>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            {/* الكارت يجلب بياناته بنفسه */}
             <HoursBalanceCard />
           </div>
         </section>
 
-        {/* 2. عمودا الاتفاقيات النشطة والطلبات المعلقة */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* الاتفاقيات النشطة */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الاتفاقيات النشطة</h2>
@@ -86,8 +81,8 @@ export default function MemberHomePage() {
                 <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
                   لا توجد اتفاقيات نشطة حالياً. ابدأ بطلب تبادل مهارة من الأعضاء!
                 </p>
-                <Button to="/skills" size="sm" className="!rounded-xl !bg-primary-blue !text-on-primary">
-                  استكشف المهارات الآن
+                <Button to="/discover" size="sm" className="!rounded-xl !bg-[#0B2D7A] !text-white">
+                  ابحث عن شريك تبادل
                 </Button>
               </div>
             ) : (
@@ -104,7 +99,6 @@ export default function MemberHomePage() {
             )}
           </div>
 
-          {/* الطلبات المعلقة */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الطلبات المعلقة</h2>
@@ -137,7 +131,6 @@ export default function MemberHomePage() {
           </div>
         </section>
 
-        {/* 3. قسم أفضل اقتراحاتك في الأسفل */}
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
@@ -148,7 +141,7 @@ export default function MemberHomePage() {
             </div>
 
             <Link
-              to="/skills"
+              to="/discover"
               className="inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80"
             >
               <span>كل الاقتراحات</span>
@@ -165,19 +158,29 @@ export default function MemberHomePage() {
               <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
                 لا توجد اقتراحات مطابقة حالياً. أضف المزيد من مهاراتك أو استكشف أعضاء المجتمع!
               </p>
-              <Button to="/skills" size="sm" className="!rounded-xl !bg-primary-blue !text-on-primary">
+              <Button to="/discover" size="sm" className="!rounded-xl !bg-[#0B2D7A] !text-white">
                 استكشف الأعضاء والمهارات
               </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {matches.map((member) => (
-                <SuggestionMemberCard key={member.id} member={member} />
+              {matches.map((member, idx) => (
+                <SuggestionMemberCard
+                  key={(member?.user || member)?.id || member?.id || idx}
+                  member={member}
+                  onRequestSwap={setSelectedPartnerMember}
+                />
               ))}
             </div>
           )}
         </section>
       </div>
+
+      <RequestSwapModal
+        isOpen={Boolean(selectedPartnerMember)}
+        onClose={() => setSelectedPartnerMember(null)}
+        partnerMember={selectedPartnerMember}
+      />
     </main>
   );
 }

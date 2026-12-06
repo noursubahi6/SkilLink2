@@ -1,4 +1,4 @@
-import { Clock, Wallet, ArrowLeft } from "lucide-react";
+import { Clock, ArrowLeft } from "lucide-react";
 import Button from "./Button";
 import { useHoursBalance } from "../../hooks/dashboard/useHoursBalance";
 
@@ -10,7 +10,7 @@ const formatHoursDisplay = (value) => {
 };
 
 const cardBase =
-  "w-full bg-primary-blue !text-white rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg relative overflow-hidden";
+  "w-full bg-[#0B2D7A] !text-white rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg relative overflow-hidden";
 
 export default function HoursBalanceCard({ historyTo = "/time-bank", showHistoryButton = true }) {
   const { data, isLoading, isError, refetch, isFetching } = useHoursBalance();
@@ -34,7 +34,7 @@ export default function HoursBalanceCard({ historyTo = "/time-bank", showHistory
           type="button"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="px-4 py-2 rounded-xl bg-golden-yellow text-[#0b2d7a] font-sans text-xs font-bold cursor-pointer hover:opacity-90 disabled:opacity-60"
+          className="px-4 py-2 rounded-xl bg-golden-yellow text-[#0B2D7A] font-sans text-xs font-bold cursor-pointer hover:opacity-90 disabled:opacity-60"
         >
           {isFetching ? "جاري المحاولة..." : "إعادة المحاولة"}
         </button>
@@ -56,25 +56,18 @@ export default function HoursBalanceCard({ historyTo = "/time-bank", showHistory
 
       <div className="flex items-center justify-between gap-2 relative z-10">
         <div className="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full">
-          <Wallet className="w-3.5 h-3.5 text-golden-yellow shrink-0" />
-          <span className="font-sans text-xs font-bold text-white">رصيدك الحالي</span>
+          <Clock className="w-3.5 h-3.5 text-golden-yellow shrink-0" />
+          <span className="font-sans text-xs font-bold text-white">رصيد ساعاتك</span>
         </div>
 
-        <span className="font-sans text-[11px] text-white/80">بنك الساعات</span>
+        <span className="font-sans text-[11px] text-white/80 underline">تفاصيل الرصيد</span>
       </div>
 
-      <div className="flex items-baseline justify-between gap-3 relative z-10">
-        <div>
-          <span className="font-sans text-3xl sm:text-4xl font-extrabold text-golden-yellow tracking-wider">
-            {formatHoursDisplay(available)}
-          </span>
-          <span className="font-sans text-xs text-white/85 mr-2">ساعة متاحة</span>
-        </div>
-
-        <div className="text-left font-sans text-xs text-white">
-          <span className="block text-[11px] text-white/75">الإجمالي</span>
-          <strong>{total} ساعات</strong>
-        </div>
+      <div className="flex items-baseline gap-2 relative z-10">
+        <span dir="ltr" className="font-sans text-3xl sm:text-4xl font-extrabold text-golden-yellow tracking-wider">
+          {formatHoursDisplay(available)}
+        </span>
+        <span className="font-sans text-xs text-white/85">ساعة متاحة</span>
       </div>
 
       <div className="flex flex-col gap-2 relative z-10">
@@ -86,27 +79,31 @@ export default function HoursBalanceCard({ historyTo = "/time-bank", showHistory
         </div>
 
         <div className="flex items-center justify-between text-[11px] font-sans text-white/90">
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-golden-yellow" />
-            متاح: {available} س
+            متاح للإنفاق: {formatHoursDisplay(available)}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="w-3 h-3 text-secondary-blue" />
-            محجوز للاتفاقيات: {reserved} س
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-sky-300" />
+            محجوز في اتفاقيات: {formatHoursDisplay(reserved)}
           </span>
         </div>
       </div>
 
       {showHistoryButton && (
-        <div className="pt-1 relative z-10">
+        <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-3 relative z-10">
           <Button
             to={historyTo}
             size="sm"
-            className="w-full !rounded-xl !bg-golden-yellow !text-[#0b2d7a] hover:opacity-90 font-bold"
+            className="!rounded-full !bg-golden-yellow !text-[#0B2D7A] hover:opacity-90 font-bold px-4 shrink-0 gap-1"
           >
-            <span>سجل الساعات</span>
+            <span>بنك الساعات</span>
             <ArrowLeft className="w-3.5 h-3.5" />
           </Button>
+
+          <p className="font-sans text-[10px] sm:text-[11px] text-white/80 leading-snug m-0 text-left">
+            وقتك هو عملتك. كل ساعة تقدمها تصبح ساعة تتعلم بها.
+          </p>
         </div>
       )}
     </div>

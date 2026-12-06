@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useAgreementDetail, useAgreementActions } from "../../hooks/agreements/useAgreements";
 import Button from "../../components/ui/Button";
+import BrandLoader from "../../components/ui/BrandLoader";
 import RateExperienceModal from "./components/RateExperienceModal";
 import { Clock, Calendar, MapPin, Check, Star, Phone, Sparkles, Copy, CheckCircle2 } from "lucide-react";
 
@@ -30,21 +31,20 @@ export default function AgreementDetailPage() {
 
   if (isLoading) {
     return (
-      <main dir="rtl" className="py-16 bg-[#faf8f2] min-h-screen flex items-center justify-center">
-        <p className="font-sans text-sm text-text-secondary">جاري تحميل تفاصيل الاتفاقية...</p>
+      <main dir="rtl" className="py-16 bg-surface min-h-screen flex items-center justify-center">
+        <BrandLoader text="جاري تحميل تفاصيل الاتفاقية..." />
       </main>
     );
   }
 
   if (!agreement) {
     return (
-      <main dir="rtl" className="py-16 bg-[#faf8f2] min-h-screen flex items-center justify-center">
+      <main dir="rtl" className="py-16 bg-surface min-h-screen flex items-center justify-center">
         <p className="font-sans text-sm text-text-muted">لم يتم العثور على هذه الاتفاقية.</p>
       </main>
     );
   }
 
-  // تحديد الطرف الآخر من الباك إند (سواء كنتِ أنتِ الطالب أو مقدم الخدمة)
   const isCurrentUserProvider = currentUser?.id && String(agreement.providerId) === String(currentUser.id);
   const partner = isCurrentUserProvider
     ? agreement.student || agreement.requester || {}
@@ -57,7 +57,6 @@ export default function AgreementDetailPage() {
   const partnerPhone = partner.phone || "";
   const ratingAvg = Number(partner.ratingAverage ?? 0).toFixed(1);
 
-  // جميع بيانات الاتفاقية من الباك إند بدون أي قيم ثابتة
   const hoursCount = Number(agreement.hours ?? 0);
   const status = (agreement.status || "ACTIVE").toUpperCase();
 
@@ -106,9 +105,8 @@ export default function AgreementDetailPage() {
   };
 
   return (
-    <main dir="rtl" className="bg-[#faf8f2] min-h-screen pb-16">
+    <main dir="rtl" className="bg-surface min-h-screen pb-16 transition-colors duration-200">
       <div className="skillink-container pt-6 flex flex-col gap-6">
-        {/* مسار التنقل */}
         <nav aria-label="مسار الصفحة" className="font-sans text-xs text-text-muted">
           <Link to="/requests" className="hover:text-primary-blue">
             طلباتي
@@ -119,9 +117,8 @@ export default function AgreementDetailPage() {
           <span className="font-bold text-primary-blue">تفاصيل الاتفاقية</span>
         </nav>
 
-        {/* ترويسة الصفحة */}
         <section className="flex flex-col gap-2">
-          <span className="px-3.5 py-1 rounded-full bg-[#F6BE1F] text-primary-blue font-sans text-[11px] font-bold w-fit">
+          <span className="px-3.5 py-1 rounded-full bg-golden-yellow text-[#0B2D7A] font-sans text-[11px] font-bold w-fit">
             {statusPillText}
           </span>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue m-0">تفاصيل الاتفاقية</h1>
@@ -130,17 +127,12 @@ export default function AgreementDetailPage() {
           </p>
         </section>
 
-        {/* شبكة التفاصيل */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* العمود الأيسر: حالة الاتفاقية + بيانات الاتفاقية */}
           <div className="lg:col-span-8 flex flex-col gap-5">
-            {/* بطاقة حالة الاتفاقية */}
             <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 sm:p-8 flex flex-col gap-6 shadow-2xs">
               <h3 className="font-heading text-lg font-bold text-primary-blue m-0">حالة الاتفاقية</h3>
 
-              {/* مسار المراحل الـ 4 المطابق لـ Figma */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-border-subtle text-center">
-                {/* 1. مقبول */}
                 <div className="flex flex-col items-center gap-1.5">
                   <div className="w-9 h-9 rounded-full bg-primary-blue text-white flex items-center justify-center">
                     <Check className="w-4 h-4 stroke-[3]" />
@@ -149,7 +141,6 @@ export default function AgreementDetailPage() {
                   {createdDateStr && <span className="font-sans text-[10px] text-text-muted">{createdDateStr}</span>}
                 </div>
 
-                {/* 2. ساعات محجوزة */}
                 <div className="flex flex-col items-center gap-1.5">
                   <div className="w-9 h-9 rounded-full bg-primary-blue text-white flex items-center justify-center">
                     <Check className="w-4 h-4 stroke-[3]" />
@@ -160,12 +151,11 @@ export default function AgreementDetailPage() {
                   </span>
                 </div>
 
-                {/* 3. تم التسليم */}
                 <div className="flex flex-col items-center gap-1.5">
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center ${
                       status === "DELIVERED"
-                        ? "bg-[#F6BE1F] text-primary-blue"
+                        ? "bg-golden-yellow text-[#0B2D7A]"
                         : isCompleted
                           ? "bg-primary-blue text-white"
                           : "bg-surface border border-border-subtle text-text-muted"
@@ -182,13 +172,12 @@ export default function AgreementDetailPage() {
                   </span>
                   {deliveredAtStr && <span className="font-sans text-[10px] text-text-muted">{deliveredAtStr}</span>}
                   {status === "DELIVERED" && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#F6BE1F] text-primary-blue font-sans text-[9px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-golden-yellow text-[#0B2D7A] font-sans text-[9px] font-bold">
                       الحالة الحالية
                     </span>
                   )}
                 </div>
 
-                {/* 4. مؤكد */}
                 <div className="flex flex-col items-center gap-1.5">
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center font-sans text-xs font-bold ${
@@ -206,9 +195,8 @@ export default function AgreementDetailPage() {
                 </div>
               </div>
 
-              {/* صندوق الإجراءات */}
               {!isCompleted ? (
-                <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-5 flex flex-col items-center text-center gap-4">
+                <div className="bg-surface border border-border-subtle rounded-2xl p-5 flex flex-col items-center text-center gap-4">
                   <p className="font-sans text-xs text-text-secondary m-0 leading-relaxed max-w-lg">
                     {status === "ACTIVE"
                       ? `الاتفاقية جارية الآن مع ${partnerName}. عند إتمام العمل يمكن لمقدّم الخدمة تسليم العمل لتأكيده.`
@@ -269,7 +257,6 @@ export default function AgreementDetailPage() {
               )}
             </div>
 
-            {/* بطاقة بيانات الاتفاقية (شبكة 2×2 مطابقة لـ Figma) */}
             <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 sm:p-8 flex flex-col gap-5 shadow-2xs">
               <h3 className="font-heading text-lg font-bold text-primary-blue m-0">بيانات الاتفاقية</h3>
 
@@ -327,7 +314,7 @@ export default function AgreementDetailPage() {
               )}
             </div>
           </div>
-          {/* العمود الأيمن: بطاقة الشريك + الساعات المحجوزة */}
+
           <div className="lg:col-span-4 flex flex-col gap-5">
             <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 flex flex-col gap-5 shadow-2xs">
               <div className="flex items-center gap-4">
@@ -345,15 +332,14 @@ export default function AgreementDetailPage() {
                 <div>
                   <h3 className="font-heading text-base font-bold text-primary-blue m-0">{partnerName}</h3>
                   <div className="flex items-center gap-1.5 font-sans text-xs text-text-muted mt-1">
-                    <Star className="w-3.5 h-3.5 fill-[#F6BE1F] text-[#F6BE1F]" />
+                    <Star className="w-3.5 h-3.5 fill-golden-yellow text-golden-yellow" />
                     <strong className="text-text-primary">{ratingAvg}</strong>
                     <span>• {partnerRoleLabel}</span>
                   </div>
                 </div>
               </div>
 
-              {/* صندوق رقم الهاتف */}
-              <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-xl p-4 flex flex-col gap-2">
+              <div className="bg-surface border border-border-subtle rounded-xl p-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-lg bg-primary-blue/10 text-primary-blue flex items-center justify-center shrink-0">
@@ -399,15 +385,14 @@ export default function AgreementDetailPage() {
               )}
             </div>
 
-            {/* كارت الساعات المحجوزة */}
             <div className="bg-primary-blue text-white rounded-[20px] p-6 flex flex-col gap-3 shadow-md">
               <div className="flex items-center justify-between">
                 <span className="font-sans text-xs text-white/80">ساعات محجوزة</span>
-                <div className="w-8 h-8 rounded-full bg-[#F6BE1F] text-primary-blue flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-golden-yellow text-[#0B2D7A] flex items-center justify-center">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
-              <div className="font-heading text-3xl font-extrabold text-[#F6BE1F]" dir="ltr">
+              <div className="font-heading text-3xl font-extrabold text-golden-yellow" dir="ltr">
                 {String(hoursCount).padStart(2, "0")}:00 ساعة
               </div>
               <span className="font-sans text-[11px] text-white/75">

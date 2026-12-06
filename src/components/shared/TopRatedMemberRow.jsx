@@ -41,52 +41,64 @@ export default function TopRatedMemberRow({ member, rank }) {
   return (
     <article
       dir="rtl"
-      className="bg-surface-elevated border border-border-subtle/80 rounded-[16px] px-5 sm:px-7 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs hover:border-primary-blue/30 transition-colors"
+      className="bg-surface-elevated border border-border-subtle/80 rounded-2xl px-4 sm:px-7 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 md:gap-4 shadow-2xs hover:border-primary-blue/30 transition-colors"
     >
-      <div className="flex items-center gap-3.5 min-w-[210px]">
-        <span className="font-sans text-sm font-bold text-text-muted/60 w-6 text-center shrink-0">
-          {String(rank).padStart(2, "0")}
-        </span>
+      {/* الاسم والترتيب والتقييم */}
+      <div className="flex items-center justify-between md:justify-start gap-3.5 md:min-w-[210px]">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="font-sans text-sm font-bold text-text-muted/60 w-5 text-center shrink-0">
+            {String(rank).padStart(2, "0")}
+          </span>
 
-        {user.avatarUrl ? (
-          <img
-            src={user.avatarUrl}
-            alt={name}
-            className="w-10 h-10 rounded-full object-cover border border-border-subtle shrink-0"
-          />
-        ) : (
-          <div
-            className={`w-10 h-10 rounded-full font-sans font-bold text-sm flex items-center justify-center shrink-0 ${avatarColorClass}`}
-          >
-            {initial}
-          </div>
-        )}
+          {user.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt={name}
+              className="w-10 h-10 rounded-full object-cover border border-border-subtle shrink-0"
+            />
+          ) : (
+            <div
+              className={`w-10 h-10 rounded-full font-sans font-bold text-sm flex items-center justify-center shrink-0 ${avatarColorClass}`}
+            >
+              {initial}
+            </div>
+          )}
 
-        <h3 className="font-sans text-sm sm:text-[15px] font-bold text-primary-blue m-0 truncate">{name}</h3>
+          <h3 className="font-sans text-sm sm:text-[15px] font-bold text-primary-blue m-0 truncate">{name}</h3>
+        </div>
+
+        {/* التقييم يظهر بجانب الاسم على الموبايل */}
+        <div className="flex md:hidden items-center gap-1 font-sans text-xs text-text-muted shrink-0">
+          <Star className="w-3.5 h-3.5 fill-golden-yellow text-golden-yellow shrink-0" />
+          <strong className="text-text-primary font-bold">{rating}</strong>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-start md:justify-center gap-2 min-w-[180px]">
+      {/* وسوم المهارات */}
+      <div className="flex flex-wrap items-center justify-start md:justify-center gap-2">
         {skillTags.map((tag, i) => (
           <span
             key={i}
-            className="px-3.5 py-1 rounded-lg bg-surface-elevated border border-border-subtle font-sans text-xs font-medium text-text-secondary whitespace-nowrap"
+            className="px-3 py-1 rounded-lg bg-surface border border-border-subtle font-sans text-xs font-medium text-text-secondary leading-snug"
           >
             {tag}
           </span>
         ))}
       </div>
 
-      <div className="flex items-center gap-1.5 font-sans text-xs text-text-muted shrink-0">
+      {/* التقييم على الديسكتوب */}
+      <div className="hidden md:flex items-center gap-1.5 font-sans text-xs text-text-muted shrink-0">
         <Star className="w-3.5 h-3.5 fill-golden-yellow text-golden-yellow shrink-0" />
         <strong className="text-text-primary font-bold">{rating}</strong>
         <span>({reviewsCount} تقييماً)</span>
       </div>
 
+      {/* زر عرض الملف */}
       <div className="shrink-0">
         <Button
           to={`/users/${user.id}`}
           size="sm"
-          className="!rounded-lg border border-border-subtle !bg-surface-elevated !text-primary-blue hover:!bg-surface px-5 font-sans text-xs font-bold"
+          className="w-full md:w-auto !rounded-lg border border-border-subtle !bg-surface-elevated !text-primary-blue hover:!bg-surface px-5 font-sans text-xs font-bold"
         >
           عرض الملف
         </Button>

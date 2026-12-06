@@ -3,12 +3,9 @@ import { useParams, useSearchParams, Link } from "react-router-dom";
 import { Flag, CornerUpLeft, ShieldCheck, ArrowLeftRight } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useAgreementDetail } from "../../hooks/agreements/useAgreements";
-import {
-  useDisputeDetails,
-  useCreateDispute,
-  useReplyToDispute,
-} from "../../hooks/disputes/useDisputes";
+import { useDisputeDetails, useCreateDispute, useReplyToDispute } from "../../hooks/disputes/useDisputes";
 import Button from "../../components/ui/Button";
+import BrandLoader from "../../components/ui/BrandLoader";
 
 const formatArabicDateTime = (rawDate) => {
   if (!rawDate) return "";
@@ -45,19 +42,17 @@ export default function DisputeDetailPage() {
     agreementId: agreementIdFromQuery,
   });
 
-  const resolvedAgreementId =
-    dispute?.agreementId || dispute?.agreement?.id || agreementIdFromQuery;
+  const resolvedAgreementId = dispute?.agreementId || dispute?.agreement?.id || agreementIdFromQuery;
 
-  const { data: agreement, isLoading: isLoadingAgreement } =
-    useAgreementDetail(resolvedAgreementId);
+  const { data: agreement, isLoading: isLoadingAgreement } = useAgreementDetail(resolvedAgreementId);
 
   const createDisputeMutation = useCreateDispute();
   const replyMutation = useReplyToDispute();
 
   if (isLoadingDispute || isLoadingAgreement) {
     return (
-      <main dir="rtl" className="bg-[#faf8f2] min-h-screen flex items-center justify-center py-16">
-        <p className="font-sans text-sm text-text-secondary">جاري تحميل بيانات النزاع...</p>
+      <main dir="rtl" className="bg-surface min-h-screen flex items-center justify-center py-16">
+        <BrandLoader text="جاري تحميل بيانات النزاع..." />
       </main>
     );
   }
@@ -69,10 +64,7 @@ export default function DisputeDetailPage() {
   const studentName = student.name || "مقدم الطلب";
   const providerName = provider.name || "مقدم الخدمة";
   const skillTitle =
-    ag.skill?.description ||
-    ag.skill?.category?.name ||
-    ag.request?.skill?.description ||
-    "مهارة متبادلة";
+    ag.skill?.description || ag.skill?.category?.name || ag.request?.skill?.description || "مهارة متبادلة";
 
   const deliveryDateStr = ag.deliveryDate
     ? new Date(ag.deliveryDate).toLocaleDateString("ar-EG", {
@@ -83,23 +75,15 @@ export default function DisputeDetailPage() {
     : "غير محدد";
 
   const totalHours = Number(ag.hours ?? 0);
-  const providerHours =
-    dispute?.providerHours !== undefined ? Number(dispute.providerHours) : totalHours / 2;
-  const studentHours =
-    dispute?.studentHours !== undefined ? Number(dispute.studentHours) : totalHours / 2;
-  const providerSharePercent =
-    totalHours > 0 ? Math.min(100, Math.round((providerHours / totalHours) * 100)) : 50;
+  const providerHours = dispute?.providerHours !== undefined ? Number(dispute.providerHours) : totalHours / 2;
+  const studentHours = dispute?.studentHours !== undefined ? Number(dispute.studentHours) : totalHours / 2;
+  const providerSharePercent = totalHours > 0 ? Math.min(100, Math.round((providerHours / totalHours) * 100)) : 50;
 
-  const isCurrentUserProvider =
-    currentUser?.id && String(ag.providerId || provider.id) === String(currentUser.id);
+  const isCurrentUserProvider = currentUser?.id && String(ag.providerId || provider.id) === String(currentUser.id);
 
   const statusUpper = (dispute?.status || "").toUpperCase();
   const isResolved = statusUpper === "RESOLVED" || Boolean(dispute?.resolution || dispute?.adminDecision);
-  const statusLabel = isResolved
-    ? "تم الفصل"
-    : dispute
-    ? "قيد المراجعة"
-    : "تقديم اعتراض";
+  const statusLabel = isResolved ? "تم الفصل" : dispute ? "قيد المراجعة" : "تقديم اعتراض";
 
   const handleCreateDispute = (e) => {
     e.preventDefault();
@@ -116,7 +100,7 @@ export default function DisputeDetailPage() {
           const msg = err?.response?.data?.message || "تعذر إرسال الاعتراض.";
           setErrorMsg(Array.isArray(msg) ? msg.join(" • ") : msg);
         },
-      }
+      },
     );
   };
 
@@ -135,16 +119,17 @@ export default function DisputeDetailPage() {
           const msg = err?.response?.data?.message || "تعذر إرسال الرد.";
           setErrorMsg(Array.isArray(msg) ? msg.join(" • ") : msg);
         },
-      }
+      },
     );
   };
 
   return (
-    <main dir="rtl" className="bg-[#faf8f2] min-h-screen pb-16">
+    <main dir="rtl" className="bg-surface min-h-screen pb-16 transition-colors duration-200">
       <div className="skillink-container pt-6 flex flex-col gap-6">
-        {/* مسار التنقل */}
         <nav aria-label="مسار الصفحة" className="font-sans text-xs text-text-muted">
-          <Link to="/requests" className="hover:text-primary-blue">طلباتي</Link>
+          <Link to="/requests" className="hover:text-primary-blue">
+            طلباتي
+          </Link>
           <span className="mx-1.5">‹</span>
           <span>الاتفاقيات</span>
           <span className="mx-1.5">‹</span>
@@ -159,13 +144,10 @@ export default function DisputeDetailPage() {
           <span className="font-bold text-primary-blue">النزاع</span>
         </nav>
 
-        {/* ترويسة الصفحة */}
         <section className="flex flex-col gap-1.5">
           <div className="flex items-center gap-3">
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue m-0">
-              النزاع
-            </h1>
-            <span className="px-3 py-1 rounded-full bg-sky-100 text-primary-blue font-sans text-xs font-bold">
+            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue m-0">النزاع</h1>
+            <span className="px-3 py-1 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue font-sans text-xs font-bold">
               {statusLabel}
             </span>
           </div>
@@ -174,19 +156,15 @@ export default function DisputeDetailPage() {
           </p>
         </section>
 
-        {/* الشبكة الرئيسية */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* العمود الأيمن: مسار النزاع (8 أعمدة) */}
           <div className="lg:col-span-8 bg-surface-elevated border border-border-subtle rounded-[20px] p-6 sm:p-8 flex flex-col gap-7 shadow-2xs">
-            <h2 className="font-heading text-lg font-bold text-primary-blue m-0">
-              مسار النزاع
-            </h2>
+            <h2 className="font-heading text-lg font-bold text-primary-blue m-0">مسار النزاع</h2>
 
-            {/* إذا لم يُنشأ النزاع بعد: نموذج فتح اعتراض جديد */}
             {!dispute ? (
               <form onSubmit={handleCreateDispute} className="flex flex-col gap-4">
                 <p className="font-sans text-xs text-text-secondary m-0 leading-relaxed">
-                  اشرح سبب اعتراضك على التسليم بوضوح. ستبقى الساعات محجوزة حتى يرد مقدم الخدمة وتصدر الإدارة قرارها النهائي.
+                  اشرح سبب اعتراضك على التسليم بوضوح. ستبقى الساعات محجوزة حتى يرد مقدم الخدمة وتصدر الإدارة قرارها
+                  النهائي.
                 </p>
                 <textarea
                   rows={5}
@@ -195,9 +173,7 @@ export default function DisputeDetailPage() {
                   placeholder="اكتب تفاصيل اعتراضك هنا..."
                   className="w-full p-4 rounded-xl border border-border-subtle bg-surface font-sans text-xs sm:text-sm text-text-primary focus:outline-none focus:border-primary-blue resize-none"
                 />
-                {errorMsg && (
-                  <p className="font-sans text-xs text-error m-0">{errorMsg}</p>
-                )}
+                {errorMsg && <p className="font-sans text-xs text-error m-0">{errorMsg}</p>}
                 <div className="flex justify-end">
                   <Button
                     type="submit"
@@ -211,7 +187,6 @@ export default function DisputeDetailPage() {
               </form>
             ) : (
               <div className="flex flex-col gap-7">
-                {/* المرحلة 1: اعتراض مقدم الطلب */}
                 <div className="flex gap-4">
                   <div className="flex flex-col items-center">
                     <div className="w-9 h-9 rounded-full bg-primary-blue text-white flex items-center justify-center shrink-0">
@@ -224,9 +199,7 @@ export default function DisputeDetailPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="block font-sans text-[11px] text-text-muted">المرحلة 1 من 3</span>
-                        <h3 className="font-heading text-base font-bold text-primary-blue m-0">
-                          اعتراض مقدم الطلب
-                        </h3>
+                        <h3 className="font-heading text-base font-bold text-primary-blue m-0">اعتراض مقدم الطلب</h3>
                       </div>
                       <span className="font-sans text-[11px] text-text-muted">
                         {formatArabicDateTime(dispute.createdAt)}
@@ -249,10 +222,9 @@ export default function DisputeDetailPage() {
                   </div>
                 </div>
 
-                {/* المرحلة 2: رد المزوّد */}
                 <div className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-9 h-9 rounded-full bg-sky-100 text-primary-blue flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue flex items-center justify-center shrink-0">
                       <CornerUpLeft className="w-4 h-4" />
                     </div>
                     <div className="w-0.5 flex-1 bg-border-subtle mt-2" />
@@ -262,9 +234,7 @@ export default function DisputeDetailPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="block font-sans text-[11px] text-text-muted">المرحلة 2 من 3</span>
-                        <h3 className="font-heading text-base font-bold text-primary-blue m-0">
-                          رد المزوّد
-                        </h3>
+                        <h3 className="font-heading text-base font-bold text-primary-blue m-0">رد المزوّد</h3>
                       </div>
                       {dispute.repliedAt && (
                         <span className="font-sans text-[11px] text-text-muted">
@@ -274,7 +244,7 @@ export default function DisputeDetailPage() {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-sky-100 text-primary-blue font-heading text-xs font-bold flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue font-heading text-xs font-bold flex items-center justify-center">
                         {providerName.charAt(0)}
                       </div>
                       <div>
@@ -296,9 +266,7 @@ export default function DisputeDetailPage() {
                           placeholder="اكتب ردك وتوضيحك بخصوص الاعتراض..."
                           className="w-full p-3.5 rounded-xl border border-border-subtle bg-surface font-sans text-xs text-text-primary focus:outline-none focus:border-primary-blue resize-none"
                         />
-                        {errorMsg && (
-                          <p className="font-sans text-xs text-error m-0">{errorMsg}</p>
-                        )}
+                        {errorMsg && <p className="font-sans text-xs text-error m-0">{errorMsg}</p>}
                         <div className="flex justify-end">
                           <Button
                             type="submit"
@@ -318,13 +286,12 @@ export default function DisputeDetailPage() {
                   </div>
                 </div>
 
-                {/* المرحلة 3: القرار النهائي */}
                 <div className="flex gap-4">
                   <div className="flex flex-col items-center">
                     <div
                       className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                         isResolved
-                          ? "bg-[#F6BE1F] text-primary-blue"
+                          ? "bg-golden-yellow text-[#0B2D7A]"
                           : "bg-surface border border-border-subtle text-text-muted"
                       }`}
                     >
@@ -337,9 +304,7 @@ export default function DisputeDetailPage() {
                       <div>
                         <span className="block font-sans text-[11px] text-text-muted">المرحلة 3 من 3</span>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-heading text-base font-bold text-primary-blue m-0">
-                            القرار النهائي
-                          </h3>
+                          <h3 className="font-heading text-base font-bold text-primary-blue m-0">القرار النهائي</h3>
                           {isResolved && (
                             <span className="px-2.5 py-0.5 rounded-full border border-border-strong font-sans text-[10px] font-bold text-primary-blue">
                               قرار نهائي • تقسيم الساعات
@@ -357,7 +322,7 @@ export default function DisputeDetailPage() {
                     <div
                       className={`rounded-2xl p-4 font-sans text-xs sm:text-sm leading-relaxed border ${
                         isResolved
-                          ? "bg-[#FAF7EC] border-[#F6BE1F] text-text-primary"
+                          ? "bg-surface border-golden-yellow text-text-primary"
                           : "bg-surface border-border-subtle text-text-muted"
                       }`}
                     >
@@ -377,13 +342,9 @@ export default function DisputeDetailPage() {
             )}
           </div>
 
-          {/* العمود الأيسر: الاتفاقية المعنية + توزيع الساعات (4 أعمدة) */}
           <div className="lg:col-span-4 flex flex-col gap-5">
-            {/* بطاقة الاتفاقية المعنية */}
             <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 flex flex-col gap-4 shadow-2xs">
-              <h3 className="font-heading text-base font-bold text-primary-blue m-0">
-                الاتفاقية المعنية
-              </h3>
+              <h3 className="font-heading text-base font-bold text-primary-blue m-0">الاتفاقية المعنية</h3>
 
               <div className="flex flex-col gap-3 font-sans text-xs">
                 <div>
@@ -419,41 +380,27 @@ export default function DisputeDetailPage() {
               )}
             </div>
 
-            {/* بطاقة توزيع الساعات بحسب القرار */}
             <div className="bg-primary-blue text-white rounded-[20px] p-6 flex flex-col gap-4 shadow-md">
-              <h3 className="font-heading text-sm font-bold text-white text-center m-0">
-                توزيع الساعات بحسب القرار
-              </h3>
+              <h3 className="font-heading text-sm font-bold text-white text-center m-0">توزيع الساعات بحسب القرار</h3>
 
-              {/* شريط النسبة */}
               <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden flex">
-                <div
-                  className="h-full bg-[#F6BE1F]"
-                  style={{ width: `${providerSharePercent}%` }}
-                />
-                <div
-                  className="h-full bg-sky-300"
-                  style={{ width: `${100 - providerSharePercent}%` }}
-                />
+                <div className="h-full bg-golden-yellow" style={{ width: `${providerSharePercent}%` }} />
+                <div className="h-full bg-sky-300" style={{ width: `${100 - providerSharePercent}%` }} />
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-center pt-1">
                 <div>
-                  <div className="font-heading text-2xl font-extrabold text-[#F6BE1F]" dir="ltr">
+                  <div className="font-heading text-2xl font-extrabold text-golden-yellow" dir="ltr">
                     {formatHoursClock(providerHours)}
                   </div>
-                  <span className="font-sans text-[11px] text-white/80">
-                    للمقدّم • {providerName}
-                  </span>
+                  <span className="font-sans text-[11px] text-white/80">للمقدّم • {providerName}</span>
                 </div>
 
                 <div>
                   <div className="font-heading text-2xl font-extrabold text-sky-300" dir="ltr">
                     {formatHoursClock(studentHours)}
                   </div>
-                  <span className="font-sans text-[11px] text-white/80">
-                    لمقدمة الطلب • {studentName}
-                  </span>
+                  <span className="font-sans text-[11px] text-white/80">لمقدمة الطلب • {studentName}</span>
                 </div>
               </div>
             </div>

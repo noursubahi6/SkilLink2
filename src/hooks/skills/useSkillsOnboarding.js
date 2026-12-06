@@ -16,18 +16,15 @@ export function useSaveOnboardingSkills() {
     mutationFn: async ({ offeredSkills, primarySkill, primaryDescription, wantedSkills }) => {
       const requests = [];
 
-      // 1. إرسال المهارات التي يقدمها العضو (OFFER)
+      // 1. إرسال المهارات التي يقدمها العضو (OFFER) بدون isPrimary
       offeredSkills.forEach((item) => {
         const isPrimary = item.skillName === primarySkill;
         requests.push(
           createSkill({
             categoryId: Number(item.categoryId),
             kind: "OFFER",
-            isPrimary,
-            description: isPrimary && primaryDescription
-              ? `${item.skillName} - ${primaryDescription}`
-              : item.skillName,
-          })
+            description: isPrimary && primaryDescription ? `${item.skillName} - ${primaryDescription}` : item.skillName,
+          }),
         );
       });
 
@@ -38,7 +35,7 @@ export function useSaveOnboardingSkills() {
             categoryId: Number(item.categoryId),
             kind: "WANT",
             description: item.skillName,
-          })
+          }),
         );
       });
 
@@ -46,6 +43,7 @@ export function useSaveOnboardingSkills() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-skills"] });
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
     },
   });
 }

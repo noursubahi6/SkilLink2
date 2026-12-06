@@ -12,16 +12,6 @@ export const getMySkills = async () => {
   return data?.data?.items || data?.data || [];
 };
 
-// إضافة مهارة واحدة (OFFER أو WANT)
-export const createSkill = async ({ categoryId, kind, description }) => {
-  const { data } = await api.post("/skills", {
-    categoryId: Number(categoryId),
-    kind,
-    description,
-  });
-  return data?.data || data;
-};
-
 // تعديل مهارة
 export const updateSkill = async ({ skillId, categoryId, description }) => {
   const { data } = await api.patch(`/skills/${skillId}`, {

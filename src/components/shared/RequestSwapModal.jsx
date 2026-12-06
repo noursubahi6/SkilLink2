@@ -11,7 +11,7 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
   const queryClient = useQueryClient();
 
   const partner = partnerMember?.user || partnerMember || {};
-  const partnerId = partner.id;
+  const partnerId = partner.id || partnerMember?.userId || partnerMember?.partnerId || partnerMember?.matchedUserId;
 
   const [selectedPartnerSkillId, setSelectedPartnerSkillId] = useState("");
   const [selectedMySkillId, setSelectedMySkillId] = useState("");
@@ -20,7 +20,6 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
   const [submittedSummary, setSubmittedSummary] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // 1. جلب بيانات العضو الشريك الكاملة (بما فيها مهاراته) من GET /api/users/:id
   const { data: partnerDetails } = useQuery({
     queryKey: ["public-user", partnerId],
     enabled: Boolean(isOpen && partnerId),
@@ -30,10 +29,8 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
     },
   });
 
-  // 2. جلب مهارات المستخدم الحالي (التي يقدمها)
   const { data: mySkills = [] } = useMySkills();
 
-  // 3. جلب رصيد الساعات الحالي للمستخدم من GET /api/hours/me
   const { data: hoursData } = useQuery({
     queryKey: ["my-hours"],
     enabled: isOpen,
@@ -45,27 +42,24 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
 
   const availableBalance = Number(hoursData?.available ?? 0);
 
-  // مهارات الشريك المقدّمة (OFFER)
   const partnerOfferedSkills = useMemo(() => {
     const rawSkills =
-      partnerDetails?.skills ||
-      partner?.skills ||
-      (partnerMember?.offeredSkill ? [partnerMember.offeredSkill] : []);
+      partnerDetails?.skills || partner?.skills || (partnerMember?.offeredSkill ? [partnerMember.offeredSkill] : []);
     return rawSkills.filter((s) => !s.kind || s.kind === "OFFER");
   }, [partnerDetails, partner, partnerMember]);
 
-  // مهاراتي المقدّمة (OFFER)
   const myOfferedSkills = useMemo(() => {
     return mySkills.filter((s) => s.kind === "OFFER");
   }, [mySkills]);
 
-  // تعيين القيم الافتراضية للقوائم عند فتح النافذة
   useEffect(() => {
     if (!isOpen) return;
     setSubmittedSummary(null);
     setErrorMsg("");
     setNote("");
     setHours(2);
+    setSelectedPartnerSkillId("");
+    setSelectedMySkillId("");
   }, [isOpen, partnerId]);
 
   useEffect(() => {
@@ -80,7 +74,6 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
     }
   }, [myOfferedSkills, selectedMySkillId]);
 
-  // إرسال الطلب إلى الباك إند POST /api/requests
   const sendRequestMutation = useMutation({
     mutationFn: async (payload) => {
       const { data } = await api.post("/requests", payload);
@@ -91,27 +84,19 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
       queryClient.invalidateQueries({ queryKey: ["my-hours"] });
       queryClient.invalidateQueries({ queryKey: ["my-profile"] });
 
-      const wantedObj = partnerOfferedSkills.find(
-        (s) => String(s.id) === String(selectedPartnerSkillId)
-      );
-      const offeredObj = myOfferedSkills.find(
-        (s) => String(s.id) === String(selectedMySkillId)
-      );
+      const wantedObj = partnerOfferedSkills.find((s) => String(s.id) === String(selectedPartnerSkillId));
+      const offeredObj = myOfferedSkills.find((s) => String(s.id) === String(selectedMySkillId));
 
       setSubmittedSummary({
         partnerName: partnerDetails?.name || partner.name || "العضو",
-        wantedSkillName:
-          wantedObj?.description || wantedObj?.category?.name || "مهارة مطلوبة",
-        offeredSkillName:
-          offeredObj?.description || offeredObj?.category?.name || "مهارة مقابلة",
+        wantedSkillName: wantedObj?.description || wantedObj?.category?.name || "مهارة مطلوبة",
+        offeredSkillName: offeredObj?.description || offeredObj?.category?.name || "مهارة مقابلة",
         hours,
         remainingBalance: Math.max(0, availableBalance - hours),
       });
     },
     onError: (err) => {
-      const msg =
-        err?.response?.data?.message ||
-        "تعذّر إرسال طلب التبادل، تأكد من اختيار المهارات وتوفر رصيد كافٍ.";
+      const msg = err?.response?.data?.message || "تعذّر إرسال طلب التبادل، تأكد من اختيار المهارات وتوفر رصيد كافٍ.";
       setErrorMsg(Array.isArray(msg) ? msg.join(" • ") : msg);
     },
   });
@@ -125,7 +110,7 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
   const location = displayPartner.location || "غير محدد";
   const weeklyHours = displayPartner.hoursAvailable ?? 0;
 
- const handleSubmit = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setErrorMsg("");
 
@@ -134,13 +119,9 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
       return;
     }
 
-    const offeredObj = myOfferedSkills.find(
-      (s) => String(s.id) === String(selectedMySkillId)
-    );
-    const offeredName =
-      offeredObj?.description || offeredObj?.category?.name || "مهارة مقابلة";
+    const offeredObj = myOfferedSkills.find((s) => String(s.id) === String(selectedMySkillId));
+    const offeredName = offeredObj?.description || offeredObj?.category?.name || "مهارة مقابلة";
 
-    // تجميع تفاصيل الجلسة في حقل description (بين 5 و 500 حرف) كما يطلب السيرفر
     const fullDescription = [
       `المدة المقترحة: ${hours} ${hours === 1 ? "ساعة" : "ساعات"}`,
       selectedMySkillId ? `المهارة المقابلة: ${offeredName}` : null,
@@ -155,13 +136,13 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
       description: fullDescription,
     });
   };
+
   return (
     <div
       dir="rtl"
       className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
     >
       {!submittedSummary ? (
-        /* ================== 1. نافذة إرسال طلب تبادل مهارة ================== */
         <div className="bg-surface-elevated border border-border-subtle rounded-[22px] w-full max-w-[500px] p-6 relative shadow-xl flex flex-col gap-5 my-auto">
           <button
             type="button"
@@ -173,25 +154,20 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
           </button>
 
           <div>
-            <h3 className="font-heading text-xl font-bold text-primary-blue m-0">
-              إرسال طلب تبادل مهارة
-            </h3>
+            <h3 className="font-heading text-xl font-bold text-primary-blue m-0">إرسال طلب تبادل مهارة</h3>
             <p className="font-sans text-xs text-text-secondary m-0 mt-1">
               أنت على وشك اقتراح جلسة تبادل مهارات متكافئة مع {partnerName}
             </p>
           </div>
 
-          {/* بطاقة الشريك الصفراء */}
-          <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div className="bg-[#FAF7EC] dark:bg-surface border border-[#EDE6D3] dark:border-border-subtle rounded-2xl p-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-golden-yellow text-primary-blue font-heading font-bold text-base flex items-center justify-center shrink-0">
                 {initial}
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-sans text-sm font-bold text-primary-blue">
-                    {partnerName}
-                  </span>
+                  <span className="font-sans text-sm font-bold text-primary-blue">{partnerName}</span>
                   {displayPartner.untilPremium && (
                     <span className="px-2 py-0.5 rounded-full bg-golden-yellow text-primary-blue font-sans text-[10px] font-bold">
                       عضو مميز
@@ -211,7 +187,6 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* المهارة التي ترغب في تعلمها */}
             <div className="flex flex-col gap-1.5">
               <label className="font-sans text-xs font-bold text-primary-blue">
                 المهارة التي ترغب في تعلمها من {partnerName} <span className="text-error">*</span>
@@ -226,15 +201,13 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
                 ) : (
                   partnerOfferedSkills.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.description || s.category?.name}{" "}
-                      {s.isPrimary ? "(المهارة الأساسية)" : ""}
+                      {s.description || s.category?.name} {s.isPrimary ? "(المهارة الأساسية)" : ""}
                     </option>
                   ))
                 )}
               </select>
             </div>
 
-            {/* المهارة التي ستقدمها في المقابل */}
             <div className="flex flex-col gap-1.5">
               <label className="font-sans text-xs font-bold text-primary-blue">
                 المهارة التي ستقدمها في المقابل <span className="text-error">*</span>
@@ -256,7 +229,6 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
               </select>
             </div>
 
-            {/* عدد الساعات المقترحة */}
             <div className="flex flex-col gap-1.5">
               <label className="font-sans text-xs font-bold text-primary-blue">
                 عدد الساعات المقترحة للجلسة الأولى
@@ -283,20 +255,17 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
               </div>
             </div>
 
-            {/* تنبيه الرصيد */}
-            <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-xl p-3.5 flex items-start gap-2.5">
+            <div className="bg-[#FAF7EC] dark:bg-surface border border-[#EDE6D3] dark:border-border-subtle rounded-xl p-3.5 flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-golden-yellow shrink-0 mt-0.5" />
               <div className="font-sans text-xs">
-                <span className="font-bold text-primary-blue block">
-                  رصيدك الحالي: {availableBalance} ساعات متاحة
-                </span>
+                <span className="font-bold text-primary-blue block">رصيدك الحالي: {availableBalance} ساعات متاحة</span>
                 <span className="text-[11px] text-text-secondary mt-0.5 block leading-relaxed">
-                  سيتم حجز {hours} ساعات ضماناً عند قبول العرض، ولن تُخصم رسمياً من رصيد حسابك إلا بعد اكتمال الجلسة وتأكيد الطرفين.
+                  سيتم حجز {hours} ساعات ضماناً عند قبول العرض، ولن تُخصم رسمياً من رصيد حسابك إلا بعد اكتمال الجلسة
+                  وتأكيد الطرفين.
                 </span>
               </div>
             </div>
 
-            {/* رسالة إضافية */}
             <div className="flex flex-col gap-1.5">
               <label className="font-sans text-xs font-bold text-primary-blue">
                 رسالة أو تفاصيل إضافية <span className="text-text-muted font-normal">(اختياري)</span>
@@ -311,9 +280,7 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
             </div>
 
             {errorMsg && (
-              <p className="font-sans text-xs text-error bg-error/10 px-3 py-2 rounded-lg m-0">
-                {errorMsg}
-              </p>
+              <p className="font-sans text-xs text-error bg-error/10 px-3 py-2 rounded-lg m-0">{errorMsg}</p>
             )}
 
             <div className="flex items-center justify-between gap-3 pt-1">
@@ -323,9 +290,7 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
                 disabled={sendRequestMutation.isPending}
                 className="flex-1 !rounded-xl !bg-primary-blue !text-white hover:opacity-90"
               >
-                <span>
-                  {sendRequestMutation.isPending ? "جاري الإرسال..." : "تأكيد وإرسال الطلب"}
-                </span>
+                <span>{sendRequestMutation.isPending ? "جاري الإرسال..." : "تأكيد وإرسال الطلب"}</span>
                 <ArrowLeft className="w-4 h-4" />
               </Button>
 
@@ -341,7 +306,6 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
           </form>
         </div>
       ) : (
-        /* ================== 2. نافذة تم إرسال طلب التبادل بنجاح ================== */
         <div className="bg-surface-elevated border border-border-subtle rounded-[22px] w-full max-w-[460px] p-6 sm:p-7 relative shadow-xl flex flex-col items-center text-center gap-5 my-auto">
           <button
             type="button"
@@ -363,13 +327,13 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
               تم إرسال طلب التبادل بنجاح!
             </h3>
             <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 mt-1.5 leading-relaxed">
-              تم إرسال اقتراحك إلى <strong className="text-primary-blue">{submittedSummary.partnerName}</strong>. ستتلقى إشعاراً فور قبول الطلب لتنسيق موعد الجلسة الأولى وبدء التبادل المعرفي.
+              تم إرسال اقتراحك إلى <strong className="text-primary-blue">{submittedSummary.partnerName}</strong>. ستتلقى
+              إشعاراً فور قبول الطلب لتنسيق موعد الجلسة الأولى وبدء التبادل المعرفي.
             </p>
           </div>
 
-          {/* ملخص الاتفاقية المقترحة */}
-          <div className="w-full rounded-2xl bg-[#FAF7EC] border border-[#EDE6D3] p-4 flex flex-col gap-3 text-xs font-sans">
-            <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE6D3]">
+          <div className="w-full rounded-2xl bg-[#FAF7EC] dark:bg-surface border border-[#EDE6D3] dark:border-border-subtle p-4 flex flex-col gap-3 text-xs font-sans">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#EDE6D3] dark:border-border-subtle">
               <span className="font-bold text-primary-blue">تفاصيل الاتفاقية المقترحة</span>
               <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-primary-blue font-bold text-[11px]">
                 • بانتظار الموافقة
@@ -391,7 +355,7 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
               <span className="font-bold text-primary-blue">{submittedSummary.offeredSkillName}</span>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-[#EDE6D3]">
+            <div className="flex items-center justify-between pt-2 border-t border-[#EDE6D3] dark:border-border-subtle">
               <span className="text-text-muted">حالة رصيد الساعات:</span>
               <div className="text-left">
                 <span className="block font-bold text-amber-700">

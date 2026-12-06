@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import BrandLoader from "../../../components/ui/BrandLoader";
 import { Clock, Calendar, MapPin, CheckCircle2, XCircle, Hourglass, Sparkles, ArrowUpLeft } from "lucide-react";
 
 const getPartnerInfo = (req) => {
@@ -62,7 +63,7 @@ export default function SentRequestsTab({ requests, isLoading }) {
   const navigate = useNavigate();
 
   if (isLoading) {
-    return <p className="text-center text-xs text-text-muted py-8">جاري تحميل الطلبات الصادرة...</p>;
+    return <BrandLoader text="جاري تحميل الطلبات الصادرة..." />;
   }
 
   if (!requests.length) {
@@ -93,23 +94,23 @@ export default function SentRequestsTab({ requests, isLoading }) {
         };
 
         let statusBadge = (
-          <span className="inline-flex items-center gap-1 font-sans text-[11px] font-bold text-amber-900 bg-golden-yellow/25 px-3 py-1 rounded-full shrink-0">
-            <Hourglass className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-[11px] font-bold text-amber-900 bg-golden-yellow/25 px-3 py-1 rounded-full w-fit shrink-0">
+            <Hourglass className="w-3.5 h-3.5 shrink-0" />
             <span>قيد الانتظار</span>
           </span>
         );
 
         if (isAccepted) {
           statusBadge = (
-            <span className="inline-flex items-center gap-1 font-sans text-[11px] font-bold text-success bg-success/15 px-3 py-1 rounded-full shrink-0">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-[11px] font-bold text-success bg-success/15 px-3 py-1 rounded-full w-fit shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               <span>تم قبول العرض</span>
             </span>
           );
         } else if (status === "REJECTED" || status === "DECLINED") {
           statusBadge = (
-            <span className="inline-flex items-center gap-1 font-sans text-[11px] font-bold text-error bg-error/15 px-3 py-1 rounded-full shrink-0">
-              <XCircle className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-[11px] font-bold text-error bg-error/15 px-3 py-1 rounded-full w-fit shrink-0">
+              <XCircle className="w-3.5 h-3.5 shrink-0" />
               <span>تم رفض العرض</span>
             </span>
           );
@@ -127,38 +128,38 @@ export default function SentRequestsTab({ requests, isLoading }) {
                 handleCardClick();
               }
             }}
-            className={`bg-surface-elevated border border-border-subtle rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs transition-all ${
+            className={`bg-surface-elevated border border-border-subtle rounded-2xl sm:rounded-[20px] p-4 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs transition-all ${
               isAccepted ? "cursor-pointer hover:border-primary-blue/50 hover:shadow-md group" : ""
             }`}
           >
             <div className="flex flex-col gap-3">
               {/* الاسم، التاريخ، وحالة الطلب */}
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
                 <div className="flex items-center gap-3">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
                       alt={name}
-                      className="w-12 h-12 rounded-full object-cover border border-border-subtle shrink-0"
+                      className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-border-subtle shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-golden-yellow text-primary-blue font-heading font-bold text-base flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-golden-yellow text-primary-blue font-heading font-bold text-sm sm:text-base flex items-center justify-center shrink-0">
                       {initial}
                     </div>
                   )}
 
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h3 className="font-heading text-base font-bold text-primary-blue m-0 group-hover:underline">
+                      <h3 className="font-heading text-sm sm:text-base font-bold text-primary-blue m-0 group-hover:underline">
                         {name}
                       </h3>
                       {isAccepted && (
-                        <ArrowUpLeft className="w-4 h-4 text-primary-blue opacity-70 group-hover:opacity-100" />
+                        <ArrowUpLeft className="w-4 h-4 text-primary-blue opacity-70 group-hover:opacity-100 shrink-0" />
                       )}
                     </div>
-                    <div className="flex items-center gap-2 font-sans text-[11px] text-text-muted mt-0.5">
+                    <div className="flex flex-wrap items-center gap-2 font-sans text-[11px] text-text-muted mt-0.5">
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-primary-blue/70" />
+                        <Calendar className="w-3 h-3 text-primary-blue/70 shrink-0" />
                         {dayLabel}
                       </span>
                       {location && <span>• {location}</span>}
@@ -171,16 +172,16 @@ export default function SentRequestsTab({ requests, isLoading }) {
 
               {/* البايو */}
               {bio && (
-                <p className="font-sans text-xs text-text-secondary bg-[#FAF7EC] border border-[#EDE6D3] rounded-xl px-3.5 py-2.5 m-0 leading-relaxed">
+                <p className="font-sans text-xs text-text-secondary bg-surface border border-border-subtle rounded-xl px-3.5 py-2.5 m-0 leading-relaxed">
                   {bio}
                 </p>
               )}
 
               {/* المهارة ووصف الطلب */}
               <div className="flex flex-col gap-2">
-                <span className="inline-flex items-center gap-1.5 font-sans text-xs font-bold text-primary-blue bg-primary-blue/10 px-3 py-1 rounded-full w-fit">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {skillLabel}
+                <span className="inline-flex items-center gap-1.5 font-sans text-xs font-bold text-primary-blue bg-primary-blue/10 px-3 py-1 rounded-full w-fit max-w-full">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>{skillLabel}</span>
                 </span>
 
                 <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
@@ -190,27 +191,27 @@ export default function SentRequestsTab({ requests, isLoading }) {
             </div>
 
             {/* تفاصيل العرض المختار */}
-            <div className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-2xl p-4 flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
+            <div className="bg-surface border border-border-subtle rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-heading text-xs font-bold text-primary-blue">تفاصيل العرض</span>
                 {isAccepted && (
                   <span className="font-sans text-[11px] font-bold text-primary-blue">عرض تفاصيل الاتفاقية ←</span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-text-secondary">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-primary-blue" />
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-4 text-xs font-sans text-text-secondary">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-primary-blue shrink-0" />
                   {hours} ساعات
                 </span>
 
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-primary-blue" />
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-primary-blue shrink-0" />
                   {formattedDate}
                 </span>
 
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-primary-blue" />
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-primary-blue shrink-0" />
                   {deliveryTypeLabel}
                 </span>
               </div>

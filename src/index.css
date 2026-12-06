@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap");
-/* 1. تعريف خط Cairo من مجلد src/assets/fonts/cairo */
+
 @font-face {
   font-family: "Cairo";
   src: url("./assets/fonts/cairo/Cairo-ExtraBold.ttf") format("truetype");
@@ -9,65 +9,44 @@
   font-display: swap;
 }
 
-/* 2. تعريف خط Firjar للعناوين من مجلد src/assets/fonts/firjar */
-/* @font-face {
-  font-family: "Firjar";
-  src: url("./assets/fonts/firjar/Firjar_Condensed-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-} */
-
-
-/* 3. ربط الخطوط بمتغيرات Tailwind CSS v4 */
 @theme {
   --font-sans: "Cairo", sans-serif;
   --font-heading: "Firjar", "Cairo", sans-serif;
 
-  /* ... اتركي باقي متغيرات الألوان والمسافات لديكِ كما هي ... */
-}
-/* 1. تعريف الألوان والمسافات لـ Tailwind CSS v4 */
-@theme {
   --color-bg-neutral: var(--bg-neutral);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
 
-  /* ألوان الهوية الأساسية */
   --color-primary-blue: var(--primary-blue);
   --color-secondary-blue: var(--secondary-blue);
   --color-accent-orange: var(--accent-orange);
   --color-golden-yellow: var(--golden-yellow);
-  --color-baby-blue:var(--baby-blue);
+  --color-baby-blue: var(--baby-blue);
 
-  /* ألوان الهوية الأساسية بشفافية 80% */
   --color-primary-blue-80: var(--primary-blue-80);
   --color-secondary-blue-80: var(--secondary-blue-80);
   --color-accent-orange-80: var(--accent-orange-80);
   --color-golden-yellow-80: var(--golden-yellow-80);
-  /* ألوان النصوص */
+
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-ink-black: var(--ink-black);
 
-  /* ألوان الحدود */
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
 
-  /* ألوان الحالة */
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
   --color-error: var(--color-error);
   --color-info: var(--color-info);
 
-  /* مسافات الكونتينر والأقسام */
   --spacing-container-x: var(--container-padding-x);
   --spacing-section-y: var(--section-padding-y);
   --spacing-card: var(--card-padding);
   --spacing-section-gap: var(--section-gap);
 }
 
-/* 2. القيم الافتراضية (Light Mode + شاشات الموبايل) */
 :root {
   --bg-neutral: #ffffff;
   --primary-blue: #0b2d7a;
@@ -79,8 +58,8 @@
   --secondary-blue-80: #7cc7ffcc;
   --accent-orange-80: #f5a623cc;
   --golden-yellow-80: #ffc629cc;
-  --baby-blue: #EFF5FC;
-  --surface: #faf8f2;
+  --baby-blue: #eff5fc;
+  --surface: #f7f6f2;
   --surface-elevated: #ffffff;
 
   --text-primary: #0b2d7a;
@@ -88,7 +67,7 @@
   --text-muted: #5c7699;
   --ink-black: #111111;
 
-  --border-subtle: #e2dcc8;
+  --border-subtle: #e5e1d3;
   --border-strong: #c9c1a8;
 
   --color-success: #1f8a5b;
@@ -145,7 +124,6 @@
   }
 }
 
-/* 3. قيم الألوان لوضع Dark */
 .dark,
 :root[data-theme="dark"] {
   --bg-neutral: #12121d;
@@ -176,7 +154,6 @@
   --color-info: #4e79d6;
 }
 
-/* 4. قواعد أساسية لمنع التمدد الأفقي وضمان التجاوب */
 @layer base {
   *,
   *::before,
@@ -195,7 +172,6 @@
 
   body {
     background-color: var(--bg-neutral);
-    /* color: var(--text-primary); */
     margin: 0;
     padding: 0;
     font-family: var(--font-sans);
@@ -221,7 +197,6 @@
   }
 }
 
-/* حاوية موحدة للموقع لكل الشاشات */
 .skillink-container {
   width: 100%;
   max-width: var(--container-max-width);

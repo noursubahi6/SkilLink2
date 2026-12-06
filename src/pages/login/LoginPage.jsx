@@ -1,4 +1,3 @@
-
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,6 +12,7 @@ import LoginWelcome from "./components/LoginWelcome";
 import LoginInput from "./components/LoginInput";
 import LoginRememberOptions from "./components/LoginRememberOptions";
 import LoginBottom from "./components/LoginBottom";
+import BrandLoader from "../../components/ui/BrandLoader";
 
 const getRole = (user) => String(user?.role || "").toUpperCase();
 
@@ -60,22 +60,16 @@ export default function LoginPage() {
       {
         onSuccess: (response) => {
           const token =
-            response?.token ||
-            response?.accessToken ||
-            response?.data?.token ||
-            response?.data?.accessToken;
+            response?.token || response?.accessToken || response?.data?.token || response?.data?.accessToken;
 
-          const refreshToken =
-            response?.refreshToken || response?.data?.refreshToken;
+          const refreshToken = response?.refreshToken || response?.data?.refreshToken;
 
           const user = response?.user || response?.data?.user;
           const role = getRole(user);
           const destination = getRoleHome(role);
 
           if (!token || !user || !destination) {
-            setSessionError(
-              "تعذّر تحديد نوع الحساب من بيانات الخادم. يرجى مراجعة إدارة المنصة."
-            );
+            setSessionError("تعذّر تحديد نوع الحساب من بيانات الخادم. يرجى مراجعة إدارة المنصة.");
             return;
           }
 
@@ -85,7 +79,6 @@ export default function LoginPage() {
             refreshToken,
           });
 
-          // لا نسمح لمسار سابق أن يتجاوز صفحة الحساب المناسبة لنوع المستخدم.
           const requestedPath = location.state?.from?.pathname;
           const isCompanyPath = requestedPath?.startsWith("/company");
           const isCustomerPath =
@@ -108,7 +101,7 @@ export default function LoginPage() {
         onError: (err) => {
           console.error("Login failed:", err);
         },
-      }
+      },
     );
   };
 
@@ -125,9 +118,7 @@ export default function LoginPage() {
     sessionError ||
     error?.response?.data?.message ||
     error?.response?.data?.error ||
-    (error?.response?.status === 403
-      ? "حساب الشركة لم يحصل على موافقة الإدارة بعد."
-      : "") ||
+    (error?.response?.status === 403 ? "حساب الشركة لم يحصل على موافقة الإدارة بعد." : "") ||
     error?.message ||
     "تعذّر تسجيل الدخول، تحقق من البريد الإلكتروني وكلمة المرور.";
 
@@ -142,13 +133,15 @@ export default function LoginPage() {
       <Card
         variant="elevated"
         size="lg"
-        className="w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px]"
+        className="relative overflow-hidden w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px]"
         style={{
           backgroundColor: "var(--surface-elevated)",
           border: "1px solid var(--border-subtle)",
           boxShadow: "0 4px 12px rgba(20, 43, 80, 0.18)",
         }}
       >
+        {isPending && <BrandLoader overlay text="جاري تسجيل الدخول..." />}
+
         <LoginWelcome />
 
         {showError && (
@@ -160,11 +153,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex flex-col gap-[14px]"
-        >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-[14px]">
           <LoginInput
             id="email"
             label="البريد الإلكتروني"
@@ -201,17 +190,12 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((current) => !current)}
-                aria-label={
-                  showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
-                }
+                aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 className={`touch-manipulation cursor-pointer rounded p-1 transition-colors ${
                   showPassword ? "text-primary-blue" : "text-text-muted"
                 }`}
               >
-                <SkillLinkIcon
-                  name={showPassword ? "EyeOff" : "Eye"}
-                  size={15}
-                />
+                <SkillLinkIcon name={showPassword ? "EyeOff" : "Eye"} size={15} />
               </button>
             }
           />
@@ -234,9 +218,7 @@ export default function LoginPage() {
                 color: "#FFFFFF",
               }}
             >
-              <span>
-                {isPending ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
-              </span>
+              <span>تسجيل الدخول</span>
               <SkillLinkIcon name="ArrowLeft" size={18} />
             </Button>
           </motion.div>

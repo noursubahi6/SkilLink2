@@ -1,6 +1,6 @@
 import Button from "../ui/Button";
 
-export default function SuggestionMemberCard({ member }) {
+export default function SuggestionMemberCard({ member, onRequestSwap }) {
   const userObj = member.user || member.partner || member.matchedUser || member;
   const targetUserId =
     userObj?.id || member.userId || member.partnerId || member.matchedUserId || member.id;
@@ -33,12 +33,22 @@ export default function SuggestionMemberCard({ member }) {
     wantedSkillObj?.category?.name ||
     "مهارة جديدة";
 
+  const normalizedPartnerMember = {
+    ...member,
+    user: {
+      ...userObj,
+      id: targetUserId,
+      name,
+      avatarUrl,
+    },
+  };
+
   return (
     <article
       dir="rtl"
       className="relative bg-surface-elevated border border-border-subtle rounded-[20px] pt-7 pb-5 px-5 flex flex-col justify-between gap-4 shadow-2xs mt-3"
     >
-      <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-golden-yellow/35 border border-golden-yellow/60 text-amber-900 font-sans text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
+      <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-golden-yellow/35 border border-golden-yellow/60 text-amber-900 dark:text-golden-yellow font-sans text-[11px] font-bold px-3.5 py-1 rounded-full whitespace-nowrap">
         {member.badge || "تطابق من الجهتين"}
       </span>
 
@@ -50,7 +60,7 @@ export default function SuggestionMemberCard({ member }) {
             className="w-16 h-16 rounded-full object-cover border-2 border-surface shadow-xs"
           />
         ) : (
-          <div className="w-16 h-16 rounded-full bg-sky-100 text-primary-blue font-heading text-xl font-bold flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue font-heading text-xl font-bold flex items-center justify-center">
             {initial}
           </div>
         )}
@@ -99,7 +109,8 @@ export default function SuggestionMemberCard({ member }) {
 
         <div className="grid grid-cols-2 gap-2.5 pt-1">
           <Button
-            to={`/users/${targetUserId}?request=true`}
+            type="button"
+            onClick={() => onRequestSwap && onRequestSwap(normalizedPartnerMember)}
             size="sm"
             className="w-full !rounded-xl !bg-primary-blue !text-white hover:opacity-90"
           >
@@ -112,7 +123,7 @@ export default function SuggestionMemberCard({ member }) {
             className="w-full !rounded-xl border border-border-strong !bg-surface-elevated !text-text-primary hover:!bg-surface"
           >
             عرض الملف
-        </Button>
+          </Button>
         </div>
       </div>
     </article>

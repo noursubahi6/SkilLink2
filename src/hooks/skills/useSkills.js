@@ -3,6 +3,29 @@ import { getMySkills } from "../../api/skills/getSkills";
 import { createSkill } from "../../api/skills/createSkill";
 import { updateSkill, deleteSkill } from "../../api/skills/skillsActions";
 
+export function useMySkills() {
+  return useQuery({
+    queryKey: ["my-skills"],
+    queryFn: getMySkills,
+  });
+}
+
+// ترجمة أخطاء السيرفر (خاصة 409 لتكرار المهارة و 400 للبيانات) إلى رسائل عربية واضحة
+const getSkillErrorMessage = (error) => {
+  const status = error?.response?.status;
+  const serverMsg = error?.response?.data?.message;
+
+  if (status === 409) {
+    return "لقد أضفت هذه المهارة مسبقاً إلى ملفك الشخصي.";
+  }
+  if (status === 400) {
+    return Array.isArray(serverMsg)
+      ? serverMsg.join("، ")
+      : serverMsg || "البيانات المدخلة غير صحيحة، يرجى التحقق منها.";
+  }
+  return serverMsg || "حدث خطأ أثناء حفظ المهارة، يرجى المحاولة مرة أخرى.";
+};
+
 export function useSkillMutations() {
   const queryClient = useQueryClient();
 
@@ -14,16 +37,25 @@ export function useSkillMutations() {
   const addSkillMutation = useMutation({
     mutationFn: createSkill,
     onSuccess: invalidateSkills,
+    onError: (error) => {
+      error.friendlyMessage = getSkillErrorMessage(error);
+    },
   });
 
   const editSkillMutation = useMutation({
     mutationFn: updateSkill,
     onSuccess: invalidateSkills,
+    onError: (error) => {
+      error.friendlyMessage = getSkillErrorMessage(error);
+    },
   });
 
   const removeSkillMutation = useMutation({
     mutationFn: deleteSkill,
     onSuccess: invalidateSkills,
+    onError: (error) => {
+      error.friendlyMessage = getSkillErrorMessage(error);
+    },
   });
 
   return {
@@ -31,41 +63,4 @@ export function useSkillMutations() {
     editSkillMutation,
     removeSkillMutation,
   };
-}
-import { getCategories } from "../../api/skills/skillsApi";
-
-export function useCategories() {
-  return useQuery({
-    queryKey: ["categories"],
-    queryFn: getCategories,
-  });
-}
-
-export function useMySkills() {
-  return useQuery({
-    queryKey: ["my-skills"],
-    queryFn: getMySkills,
-  });
-}
-
-// حفظ مجموعة مهارات دفعة واحدة (سواء OFFER بالخطوة 1 أو WANT بالخطوة 2)
-export function useSaveSkillsBatch() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (skillsPayloads) => {
-      // إرسال المهارات بالتسلسل لضمان ترتيب الحفظ في الباك إند
-      const results = [];
-      for (const payload of skillsPayloads) {
-        const res = await createSkill(payload);
-        results.push(res);
-      }
-      return results;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["my-skills"] });
-      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
-      queryClient.invalidateQueries({ queryKey: ["my-hours"] });
-    },
-  });
 }

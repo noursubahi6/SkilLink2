@@ -45,7 +45,10 @@ export default function BadgesSidebarCard({ profile, completedSwaps = 0, hoursPr
   ];
 
   return (
-    <aside dir="rtl" className="bg-[#FAF7EC] border border-[#EDE6D3] rounded-[16px] p-6 flex flex-col gap-6">
+    <aside
+      dir="rtl"
+      className="bg-surface border border-border-subtle rounded-[16px] p-6 flex flex-col gap-6 transition-colors duration-200"
+    >
       <h2 className="font-heading text-lg font-bold text-primary-blue m-0">الشارات والإنجازات</h2>
 
       {/* الإحصائيات الثلاث: التبادلات + ساعة تقديم + التقييم */}
