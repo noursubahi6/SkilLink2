@@ -7,8 +7,6 @@ import {
   Mail,
   Plus,
   Unlink,
-  Building2,
-  CalendarDays,
   RefreshCw,
   AlertCircle,
   CheckCircle2,
@@ -19,6 +17,8 @@ import {
   useAddCompanyEmployee,
   useRemoveCompanyEmployee,
 } from "../../hooks/company/useCompanyDashboard";
+
+import { useThemeStore } from "../../store/useThemeStore";
 
 function formatDate(date) {
   if (!date) return "غير محدد";
@@ -67,15 +67,16 @@ function getErrorMessage(error) {
   );
 }
 
+/* البطاقة الإحصائية */
 function StatCard({ icon: Icon, label, value, detail, iconStyle }) {
   return (
-    <div className="bg-surface-elevated rounded-xl border border-border-subtle shadow-sm p-5 sm:p-6 flex items-center justify-between min-h-[135px]">
+    <div className="bg-surface-elevated rounded-[10px] border border-border-subtle shadow-sm p-4 sm:p-5 flex items-center justify-between min-h-[112px] transition-colors duration-300">
       <div className="flex flex-col gap-2 min-w-0">
         <span className="text-xs sm:text-sm text-text-muted font-medium">
           {label}
         </span>
 
-        <strong className="text-2xl sm:text-3xl font-extrabold text-primary-blue">
+        <strong className="text-[22px] sm:text-[24px] font-extrabold text-primary-blue">
           {value}
         </strong>
 
@@ -87,7 +88,7 @@ function StatCard({ icon: Icon, label, value, detail, iconStyle }) {
       </div>
 
       <div
-        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${iconStyle}`}
+        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-[9px] flex items-center justify-center shrink-0 transition-colors duration-300 ${iconStyle}`}
       >
         <Icon size={22} />
       </div>
@@ -96,6 +97,15 @@ function StatCard({ icon: Icon, label, value, detail, iconStyle }) {
 }
 
 export default function CompanyDashboardPage() {
+  // ربط الصفحة مباشرة بالثيم العام
+  const theme = useThemeStore((state) => state.theme);
+  const isDark = theme === "dark";
+
+  // خلفية الصفحة تتغير مباشرة عند تبديل الثيم
+  const pageBackground = isDark
+    ? "bg-[#12121d]"
+    : "bg-[#f3f8ff]";
+
   const [email, setEmail] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -113,10 +123,13 @@ export default function CompanyDashboardPage() {
   const removeMutation = useRemoveCompanyEmployee();
 
   const employees = company?.employees || [];
+
   const employeeCount = Number(
     company?.employeesCount ?? employees.length
   );
+
   const maxEmployees = Number(company?.maxEmployees ?? 0);
+
   const availableSeats = Math.max(
     0,
     maxEmployees - employeeCount
@@ -131,6 +144,20 @@ export default function CompanyDashboardPage() {
 
   const totalMonthlyHours = monthlyHours * employeeCount;
 
+  // ألوان الرسائل
+  const errorStyle = isDark
+    ? "bg-red-950/40 border-red-900 text-red-300"
+    : "bg-red-50 border-red-200 text-red-700";
+
+  const successStyle = isDark
+    ? "bg-green-950/40 border-green-900 text-green-300"
+    : "bg-green-50 border-green-200 text-green-700";
+
+  const warningStyle = isDark
+    ? "bg-amber-950/40 border-amber-900 text-amber-200"
+    : "bg-amber-50 border-amber-200 text-amber-800";
+
+  // إضافة موظف
   const handleAddEmployee = (event) => {
     event.preventDefault();
 
@@ -173,6 +200,7 @@ export default function CompanyDashboardPage() {
     });
   };
 
+  // فك ارتباط موظف
   const handleRemoveEmployee = (employee) => {
     const confirmed = window.confirm(
       `هل أنت متأكدة من فك ارتباط الموظف ${employee.name || employee.email} بالشركة؟`
@@ -194,14 +222,16 @@ export default function CompanyDashboardPage() {
     });
   };
 
+  // حالة التحميل
   if (isLoading) {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-bg-neutral py-12"
+        className={`min-h-screen ${pageBackground} py-8 transition-colors duration-300`}
       >
         <div className="skillink-container flex flex-col items-center justify-center gap-4 min-h-[350px]">
           <RefreshCw className="w-8 h-8 text-primary-blue animate-spin" />
+
           <p className="text-sm text-text-muted">
             جاري تحميل بيانات الشركة...
           </p>
@@ -210,14 +240,15 @@ export default function CompanyDashboardPage() {
     );
   }
 
+  // حالة الخطأ
   if (isError) {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-bg-neutral py-12"
+        className={`min-h-screen ${pageBackground} py-8 transition-colors duration-300`}
       >
         <div className="skillink-container">
-          <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center flex flex-col items-center gap-4">
+          <div className="bg-surface-elevated border border-border-subtle rounded-[10px] p-8 text-center flex flex-col items-center gap-4 transition-colors duration-300">
             <AlertCircle className="w-12 h-12 text-error" />
 
             <h2 className="font-heading text-xl font-bold text-primary-blue">
@@ -230,7 +261,7 @@ export default function CompanyDashboardPage() {
 
             <button
               onClick={() => refetch()}
-              className="px-6 py-2.5 rounded-xl bg-primary-blue text-white font-bold text-sm hover:opacity-90"
+              className="px-6 py-2.5 rounded-[9px] bg-primary-blue text-white font-bold text-sm hover:opacity-90 transition-colors"
             >
               إعادة المحاولة
             </button>
@@ -240,14 +271,15 @@ export default function CompanyDashboardPage() {
     );
   }
 
+  // الشركة قيد المراجعة
   if (!company || !isApproved) {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-bg-neutral py-12"
+        className={`min-h-screen ${pageBackground} py-8 transition-colors duration-300`}
       >
         <div className="skillink-container">
-          <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center">
+          <div className="bg-surface-elevated border border-border-subtle rounded-[10px] p-8 text-center transition-colors duration-300">
             <Clock3 className="w-12 h-12 text-golden-yellow mx-auto mb-4" />
 
             <h1 className="text-xl font-bold text-primary-blue mb-3">
@@ -266,9 +298,9 @@ export default function CompanyDashboardPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-bg-neutral py-8 sm:py-10"
+      className={`min-h-screen ${pageBackground} py-7 sm:py-8 transition-colors duration-300`}
     >
-      <div className="skillink-container flex flex-col gap-8">
+      <div className="skillink-container flex flex-col gap-6">
 
         {/* عنوان الصفحة */}
         <section className="flex flex-wrap items-center justify-between gap-4">
@@ -279,7 +311,7 @@ export default function CompanyDashboardPage() {
               <span>لوحة معلومات الشركة</span>
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue">
+            <h1 className="font-heading text-[22px] sm:text-[24px] font-extrabold text-primary-blue">
               إدارة باقة الشركة وموظفيها
             </h1>
 
@@ -292,25 +324,30 @@ export default function CompanyDashboardPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border-subtle bg-surface-elevated text-primary-blue text-xs font-bold hover:bg-primary-blue/5 transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-border-subtle bg-surface-elevated text-primary-blue text-xs font-bold hover:bg-primary-blue/10 transition-colors disabled:opacity-60"
           >
             <RefreshCw
               size={16}
               className={isFetching ? "animate-spin" : ""}
             />
+
             تحديث البيانات
           </button>
         </section>
 
         {/* البطاقات الإحصائية */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
 
           <StatCard
             icon={Users}
             label="عدد الموظفين"
             value={`${employeeCount} / ${maxEmployees}`}
             detail={`${availableSeats} مقعد متاح`}
-            iconStyle="bg-sky-100 text-sky-600"
+            iconStyle={
+              isDark
+                ? "bg-sky-900/40 text-sky-300"
+                : "bg-sky-100 text-sky-700"
+            }
           />
 
           <StatCard
@@ -318,7 +355,11 @@ export default function CompanyDashboardPage() {
             label="الساعات الشهرية لكل موظف"
             value={`${formatHours(monthlyHours)} ساعة`}
             detail={`إجمالي الساعات الممنوحة: ${formatHours(totalMonthlyHours)}`}
-            iconStyle="bg-amber-50 text-amber-700"
+            iconStyle={
+              isDark
+                ? "bg-amber-900/40 text-amber-300"
+                : "bg-[#f4f2e7] text-[#77776b]"
+            }
           />
 
           <StatCard
@@ -330,39 +371,13 @@ export default function CompanyDashboardPage() {
                 ? `تنتهي في ${formatDate(company.package.expiresAt)}`
                 : "لا يوجد تاريخ انتهاء"
             }
-            iconStyle="bg-blue-100 text-primary-blue"
+            iconStyle={
+              isDark
+                ? "bg-blue-900/50 text-blue-300"
+                : "bg-[#102f80] text-white"
+            }
           />
-        </section>
 
-        {/* حالة الاشتراك */}
-        <section className="bg-surface-elevated border border-border-subtle rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-primary-blue/10 text-primary-blue flex items-center justify-center">
-              <Building2 size={22} />
-            </div>
-
-            <div>
-              <h2 className="font-bold text-primary-blue">
-                {company.name}
-              </h2>
-
-              <p className="text-xs text-text-muted mt-1">
-                {packageActive
-                  ? "اشتراك الشركة نشط"
-                  : "اشتراك الشركة غير نشط"}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-text-muted">
-            <CalendarDays size={16} />
-
-            <span>
-              تاريخ انتهاء الباقة:
-              {" "}
-              {formatDate(company.package?.expiresAt)}
-            </span>
-          </div>
         </section>
 
         {/* الموظفون */}
@@ -379,14 +394,14 @@ export default function CompanyDashboardPage() {
               </p>
             </div>
 
-            <span className="inline-flex items-center gap-2 rounded-full bg-golden-yellow/20 text-primary-blue px-4 py-2 text-xs font-bold">
+            <span className="inline-flex items-center gap-2 rounded-full bg-golden-yellow text-[#24334b] px-4 py-2 text-xs font-bold">
               <Users size={15} />
               {availableSeats} مقعد متاح
             </span>
           </div>
 
           {/* إضافة موظف */}
-          <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-5 sm:p-6">
+          <div className="bg-surface-elevated border border-border-subtle rounded-[10px] p-4 sm:p-5 transition-colors duration-300">
 
             <form
               onSubmit={handleAddEmployee}
@@ -417,7 +432,7 @@ export default function CompanyDashboardPage() {
                       availableSeats <= 0 ||
                       !packageActive
                     }
-                    className="w-full h-11 rounded-xl border border-border-subtle bg-surface px-11 pl-4 text-sm text-text-primary outline-none focus:border-primary-blue transition-colors disabled:opacity-60"
+                    className="w-full h-11 rounded-[9px] border border-border-subtle bg-surface-elevated px-11 pl-4 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-primary-blue transition-colors disabled:opacity-60"
                   />
                 </div>
 
@@ -428,7 +443,7 @@ export default function CompanyDashboardPage() {
                     availableSeats <= 0 ||
                     !packageActive
                   }
-                  className="h-11 px-6 rounded-xl bg-primary-blue text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-11 px-6 rounded-[9px] bg-primary-blue text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus size={18} />
 
@@ -443,10 +458,11 @@ export default function CompanyDashboardPage() {
               </p>
             </form>
 
+            {/* رسائل الخطأ والنجاح */}
             {errorMessage && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl bg-red-50 border border-red-200 text-red-700 p-3 text-xs flex items-center gap-2"
+                className={`mt-4 rounded-[9px] border p-3 text-xs flex items-center gap-2 transition-colors ${errorStyle}`}
               >
                 <AlertCircle size={17} />
                 {errorMessage}
@@ -456,7 +472,7 @@ export default function CompanyDashboardPage() {
             {successMessage && (
               <div
                 role="status"
-                className="mt-4 rounded-xl bg-green-50 border border-green-200 text-green-700 p-3 text-xs flex items-center gap-2"
+                className={`mt-4 rounded-[9px] border p-3 text-xs flex items-center gap-2 transition-colors ${successStyle}`}
               >
                 <CheckCircle2 size={17} />
                 {successMessage}
@@ -464,34 +480,35 @@ export default function CompanyDashboardPage() {
             )}
 
             {!packageActive && (
-              <p className="mt-4 text-xs text-amber-700 bg-amber-50 p-3 rounded-xl">
+              <p className={`mt-4 text-xs p-3 rounded-[9px] border ${warningStyle}`}>
                 لا يمكن إضافة موظفين قبل تفعيل باقة الشركة.
               </p>
             )}
 
             {availableSeats <= 0 && (
-              <p className="mt-4 text-xs text-amber-700 bg-amber-50 p-3 rounded-xl">
+              <p className={`mt-4 text-xs p-3 rounded-[9px] border ${warningStyle}`}>
                 جميع المقاعد المتاحة مشغولة. لا يمكن إضافة موظف جديد حالياً.
               </p>
             )}
+
           </div>
 
           {/* جدول الموظفين */}
-          <div className="bg-surface-elevated border border-border-subtle rounded-2xl overflow-hidden">
+          <div className="bg-surface-elevated border border-border-subtle rounded-[10px] overflow-hidden transition-colors duration-300">
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[650px] text-right">
                 <thead>
                   <tr className="bg-surface border-b border-border-subtle">
-                    <th className="px-5 py-4 text-xs font-bold text-text-muted">
+                    <th className="px-5 py-3.5 text-xs font-bold text-text-secondary">
                       الموظف
                     </th>
 
-                    <th className="px-5 py-4 text-xs font-bold text-text-muted">
+                    <th className="px-5 py-3.5 text-xs font-bold text-text-secondary">
                       الحالة
                     </th>
 
-                    <th className="px-5 py-4 text-xs font-bold text-text-muted">
+                    <th className="px-5 py-3.5 text-xs font-bold text-text-secondary">
                       الإجراء
                     </th>
                   </tr>
@@ -511,9 +528,9 @@ export default function CompanyDashboardPage() {
                     employees.map((employee) => (
                       <tr
                         key={employee.id}
-                        className="border-b border-border-subtle last:border-0 hover:bg-surface/60 transition-colors"
+                        className="border-b border-border-subtle last:border-0 hover:bg-surface transition-colors duration-200"
                       >
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-primary-blue/10 text-primary-blue flex items-center justify-center font-bold">
                               {(employee.name || employee.email || "?")
@@ -522,7 +539,7 @@ export default function CompanyDashboardPage() {
                             </div>
 
                             <div className="flex flex-col gap-1">
-                              <span className="text-sm font-bold text-primary-blue">
+                              <span className="text-sm font-bold text-text-primary">
                                 {employee.name || "موظف"}
                               </span>
 
@@ -533,12 +550,16 @@ export default function CompanyDashboardPage() {
                           </div>
                         </td>
 
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-3.5">
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold ${
                               employee.isActive
-                                ? "bg-sky-100 text-sky-700"
-                                : "bg-gray-100 text-gray-600"
+                                ? isDark
+                                  ? "bg-sky-900/40 text-sky-300"
+                                  : "bg-sky-100 text-sky-700"
+                                : isDark
+                                  ? "bg-gray-700 text-gray-300"
+                                  : "bg-gray-100 text-gray-600"
                             }`}
                           >
                             <span
@@ -553,14 +574,18 @@ export default function CompanyDashboardPage() {
                           </span>
                         </td>
 
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-3.5">
                           <button
                             type="button"
                             onClick={() =>
                               handleRemoveEmployee(employee)
                             }
                             disabled={removeMutation.isPending}
-                            className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-3 py-2 text-[11px] font-bold text-text-secondary hover:text-error hover:border-red-200 hover:bg-red-50 transition-colors disabled:opacity-50"
+                            className={`inline-flex items-center gap-2 rounded-lg border border-border-subtle px-3 py-2 text-[11px] font-bold text-text-secondary transition-colors disabled:opacity-50 ${
+                              isDark
+                                ? "hover:text-red-300 hover:border-red-900 hover:bg-red-950/40"
+                                : "hover:text-error hover:border-red-200 hover:bg-red-50"
+                            }`}
                           >
                             <Unlink size={14} />
                             فك الارتباط
@@ -573,7 +598,8 @@ export default function CompanyDashboardPage() {
               </table>
             </div>
 
-            <div className="px-5 py-4 bg-surface border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
+            {/* ملخص الموظفين */}
+            <div className="px-5 py-3.5 bg-surface border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 transition-colors duration-300">
               <span className="text-xs text-text-muted">
                 إجمالي الموظفين: {employeeCount}
               </span>
@@ -582,6 +608,7 @@ export default function CompanyDashboardPage() {
                 الحد الأقصى: {maxEmployees}
               </span>
             </div>
+
           </div>
         </section>
       </div>

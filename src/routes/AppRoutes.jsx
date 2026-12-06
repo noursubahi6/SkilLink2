@@ -40,43 +40,29 @@ export default function AppRoutes() {
           element={<PlaceholderPage title="كيف يعمل؟" />}
         />
 
-        {/* صفحات العميل USER */}
-        <Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
-          <Route path="/skills" element={<ExploreSkillsPage />} />
-          <Route path="/disputes" element={<DisputeDetailPage />} />
-          <Route
-            path="/disputes/:disputeId"
-            element={<DisputeDetailPage />}
-          />
-          <Route path="/requests" element={<SwapsRequestsPage />} />
-          <Route
-            path="/time-bank"
-            element={<PlaceholderPage title="بنك الساعات" />}
-          />
-          <Route
-            path="/seasons"
-            element={<PlaceholderPage title="المواسم والمجموعات" />}
-          />
-          <Route
-            path="/membership"
-            element={<PlansAndMembershipsPage />}
-          />
-          <Route path="/dashboard" element={<MemberHomePage />} />
-          <Route
-            path="/agreements/:agreementId"
-            element={<AgreementDetailPage />}
-          />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route
-            path="/users/:userId"
-            element={<PublicProfilePage />}
-          />
-          <Route path="/discover" element={<DiscoverPartnersPage />} />
-          <Route
-            path="/profile/edit"
-            element={<ProfilePage initialEditMode={true} />}
-          />
-        </Route>
+        {/* الصفحات المشتركة بين العميل والشركة */}
+<Route element={<ProtectedRoute allowedRoles={["USER", "COMPANY"]} />}>
+  <Route path="/skills" element={<ExploreSkillsPage />} />
+  <Route path="/requests" element={<SwapsRequestsPage />} />
+  <Route
+    path="/membership"
+    element={<PlansAndMembershipsPage />}
+  />
+</Route>
+
+{/* صفحات العميل فقط */}
+<Route element={<ProtectedRoute allowedRoles={["USER"]} />}>
+  <Route path="/dashboard" element={<MemberHomePage />} />
+  <Route path="/profile" element={<ProfilePage />} />
+  <Route path="/profile/edit" element={<ProfilePage initialEditMode={true} />} />
+  <Route path="/discover" element={<DiscoverPartnersPage />} />
+  <Route path="/users/:userId" element={<PublicProfilePage />} />
+  <Route path="/disputes" element={<DisputeDetailPage />} />
+  <Route path="/disputes/:disputeId" element={<DisputeDetailPage />} />
+  <Route path="/time-bank" element={<PlaceholderPage title="بنك الساعات" />} />
+  <Route path="/seasons" element={<PlaceholderPage title="المواسم والمجموعات" />} />
+  <Route path="/agreements/:agreementId" element={<AgreementDetailPage />} />
+</Route>
 
         {/* صفحات الشركة COMPANY */}
         <Route element={<ProtectedRoute allowedRoles={["COMPANY"]} />}>
