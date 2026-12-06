@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { FOOTER_PLATFORM_LINKS, FOOTER_SUPPORT_LINKS, FOOTER_CONTACT_ITEMS } from "../../constants/navLinks";
 import SkillLinkIcon from "../ui/SkillLinkIcon";
-import logo from "../../assets/logo.svg";
-
+import logoo from "../../assets/logoo.svg";
 const SOCIAL_LINKS = [
   { id: "x", name: "XSocial", label: "منصة X" },
   { id: "instagram", name: "Instagram", label: "إنستغرام" },
@@ -31,10 +30,10 @@ export default function Footer() {
               onClick={scrollToTop}
               className="bg-white rounded-xl px-4 py-2 inline-flex items-center gap-2.5 shadow-sm hover:shadow-md transition-shadow"
             >
+              <img src={logoo} alt="Skillink" className="h- w- object-contain " />
               <span dir="ltr" className="text-base sm:text-lg font-extrabold tracking-wide text-[#0B2D7A]">
                 SKILLINK
               </span>
-              <img src={logo} alt="Skillink" className="h-7 w-auto object-contain shrink-0" />
             </Link>
 
             <p className="text-xs leading-relaxed text-white/85 max-w-[230px] m-0">

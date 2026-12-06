@@ -8,6 +8,7 @@ import {
 import { useAuthStore } from "../../store/useAuthStore";
 import StepOneOfferedSkills from "./components/StepOneOfferedSkills";
 import StepTwoWantedSkills from "./components/StepTwoWantedSkills";
+import BrandLoader from "../../components/ui/BrandLoader";
 
 const DRAFT_KEY = "skillink_onboarding_step1_draft";
 
@@ -121,9 +122,9 @@ export default function ExploreSkillsPage() {
         dir="rtl"
         className="py-section-y bg-bg-neutral min-h-screen flex items-center justify-center"
       >
-        <p className="font-sans text-sm text-text-secondary">
+        <BrandLoader className="font-sans text-sm text-text-secondary">
           جاري تحميل التصنيفات والمهارات...
-        </p>
+        </BrandLoader>
       </main>
     );
   }

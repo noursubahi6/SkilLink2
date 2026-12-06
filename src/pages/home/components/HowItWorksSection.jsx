@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import {
   UserPlus,
   Handshake,
@@ -11,6 +12,30 @@ import Eyebrow from "../../../components/ui/Eyebrow";
 import SectionHeader from "../../../components/ui/SectionHeader";
 import Button from "../../../components/ui/Button";
 import StepItem from "./StepItem";
+
+const stepsContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.25,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const stepItemVariants = {
+  hidden: { opacity: 0, y: 28, scale: 0.94 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
 
 export default function HowItWorksSection() {
   const steps = [
@@ -46,11 +71,21 @@ export default function HowItWorksSection() {
   return (
     <section dir="rtl" className="py-section-y bg-surface-elevated" id="how-it-works">
       <div className="skillink-container">
-        {/* الإطار الخارجي للسكشن بالخلفية الكريمية الفاتحة والحواف الدائرية */}
-        <div className="bg-surface/70 border border-border-subtle rounded-[16px] overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="bg-surface/70 border border-border-subtle rounded-[16px] overflow-hidden"
+        >
           <div className="px-6 sm:px-10 lg:px-14 pt-12 pb-8 flex flex-col gap-10">
-            {/* 1. ترويسة السكشن */}
-            <div className="flex flex-col items-center text-center gap-3 max-w-[672px] mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center text-center gap-3 max-w-[672px] mx-auto"
+            >
               <Eyebrow>آلية العمل التكافلية • بلا مال، ساعة بساعة</Eyebrow>
 
               <SectionHeader
@@ -58,35 +93,54 @@ export default function HowItWorksSection() {
                 title="رحلة التبادل في ثلاث خطوات بسيطة"
                 description="صممنا تجربة سلسة وعادلة تضمن حفظ وقتك وتكافؤ مهاراتك من أول تسجيل وحتى إيداع رصيدك في بنك الساعات."
               />
-            </div>
+            </motion.div>
 
-            {/* 2. الخطوات الثلاث مع الخط الأفقي الرابط */}
             <div className="relative pt-6 pb-4">
-              {/* الخط الأفقي المتصل خلف العقد الدائرية (يظهر على الشاشات المتوسطة والكبيرة) */}
-              <div
+              <motion.div
                 aria-hidden="true"
+                initial={{ scaleX: 0, opacity: 0 }}
+                whileInView={{ scaleX: 1, opacity: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 1.05, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                style={{ originX: 1 }}
                 className="hidden md:block absolute top-[98px] right-[16%] left-[16%] h-[1.5px] bg-gradient-to-l from-primary-blue/40 via-accent-orange/40 to-golden-yellow/50"
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12">
+              <motion.div
+                variants={stepsContainerVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.25 }}
+                className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12"
+              >
                 {steps.map((step) => (
-                  <StepItem
+                  <motion.div
                     key={step.number}
-                    number={step.number}
-                    icon={step.icon}
-                    description={step.description}
-                    badgeText={step.badgeText}
-                    badgeIcon={step.badgeIcon}
-                    theme={step.theme}
-                  />
+                    variants={stepItemVariants}
+                    whileHover={{ y: -6 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                  >
+                    <StepItem
+                      number={step.number}
+                      icon={step.icon}
+                      description={step.description}
+                      badgeText={step.badgeText}
+                      badgeIcon={step.badgeIcon}
+                      theme={step.theme}
+                    />
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
             </div>
           </div>
 
-          {/* 3. الشريط السفلي (Bottom Strip) */}
-          <div className="border-t border-border-subtle px-6 sm:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            {/* قاعدة العدالة التكافلية على اليمين */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.6, delay: 0.45 }}
+            className="border-t border-border-subtle px-6 sm:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+          >
             <div className="flex items-center gap-2.5 text-right">
               <div className="w-7 h-7 rounded-full bg-primary-blue/10 text-primary-blue flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
@@ -99,17 +153,18 @@ export default function HowItWorksSection() {
               </p>
             </div>
 
-            {/* زر الانتقال إلى صفحة الاستكشاف على اليسار */}
-         <Button
-  to="/skills"
-  size="sm"
-  className="!bg-transparent !shadow-none !text-golden-yellow font-sans text-xs sm:text-[13px] font-bold px-2 hover:opacity-80 shrink-0"
->
-  <span>استكشف دليل التبادل الكامل</span>
-  <ChevronLeft className="w-4 h-4 shrink-0" />
-</Button>
-          </div>
-        </div>
+            <motion.div whileHover={{ x: -4 }} transition={{ duration: 0.2 }}>
+              <Button
+                to="/skills"
+                size="sm"
+                className="!bg-transparent !shadow-none !text-golden-yellow font-sans text-xs sm:text-[13px] font-bold px-2 hover:opacity-80 shrink-0"
+              >
+                <span>استكشف دليل التبادل الكامل</span>
+                <ChevronLeft className="w-4 h-4 shrink-0" />
+              </Button>
+            </motion.div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

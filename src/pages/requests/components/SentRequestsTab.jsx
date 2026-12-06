@@ -63,8 +63,8 @@ export default function SentRequestsTab({ requests, isLoading }) {
   const navigate = useNavigate();
 
   if (isLoading) {
-    return <BrandLoader text="جاري تحميل الطلبات الصادرة..." />;
-  }
+  return <BrandLoader text="جاري تحميل الطلبات الصادرة..." />;
+}
 
   if (!requests.length) {
     return (

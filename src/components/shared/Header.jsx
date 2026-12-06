@@ -11,7 +11,7 @@ import {
 
 import { useLogout } from "../../hooks/auth/useLogout";
 import SkillLinkIcon from "../ui/SkillLinkIcon";
-import logo from "../../assets/logo.svg";
+import logo from "../../assets/logo.png";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeStore();
@@ -108,11 +108,15 @@ export default function Header() {
         {/* اللوغو وروابط التنقل */}
         <div className="flex items-center gap-8 xl:gap-10">
           <Link to="/" className="shrink-0 flex items-center">
+<<<<<<< HEAD
             <img
               src={logo}
               alt="Skil-Link"
               className="h-auto lg:h-12 w-auto object-contain"
             />
+=======
+            <img src={logo} alt="Skil-Link" className="h-12 lg:h-auto w-20 object-contain" />
+>>>>>>> b0f0c6b (feat: add BrandLoader and smooth Framer Motion animations to home and membership pages)
           </Link>
 
           <nav className="hidden lg:flex items-center gap-6 xl:gap-7">

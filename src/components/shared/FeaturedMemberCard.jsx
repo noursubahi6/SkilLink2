@@ -1,4 +1,4 @@
-import { Star, ShieldCheck } from "lucide-react";
+  import { Star, ShieldCheck } from "lucide-react";
 import Button from "../ui/Button";
 
 export default function FeaturedMemberCard({ member }) {

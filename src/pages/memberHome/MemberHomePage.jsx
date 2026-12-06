@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, ArrowLeft, Sparkles } from "lucide-react";
 import Button from "../../components/ui/Button";
+import BrandLoader from "../../components/ui/BrandLoader";
 import HoursBalanceCard from "../../components/ui/HoursBalanceCard";
 import ActiveAgreementCard from "../../components/shared/ActiveAgreementCard";
 import PendingRequestCard from "../../components/shared/PendingRequestCard";
@@ -73,9 +74,9 @@ export default function MemberHomePage() {
             </div>
 
             {isAgreementsLoading ? (
-              <p className="font-sans text-xs text-text-muted text-center py-6 bg-surface-elevated rounded-2xl border border-border-subtle m-0">
-                جاري تحميل الاتفاقيات...
-              </p>
+              <div className="bg-surface-elevated rounded-2xl border border-border-subtle">
+                <BrandLoader text="جاري تحميل الاتفاقيات..." />
+              </div>
             ) : agreements.length === 0 ? (
               <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center flex flex-col items-center gap-3">
                 <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
@@ -112,9 +113,9 @@ export default function MemberHomePage() {
             </div>
 
             {isRequestsLoading ? (
-              <p className="font-sans text-xs text-text-muted text-center py-6 bg-surface-elevated rounded-2xl border border-border-subtle m-0">
-                جاري تحميل الطلبات...
-              </p>
+              <div className="bg-surface-elevated rounded-2xl border border-border-subtle">
+                <BrandLoader text="جاري تحميل الطلبات..." />
+              </div>
             ) : requests.length === 0 ? (
               <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center">
                 <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
@@ -150,9 +151,9 @@ export default function MemberHomePage() {
           </div>
 
           {isMatchesLoading ? (
-            <p className="font-sans text-xs text-text-muted text-center py-6 bg-surface-elevated rounded-2xl border border-border-subtle m-0">
-              جاري البحث عن أفضل الاقتراحات...
-            </p>
+            <div className="bg-surface-elevated rounded-2xl border border-border-subtle">
+              <BrandLoader text="جاري البحث عن أفضل الاقتراحات..." />
+            </div>
           ) : matches.length === 0 ? (
             <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center flex flex-col items-center gap-3">
               <p className="font-sans text-xs sm:text-sm text-text-muted m-0">

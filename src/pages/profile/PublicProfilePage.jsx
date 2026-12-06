@@ -10,6 +10,7 @@ import ReviewsSection from "./components/ReviewsSection";
 import BadgesSidebarCard from "./components/BadgesSidebarCard";
 import RequestSwapModal from "../../components/shared/RequestSwapModal";
 import SendProfileRequestModal from "../../components/shared/SendProfileRequestModal";
+import BrandLoader from "../../components/ui/BrandLoader";
 
 export default function PublicProfilePage() {
   const { userId } = useParams();
@@ -70,7 +71,7 @@ export default function PublicProfilePage() {
   if (isLoading) {
     return (
       <main dir="rtl" className="py-16 bg-bg-neutral min-h-screen flex items-center justify-center">
-        <p className="font-sans text-sm text-text-secondary">جاري تحميل ملف العضو...</p>
+        <BrandLoader className="font-sans text-sm text-text-secondary">جاري تحميل ملف العضو...</BrandLoader>
       </main>
     );
   }

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import {
   GraduationCap,
   Briefcase,
@@ -5,12 +6,33 @@ import {
   Palette,
   Lightbulb,
   Building2,
-  ArrowLeft,
 } from "lucide-react";
 import Eyebrow from "../../../components/ui/Eyebrow";
 import SectionHeader from "../../../components/ui/SectionHeader";
-import Button from "../../../components/ui/Button";
 import AudienceCard from "./AudienceCard";
+
+const gridVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
 
 export default function TargetAudienceSection() {
   const audiences = [
@@ -67,34 +89,51 @@ export default function TargetAudienceSection() {
   return (
     <section dir="rtl" className="py-section-y bg-surface-elevated">
       <div className="skillink-container flex flex-col gap-12">
-        {/* 1. ترويسة السكشن مع Eyebrow والفاصل الزخرفي (الدائرة والخطين) */}
-     {/* 1. ترويسة السكشن مع Eyebrow والفاصل الزخرفي (الدائرة والخطين) */}
-        <SectionHeader
-          align="center"
-          size="lg"
-          eyebrow={<Eyebrow>مجتمع متنوع وشامل</Eyebrow>}
-          title="لمن صُممت منصة"
-          highlightText="«مهارة بمهارة»؟"
-          highlightColor="var(--golden-yellow)"
-          titleColor="var(--text-primary)"
-          highlightUnderline={false}
-          description="سواء كنت تبحث عن ترقية سيرتك الذاتية، بناء مشروعك الناشئ، أو تنمية هواية مدفونة؛ ستجد بيئة خصبة ترحب بك وبخبراتك."
-          showDivider={true}
-        />
-        {/* 2. شبكة الكروت الستة المتلاصقة مع خطوط فاصلة رفيعة */}
-        <div className="border-y border-border-subtle bg-border-subtle grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[1px]">
-          {audiences.map((item) => (
-            <AudienceCard
-              key={item.number}
-              number={item.number}
-              icon={item.icon}
-              title={item.title}
-              description={item.description}
-              tags={item.tags}
-            />
-          ))}
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <SectionHeader
+            align="center"
+            size="lg"
+            eyebrow={<Eyebrow>مجتمع متنوع وشامل</Eyebrow>}
+            title="لمن صُممت منصة"
+            highlightText="«مهارة بمهارة»؟"
+            highlightColor="var(--golden-yellow)"
+            titleColor="var(--text-primary)"
+            highlightUnderline={false}
+            description="سواء كنت تبحث عن ترقية سيرتك الذاتية، بناء مشروعك الناشئ، أو تنمية هواية مدفونة؛ ستجد بيئة خصبة ترحب بك وبخبراتك."
+            showDivider={true}
+          />
+        </motion.div>
 
+        <motion.div
+          variants={gridVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          className="border-y border-border-subtle bg-border-subtle grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[1px]"
+        >
+          {audiences.map((item) => (
+            <motion.div
+              key={item.number}
+              variants={cardVariants}
+              whileHover={{ scale: 1.015 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="relative hover:z-10 bg-surface-elevated transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(11,45,122,0.12)]"
+            >
+              <AudienceCard
+                number={item.number}
+                icon={item.icon}
+                title={item.title}
+                description={item.description}
+                tags={item.tags}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </section>
   );
