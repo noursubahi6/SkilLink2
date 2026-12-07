@@ -1,3 +1,4 @@
+
 import SkillLinkIcon from "../../../components/ui/SkillLinkIcon";
 
 export default function RegisterInput({
@@ -11,6 +12,9 @@ export default function RegisterInput({
   registration,
   action,
 }) {
+  const isPassword = id === "password";
+  const isEmail = type === "email" || id === "email";
+
   return (
     <div className="w-full">
       <label
@@ -30,25 +34,28 @@ export default function RegisterInput({
           type={type}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          dir={isEmail ? "ltr" : "rtl"}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           {...registration}
-          className="w-full h-[38px] border text-right text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-100 placeholder:text-[#7f8ead]"
+          className="w-full h-[38px] border text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-100 placeholder:text-[#7f8ead]"
           style={{
             backgroundColor: "#FFFFFF",
-            borderColor: error ? "var(--color-error)" : "#DFE6F0",
+            borderColor: error
+              ? "var(--color-error)"
+              : "#DFE6F0",
             color: "#111111",
-            paddingInlineStart: action ? "44px" : "14px",
-            paddingInlineEnd: icon ? "38px" : "14px",
+            textAlign: isEmail ? "left" : "right",
+            paddingLeft: action || isPassword ? "46px" : "14px",
+            paddingRight: icon ? "42px" : "14px",
             borderRadius: "10px",
           }}
         />
 
         {icon && (
           <span
-            className="pointer-events-none"
+            className="pointer-events-none absolute"
             style={{
-              position: "absolute",
               right: "12px",
               top: "50%",
               transform: "translateY(-50%)",
@@ -81,7 +88,10 @@ export default function RegisterInput({
           id={`${id}-error`}
           role="alert"
           className="text-xs font-medium text-right"
-          style={{ color: "var(--color-error)", marginTop: "5px" }}
+          style={{
+            color: "var(--color-error)",
+            marginTop: "5px",
+          }}
         >
           {error}
         </p>

@@ -1,139 +1,144 @@
 import { motion } from "framer-motion";
 import {
-  GraduationCap,
   Briefcase,
   Rocket,
-  Palette,
-  Lightbulb,
+  GraduationCap,
+  HeartHandshake,
+  Sparkles,
   Building2,
 } from "lucide-react";
-import Eyebrow from "../../../components/ui/Eyebrow";
-import SectionHeader from "../../../components/ui/SectionHeader";
 import AudienceCard from "./AudienceCard";
 
-const gridVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1,
-    },
+const AUDIENCE_ITEMS = [
+  {
+    number: "01",
+    icon: Briefcase,
+    title: "الباحثون عن ترقية سيرتهم الذاتية",
+    description:
+      "اكتسب مهارات عملية وتطبيقية عبر جلسات تبادل مباشرة مع ممارسين، ووثّق خبراتك الجديدة في ملفك الشخصي.",
+    tags: ["تحسين السيرة الذاتية", "مقابلات تقنية", "أدوات رقمية"],
   },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      ease: [0.22, 1, 0.36, 1],
-    },
+  {
+    number: "02",
+    icon: Rocket,
+    title: "رواد الأعمال وأصحاب المشاريع الناشئة",
+    description:
+      "طوّر هويتك، موقعك، أو خطتك التسويقية عبر تبادل خبراتك المتخصصة مقابل خدمات تكمل مشروعك دون ضغط مالي.",
+    tags: ["الهوية البصرية", "التسويق الرقمي", "نماذج العمل"],
   },
-};
+  {
+    number: "03",
+    icon: GraduationCap,
+    title: "الطلاب والخريجون الجدد",
+    description:
+      "حوّل معرفتك الأكاديمية أو لغتك أو مهاراتك التقنية إلى ساعات رصيد تتعلم بها مهارات السوق العملية.",
+    tags: ["اللغة الإنجليزية", "البرمجة والبيانات", "الإرشاد المهني"],
+  },
+  {
+    number: "04",
+    icon: Sparkles,
+    title: "أصحاب الهوايات والمهارات الإبداعية",
+    description:
+      "شارك شغفك في التصوير أو الكتابة أو التصميم أو التعليق الصوتي، وتعلم في المقابل مهارات جديدة تثري شغفك.",
+    tags: ["التصوير والمونتاج", "الكتابة الإبداعية", "التصميم"],
+  },
+  {
+    number: "05",
+    icon: HeartHandshake,
+    title: "المتطوعون وصنّاع الأثر المجتمعي",
+    description:
+      "انضم إلى مجتمع تكافلي يقدّر الوقت والمعرفة، وساهم في نشر العلم والتمكين داخل مجتمعك العربي.",
+    tags: ["الإرشاد والتوجيه", "التدريب التعاوني", "الأثر المجتمعي"],
+  },
+  {
+    number: "06",
+    icon: Building2,
+    title: "الفرق والجهات الداعمة للتعلم",
+    description:
+      "وفّر لفرقك أو منتسبيك مساحة مرنة لتبادل المعرفة الداخلية وتطوير الكفاءات بروح التعاون والمشاركة.",
+    tags: ["تطوير الفرق", "ورش العمل", "تبادل الخبرات"],
+  },
+];
 
 export default function TargetAudienceSection() {
-  const audiences = [
-    {
-      number: "01",
-      icon: GraduationCap,
-      title: "الطلاب والخريجون الجدد.",
-      description:
-        "يملكون مهارات تقنية ولغوية حديثة ووفرة في الوقت ولكن بميزانية محدودة. فرصة ذهبية لبناء بورتفوليو عمل حقيقي عبر خدمة زملائهم وتلقي تدريب متخصص في المقابل.",
-      tags: ["مراجعة السيرة الذاتية", "تحسين الإنجليزية"],
-    },
-    {
-      number: "02",
-      icon: Briefcase,
-      title: "المستقلون ورواد العمل الحر.",
-      description:
-        "يحتاج المستقل أحياناً لتدقيق قانوني، كتابة نصوص، أو تحسين محركات البحث لموقعه. بدلاً من استنزاف مدفآته النقدية، يقايض ساعات من مهاراته الخاصة لتلبية نواقصه.",
-      tags: ["تصميم وتطوير", "عقود واستشارات"],
-    },
-    {
-      number: "03",
-      icon: Rocket,
-      title: "أصحاب المشاريع والشركات الناشئة.",
-      description:
-        "في مرحلة الانطلاق الأولى (Bootstrapping) تكون السيولة شحيحة. يوفر بنك الساعات رافعة لإنشاء الهوية البصرية، صياغة دراسات الجدوى، والاستشارات التسويقية.",
-      tags: ["مصفحة أولية", "إنجاز بكثبان نمو"],
-    },
-    {
-      number: "04",
-      icon: Palette,
-      title: "الشغوفون بتعلم الهوايات الجديدة",
-      description:
-        "الراغبون في تعلم الخط العربي، العزف، مهارات الطبخ المنزلي، زراعة الأسطح، أو التصوير الفوتوغرافي. تعلم ما تحب في جلسات إنسانية وودودة ملهمة.",
-      tags: ["عزف وخط عربي", "تصوير وفنون"],
-    },
-    {
-      number: "05",
-      icon: Lightbulb,
-      title: "أصحاب الخبرة والمتقاعدون",
-      description:
-        "شارك خبراتك المتكاملة وانقل معرفتك للآخرين، واكتسب مهارات جديدة تفتح لك آفاقاً مختلفة.",
-      tags: ["تعلم مهارات جديدة", "مشاركة الخبرات"],
-    },
-    {
-      number: "06",
-      icon: Building2,
-      title: "الشركات والمؤسسات",
-      description:
-        "تتيح المنصة للشركات تبادل مهارات موظفيها من خلال باقات مخصصة تعزز التعاون والتطوير المهني.",
-      tags: ["بناء فرق متكاملة", "تبادل الخبرات"],
-    },
-  ];
-
   return (
-    <section dir="rtl" className="py-section-y bg-surface-elevated">
-      <div className="skillink-container flex flex-col gap-12">
+    <section
+      id="target-audience"
+      dir="rtl"
+      className="w-full bg-[#FFFFFF] py-16 sm:py-20 border-b border-[#EEF1F6]"
+    >
+      <div className="skillink-container max-w-[1200px] flex flex-col gap-12">
+        {/* رأس القسم مطابق للصورة */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-center text-center max-w-[740px] mx-auto"
         >
-          <SectionHeader
-            align="center"
-            size="lg"
-            eyebrow={<Eyebrow>مجتمع متنوع وشامل</Eyebrow>}
-            title="لمن صُممت منصة"
-            highlightText="«مهارة بمهارة»؟"
-            highlightColor="var(--golden-yellow)"
-            titleColor="var(--text-primary)"
-            highlightUnderline={false}
-            description="سواء كنت تبحث عن ترقية سيرتك الذاتية، بناء مشروعك الناشئ، أو تنمية هواية مدفونة؛ ستجد بيئة خصبة ترحب بك وبخبراتك."
-            showDivider={true}
-          />
+          {/* شارة مجتمع متنوع وشامل */}
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF0FF] border border-[#DFE4FF] px-4 py-1.5 mb-5">
+            <span className="h-2 w-2 rounded-full bg-[#FFC629] shrink-0" />
+            <span className="font-sans text-xs font-bold text-[#3B4C9B]">
+              مجتمع متنوع وشامل
+            </span>
+          </div>
+
+          {/* العنوان الرئيسي مع إبراز «مهارة بمهارة» وخط ذهبي منحني */}
+          <h2 className="m-0 font-heading text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-[#0F172A] leading-[1.35]">
+            لمن صُممت منصة{" "}
+            <span className="relative inline-block text-[#0B2D7A]">
+              «مهارة بمهارة»
+              <svg
+                viewBox="0 0 220 14"
+                aria-hidden="true"
+                className="w-full h-[10px] mt-0.5 overflow-visible"
+                fill="none"
+              >
+                <path
+                  d="M4 9.5C68 2.5 152 2.5 216 9.5"
+                  stroke="#F5B82E"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            ؟
+          </h2>
+
+          {/* النص الوصفي */}
+          <p className="mt-4 mb-0 font-sans text-xs sm:text-sm md:text-[15px] leading-7 text-[#64748B]">
+            سواء كنت تبحث عن ترقية سيرتك الذاتية، بناء مشروعك الناشئ، أو تنمية
+            هواية مدفوعة؛ ستجد بيئة خصبة ترحب بك وبخبراتك.
+          </p>
+
+          {/* الفاصل الزخرفي السفلي: خطان ذهبيان وبينهما نقطة */}
+          <div
+            aria-hidden="true"
+            className="mt-6 flex items-center justify-center gap-3 w-48"
+          >
+            <span className="h-[1px] flex-1 bg-[#E7D3A1]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#EAB308] shrink-0" />
+            <span className="h-[1px] flex-1 bg-[#E7D3A1]" />
+          </div>
         </motion.div>
 
-        <motion.div
-          variants={gridVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          className="border-y border-border-subtle bg-border-subtle grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[1px]"
-        >
-          {audiences.map((item) => (
-            <motion.div
+        {/* شبكة الفئات */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-[20px] overflow-hidden border border-[#E8ECF4] bg-[#FFFFFF] shadow-[0_8px_28px_rgba(11,45,122,0.04)]">
+          {AUDIENCE_ITEMS.map((item, index) => (
+            <AudienceCard
               key={item.number}
-              variants={cardVariants}
-              whileHover={{ scale: 1.015 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="relative hover:z-10 bg-surface-elevated transition-shadow hover:shadow-[0_12px_30px_-10px_rgba(11,45,122,0.12)]"
-            >
-              <AudienceCard
-                number={item.number}
-                icon={item.icon}
-                title={item.title}
-                description={item.description}
-                tags={item.tags}
-              />
-            </motion.div>
+              number={item.number}
+              icon={item.icon}
+              title={item.title}
+              description={item.description}
+              tags={item.tags}
+              className={`!bg-[#FFFFFF] border-[#EEF1F6] ${
+                index % 3 !== 2 ? "lg:border-l" : ""
+              } ${index < 3 ? "border-b" : ""}`}
+            />
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

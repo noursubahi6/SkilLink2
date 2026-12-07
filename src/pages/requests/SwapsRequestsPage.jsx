@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import { useReceivedRequests, useSentRequests } from "../../hooks/requests/useRequests";
 import { useAgreementsList } from "../../hooks/agreements/useAgreements";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -8,7 +8,7 @@ import SentRequestsTab from "./components/SentRequestsTab";
 import AgreementsTab from "./components/AgreementsTab";
 
 export default function SwapsRequestsPage() {
-  const [activeTab, setActiveTab] = useState("received"); // 'received' | 'sent' | 'agreements'
+  const [activeTab, setActiveTab] = useState("received");
   const user = useAuthStore((s) => s.user);
 
   const { data: receivedRequests = [], isLoading: isReceivedLoading } = useReceivedRequests({
@@ -44,9 +44,12 @@ export default function SwapsRequestsPage() {
   ];
 
   return (
-    <main dir="rtl" className="min-h-screen bg-surface py-8 sm:py-10 pb-16 transition-colors duration-200">
+    <main
+      dir="rtl"
+      className="min-h-screen bg-surface py-8 sm:py-10 pb-16 transition-colors duration-200"
+    >
       <div className="skillink-container flex flex-col gap-6 sm:gap-8">
-        <section className="flex flex-col gap-1.5">
+        <header className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5 font-sans text-xs">
             <span className="font-bold text-secondary-blue">مركز التبادل</span>
             <span className="text-text-muted">•</span>
@@ -60,7 +63,7 @@ export default function SwapsRequestsPage() {
           <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
             تابع طلبات تبادل المهارات الواردة إليك، وأرسل عروضك المناسبة بنظام ساعة بساعة.
           </p>
-        </section>
+        </header>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -95,7 +98,7 @@ export default function SwapsRequestsPage() {
           </div>
 
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-elevated border border-border-subtle font-sans text-xs text-text-secondary w-fit">
-            <Clock className="w-4 h-4 text-primary-blue shrink-0" />
+            <Clock3 className="w-4 h-4 text-primary-blue shrink-0" />
             <span>
               رصيدك المتاح:{" "}
               <strong className="font-extrabold text-primary-blue">{availableHours} ساعة</strong>

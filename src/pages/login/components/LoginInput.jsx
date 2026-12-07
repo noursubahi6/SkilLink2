@@ -1,3 +1,4 @@
+
 import SkillLinkIcon from "../../../components/ui/SkillLinkIcon";
 
 export default function LoginInput({
@@ -12,6 +13,7 @@ export default function LoginInput({
   action,
 }) {
   const isPassword = id === "password";
+  const isEmail = type === "email" || id === "email";
 
   return (
     <div className="w-full">
@@ -32,14 +34,19 @@ export default function LoginInput({
           type={type}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          dir={isEmail ? "ltr" : "rtl"}
+          aria-invalid={Boolean(error)}
           {...registration}
-          className="w-full h-[38px] border text-right text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-500/20 placeholder:text-[var(--text-muted)]"
+          className="w-full h-[38px] border text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-500/20 placeholder:text-[var(--text-muted)]"
           style={{
             backgroundColor: "var(--surface)",
-            borderColor: error ? "var(--color-error)" : "var(--border-subtle)",
+            borderColor: error
+              ? "var(--color-error)"
+              : "var(--border-subtle)",
             color: "var(--text-primary)",
-            paddingInlineStart: isPassword ? "45px" : "14px",
-            paddingInlineEnd: "38px",
+            textAlign: isEmail ? "left" : "right",
+            paddingLeft: action || isPassword ? "46px" : "14px",
+            paddingRight: icon ? "42px" : "14px",
             borderRadius: "10px",
           }}
         />

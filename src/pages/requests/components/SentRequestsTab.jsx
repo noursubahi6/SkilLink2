@@ -1,222 +1,83 @@
 import { useNavigate } from "react-router-dom";
 import BrandLoader from "../../../components/ui/BrandLoader";
-import { Clock, Calendar, MapPin, CheckCircle2, XCircle, Hourglass, Sparkles, ArrowUpLeft } from "lucide-react";
+import { useRequestActions } from "../../../hooks/requests/useRequests";
+import { CalendarDays, Clock3, MapPin, GraduationCap, Wrench, Check, X, Hourglass } from "lucide-react";
 
-const getPartnerInfo = (req) => {
-  const partner = req?.provider || req?.receiver || req?.targetUser || req?.user || {};
-
-  const name = partner?.name || partner?.fullName || req?.providerName || req?.receiverName || "مستخدم Skillink";
-
-  const bio = partner?.bio || partner?.about || partner?.headline || req?.providerBio || req?.bio || "";
-
-  const avatarUrl = partner?.avatarUrl || partner?.avatar || "";
-  const location = partner?.location || "";
-
-  return { name, bio, avatarUrl, location };
+const getPartner = (req) => req?.provider || req?.receiver || req?.targetUser || req?.user || {};
+const getName = (req) => {
+  const partner = getPartner(req);
+  return partner?.name || partner?.fullName || req?.providerName || req?.receiverName || "مستخدم Skillink";
+};
+const getSkill = (req) => req?.skill?.description || req?.skill?.title || req?.skill?.name || req?.skill?.category?.name || "مهارة متبادلة";
+const getOffer = (req) => req?.offer || req?.sentOffer || req || {};
+const formatDate = (value) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("ar-EG", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 };
 
-const getSkillLabel = (req) =>
-  req?.skill?.description || req?.skill?.title || req?.skill?.name || req?.skill?.category?.name || "مهارة متبادلة";
-
-const formatArabicDayLabel = (rawDate) => {
-  if (!rawDate) return "اليوم";
-  const dateObj = new Date(rawDate);
-  if (Number.isNaN(dateObj.getTime())) return "اليوم";
-
-  const now = new Date();
-  const isToday =
-    dateObj.getFullYear() === now.getFullYear() &&
-    dateObj.getMonth() === now.getMonth() &&
-    dateObj.getDate() === now.getDate();
-
-  if (isToday) return "اليوم";
-
-  return dateObj.toLocaleDateString("ar-EG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-};
-
-const getOfferSummary = (req) => {
-  const offer = req?.offer || {};
-  const hours = offer?.hours ?? req?.offeredHours ?? req?.hours ?? 2;
-
-  const rawDeliveryDate = offer?.deliveryDate || req?.offeredDeliveryDate || req?.deliveryDate || "";
-
-  const deliveryType = offer?.deliveryType || req?.offeredDeliveryType || req?.deliveryType || "ONLINE";
-
-  const formattedDate = rawDeliveryDate
-    ? new Date(rawDeliveryDate).toLocaleDateString("ar-EG", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "موعد مرن";
-
-  const deliveryTypeLabel = deliveryType === "IN_PERSON" ? "شخصياً" : "عبر الإنترنت";
-
-  return { hours, formattedDate, deliveryTypeLabel };
-};
-
-export default function SentRequestsTab({ requests, isLoading }) {
+export default function SentRequestsTab({ requests = [], isLoading }) {
   const navigate = useNavigate();
-
-  if (isLoading) {
-  return <BrandLoader text="جاري تحميل الطلبات الصادرة..." />;
-}
-
-  if (!requests.length) {
-    return (
-      <div className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center text-xs text-text-muted shadow-2xs">
-        لم تقم بإرسال أي طلبات تبادل بعد.
-      </div>
-    );
-  }
+  const { acceptMutation, declineOfferMutation } = useRequestActions();
+  if (isLoading) return <BrandLoader text="جاري تحميل الطلبات الصادرة..." />;
+  if (!requests.length) return <div className="rounded-2xl border border-[#E8E6DE] bg-white p-10 text-center text-sm text-[#7A8499] shadow-sm">لم تقم بإرسال أي طلبات بعد.</div>;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="flex flex-col gap-4">
       {requests.map((req) => {
-        const { name, bio, avatarUrl, location } = getPartnerInfo(req);
-        const skillLabel = getSkillLabel(req);
-        const dayLabel = formatArabicDayLabel(req.createdAt);
-        const { hours, formattedDate, deliveryTypeLabel } = getOfferSummary(req);
-        const initial = name.trim().charAt(0) || "م";
-        const status = (req.status || "PENDING").toUpperCase();
-
-        const isAccepted = status === "ACCEPTED" || status === "APPROVED";
-        const targetAgreementId = req?.agreement?.id || req?.agreementId || req?.id;
-
-        const handleCardClick = () => {
-          if (isAccepted && targetAgreementId) {
-            navigate(`/agreements/${targetAgreementId}`);
-          }
-        };
-
-        let statusBadge = (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-[11px] font-bold text-amber-900 bg-golden-yellow/25 px-3 py-1 rounded-full w-fit shrink-0">
-            <Hourglass className="w-3.5 h-3.5 shrink-0" />
-            <span>قيد الانتظار</span>
-          </span>
-        );
-
-        if (isAccepted) {
-          statusBadge = (
-            <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-[11px] font-bold text-success bg-success/15 px-3 py-1 rounded-full w-fit shrink-0">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>تم قبول العرض</span>
-            </span>
-          );
-        } else if (status === "REJECTED" || status === "DECLINED") {
-          statusBadge = (
-            <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans text-[11px] font-bold text-error bg-error/15 px-3 py-1 rounded-full w-fit shrink-0">
-              <XCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>تم رفض العرض</span>
-            </span>
-          );
-        }
+        const partnerName = getName(req);
+        const offer = getOffer(req);
+        const status = String(req.status || "PENDING").toUpperCase();
+        const accepted = ["ACCEPTED", "APPROVED"].includes(status);
+        const rejected = ["REJECTED", "DECLINED"].includes(status);
+        const hasIncomingOffer = !accepted && !rejected && ( ["OFFERED", "OFFER_SENT", "WAITING_FOR_RESPONSE"].includes(status) || Boolean(req.offer || req.receivedOffer || req.offerHours != null) );
+        const type = String(offer.type || req.offerType || req.type || "SERVICE").toUpperCase();
+        const isLesson = type === "LESSON";
+        const hours = offer.hours ?? req.offeredHours ?? req.offerHours ?? req.hours ?? "—";
+        const deliveryDays = offer.deliveryDays ?? req.deliveryDays ?? req.offerDeliveryDays;
+        const lessonAt = offer.lessonAt || req.lessonAt || req.offerLessonAt;
+        const sessionType = offer.sessionType || req.sessionType || req.offerSessionType || "ONLINE";
+        const agreementId = req?.agreement?.id || req?.agreementId;
 
         return (
-          <div
-            key={req.id}
-            onClick={handleCardClick}
-            role={isAccepted ? "button" : undefined}
-            tabIndex={isAccepted ? 0 : undefined}
-            onKeyDown={(e) => {
-              if (isAccepted && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                handleCardClick();
-              }
-            }}
-            className={`bg-surface-elevated border border-border-subtle rounded-2xl sm:rounded-[20px] p-4 sm:p-6 flex flex-col justify-between gap-4 shadow-2xs transition-all ${
-              isAccepted ? "cursor-pointer hover:border-primary-blue/50 hover:shadow-md group" : ""
-            }`}
-          >
-            <div className="flex flex-col gap-3">
-              {/* الاسم، التاريخ، وحالة الطلب */}
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3">
-                <div className="flex items-center gap-3">
-                  {avatarUrl ? (
-                    <img
-                      src={avatarUrl}
-                      alt={name}
-                      className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-border-subtle shrink-0"
-                    />
-                  ) : (
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-golden-yellow text-primary-blue font-heading font-bold text-sm sm:text-base flex items-center justify-center shrink-0">
-                      {initial}
-                    </div>
-                  )}
-
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="font-heading text-sm sm:text-base font-bold text-primary-blue m-0 group-hover:underline">
-                        {name}
-                      </h3>
-                      {isAccepted && (
-                        <ArrowUpLeft className="w-4 h-4 text-primary-blue opacity-70 group-hover:opacity-100 shrink-0" />
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 font-sans text-[11px] text-text-muted mt-0.5">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-primary-blue/70 shrink-0" />
-                        {dayLabel}
-                      </span>
-                      {location && <span>• {location}</span>}
-                    </div>
+          <article key={req.id} className="rounded-[20px] border border-[#E7E8ED] bg-white p-5 shadow-[0_5px_18px_rgba(19,43,92,0.07)] sm:px-6 sm:py-5">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#12377F] text-base font-extrabold text-white">{partnerName.trim().charAt(0) || "م"}</div>
+                  <div className="min-w-0">
+                    <h3 className="m-0 text-sm font-extrabold text-[#173779] sm:text-base">{partnerName}</h3>
+                    <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#9299A8]"><CalendarDays size={12} />{req.createdAt ? formatDate(req.createdAt) : ""}</span>
                   </div>
                 </div>
-
-                {statusBadge}
-              </div>
-
-              {/* البايو */}
-              {bio && (
-                <p className="font-sans text-xs text-text-secondary bg-surface border border-border-subtle rounded-xl px-3.5 py-2.5 m-0 leading-relaxed">
-                  {bio}
-                </p>
-              )}
-
-              {/* المهارة ووصف الطلب */}
-              <div className="flex flex-col gap-2">
-                <span className="inline-flex items-center gap-1.5 font-sans text-xs font-bold text-primary-blue bg-primary-blue/10 px-3 py-1 rounded-full w-fit max-w-full">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span>{skillLabel}</span>
-                </span>
-
-                <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
-                  {req.description || "طلب تبادل مهارة"}
-                </p>
-              </div>
-            </div>
-
-            {/* تفاصيل العرض المختار */}
-            <div className="bg-surface border border-border-subtle rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-heading text-xs font-bold text-primary-blue">تفاصيل العرض</span>
-                {isAccepted && (
-                  <span className="font-sans text-[11px] font-bold text-primary-blue">عرض تفاصيل الاتفاقية ←</span>
+                {accepted ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700"><Check size={13} /> تم قبول العرض</span>
+                ) : rejected ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-50 px-3 py-1.5 text-[11px] font-bold text-red-700"><X size={13} /> تم رفض العرض</span>
+                ) : (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFF3C9] px-3 py-1.5 text-[11px] font-bold text-[#866500]"><Hourglass size={13} /> بانتظار الرد</span>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-4 text-xs font-sans text-text-secondary">
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-primary-blue shrink-0" />
-                  {hours} ساعات
-                </span>
+              <p className="m-0 text-xs leading-7 text-[#7D879D] sm:text-sm">{req.description || "طلب تبادل مهارة"}</p>
 
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-primary-blue shrink-0" />
-                  {formattedDate}
-                </span>
-
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-primary-blue shrink-0" />
-                  {deliveryTypeLabel}
-                </span>
+              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#EEEBDD] bg-[#F5F2E7] p-4 sm:grid-cols-4">
+                <div><span className="mb-1 block text-[10px] text-[#8990A0]">نوع العرض</span><strong className="inline-flex items-center gap-1 text-xs text-[#234477]">{isLesson ? <GraduationCap size={14} /> : <Wrench size={14} />}{isLesson ? "درس (Lesson)" : "خدمة (Service)"}</strong></div>
+                <div><span className="mb-1 block text-[10px] text-[#8990A0]">عدد الساعات</span><strong className="inline-flex items-center gap-1 text-xs text-[#234477]"><Clock3 size={14} />{hours} {hours === "—" ? "" : "ساعة"}</strong></div>
+                <div><span className="mb-1 block text-[10px] text-[#8990A0]">{isLesson ? "موعد الدرس" : "مدة التسليم"}</span><strong className="inline-flex items-center gap-1 text-xs text-[#234477]"><CalendarDays size={14} />{isLesson ? formatDate(lessonAt) : deliveryDays ? `${deliveryDays} أيام` : "—"}</strong></div>
+                <div><span className="mb-1 block text-[10px] text-[#8990A0]">نوع الجلسة</span><strong className="inline-flex items-center gap-1 text-xs text-[#234477]"><MapPin size={14} />{sessionType === "IN_PERSON" ? "شخصياً (In Person)" : "عبر الإنترنت (Online)"}</strong></div>
               </div>
+
+              {hasIncomingOffer && (
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start" onClick={(event) => event.stopPropagation()}>
+                  <button type="button" disabled={declineOfferMutation.isPending} onClick={() => declineOfferMutation.mutate(req.id)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#E6DADA] bg-white px-5 text-xs font-bold text-[#B34A4A] transition hover:bg-red-50 disabled:opacity-50"><X size={14} /> رفض العرض</button>
+                  <button type="button" disabled={acceptMutation.isPending} onClick={() => acceptMutation.mutate(req.id)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#12377F] px-5 text-xs font-bold text-white transition hover:bg-[#0D2B68] disabled:opacity-50"><Check size={14} /> قبول العرض</button>
+                </div>
+              )}
+              {accepted && agreementId && <div className="flex justify-start"><button type="button" onClick={() => navigate(`/agreements/${agreementId}`)} className="rounded-xl bg-[#12377F] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0D2B68]">عرض تفاصيل الاتفاقية</button></div>}
             </div>
-          </div>
+          </article>
         );
       })}
     </div>

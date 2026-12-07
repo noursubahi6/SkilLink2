@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 
 export default function TermsCheckbox({ register, error }) {
@@ -10,10 +11,14 @@ export default function TermsCheckbox({ register, error }) {
             required: "يجب الموافقة على الشروط والأحكام لإنشاء الحساب",
           })}
           className="mt-[3px] shrink-0 cursor-pointer rounded"
-          style={{ accentColor: "var(--primary-blue)" }}
+          style={{
+            accentColor: "var(--primary-blue)",
+          }}
         />
+
         <span style={{ color: "var(--text-muted)" }}>
           أوافق على{" "}
+
           <Link
             to="/terms"
             className="font-bold hover:underline"
@@ -21,14 +26,17 @@ export default function TermsCheckbox({ register, error }) {
           >
             الشروط والأحكام
           </Link>
+
           {" "}و
+
           <Link
-            to="/safety"
+            to="/safety-charter"
             className="font-bold hover:underline"
             style={{ color: "var(--primary-blue)" }}
           >
             ميثاق الأمان والضمان
           </Link>
+
           {" "}التكافلي لبناء الساعات.
         </span>
       </label>
@@ -37,7 +45,9 @@ export default function TermsCheckbox({ register, error }) {
         <p
           role="alert"
           className="mt-1 text-right text-xs font-medium"
-          style={{ color: "var(--color-error)" }}
+          style={{
+            color: "var(--color-error)",
+          }}
         >
           {error}
         </p>

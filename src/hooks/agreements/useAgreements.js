@@ -19,16 +19,26 @@ export function useAgreementDetail(agreementId) {
     queryKey: ["agreement-detail", agreementId],
     enabled: Boolean(agreementId),
     queryFn: () => getAgreementById(agreementId),
+    retry: false,
   });
 }
 
 export function useAgreementActions(agreementId) {
   const queryClient = useQueryClient();
+  const resolvedId =
+    typeof agreementId === "object"
+      ? agreementId?.id ?? agreementId?.agreementId
+      : agreementId;
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: ["agreements-list"] });
-    if (agreementId) {
-      queryClient.invalidateQueries({ queryKey: ["agreement-detail", agreementId] });
+    if (resolvedId) {
+      queryClient.invalidateQueries({
+        queryKey: ["agreement-detail", String(resolvedId)],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["agreement-detail", resolvedId],
+      });
     }
     queryClient.invalidateQueries({ queryKey: ["my-hours"] });
   };

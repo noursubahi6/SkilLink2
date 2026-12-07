@@ -40,10 +40,12 @@ export function useRequestActions() {
 
   const acceptMutation = useMutation({
     mutationFn: acceptRequest,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["requests-received"] });
-      queryClient.invalidateQueries({ queryKey: ["requests-sent"] });
-      queryClient.invalidateQueries({ queryKey: ["agreements-list"] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["requests-received"] }),
+        queryClient.invalidateQueries({ queryKey: ["requests-sent"] }),
+        queryClient.invalidateQueries({ queryKey: ["agreements-list"] }),
+      ]);
     },
   });
 

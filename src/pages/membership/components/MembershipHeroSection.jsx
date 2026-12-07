@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Clock } from "lucide-react";
-import { useMyHours, formatHoursDisplay } from "../../../hooks/hoursBank/useHours";
+import { useMyHours, formatHoursDisplay } from "../../../hooks/hoursBank/useHoursBank";
 import { useMyProfile } from "../../../hooks/user/useProfile";
 
 export default function MembershipHeroSection() {

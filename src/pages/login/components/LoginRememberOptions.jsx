@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 export default function LoginRememberOptions({ register }) {
   return (
     <div
@@ -21,13 +19,19 @@ export default function LoginRememberOptions({ register }) {
         </span>
       </label>
 
-      <Link
-        to="/forgot-password"
-        className="font-bold touch-manipulation transition-opacity hover:underline"
-        style={{ color: "var(--primary-blue)" }}
+      <button
+        type="button"
+        className="font-bold touch-manipulation transition-colors duration-200 hover:underline active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{
+          color: "var(--primary-blue)",
+          background: "transparent",
+          border: 0,
+          padding: 0,
+          cursor: "pointer",
+        }}
       >
         نسيت كلمة المرور؟
-      </Link>
+      </button>
     </div>
   );
 }

@@ -1,11 +1,27 @@
-import { useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
-import { useAgreementDetail, useAgreementActions } from "../../hooks/agreements/useAgreements";
+import {
+  useAgreementDetail,
+  useAgreementsList,
+  useAgreementActions,
+} from "../../hooks/agreements/useAgreements";
 import Button from "../../components/ui/Button";
 import BrandLoader from "../../components/ui/BrandLoader";
 import RateExperienceModal from "./components/RateExperienceModal";
-import { Clock, Calendar, MapPin, Check, Star, Phone, Sparkles, Copy, CheckCircle2 } from "lucide-react";
+import LessonAgreementOverview from "./components/LessonAgreementOverview";
+import ServiceAgreementOverview from "./components/ServiceAgreementOverview";
+import {
+  Clock,
+  Calendar,
+  MapPin,
+  Check,
+  Star,
+  Phone,
+  Sparkles,
+  Copy,
+  CheckCircle2,
+} from "lucide-react";
 
 const formatArabicDate = (rawDate) => {
   if (!rawDate) return null;
@@ -21,17 +37,60 @@ const formatArabicDate = (rawDate) => {
 export default function AgreementDetailPage() {
   const { agreementId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const currentUser = useAuthStore((s) => s.user);
 
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [isRatingOpen, setIsRatingOpen] = useState(false);
 
-  const { data: agreement, isLoading } = useAgreementDetail(agreementId);
-  const { deliverMutation, confirmMutation } = useAgreementActions(agreement?.id || agreementId);
+  const { data: fetchedAgreement, isLoading } = useAgreementDetail(agreementId);
+  const { data: agreementsList = [] } = useAgreementsList();
 
-  if (isLoading) {
+  const matchedFromList = Array.isArray(agreementsList)
+    ? agreementsList.find(
+        (item) =>
+          String(item?.id) === String(agreementId) ||
+          String(item?.requestId) === String(agreementId) ||
+          String(item?.request?.id) === String(agreementId)
+      )
+    : null;
+
+  const stateAgreement = location.state?.agreement || null;
+  const rawAgreement = fetchedAgreement || matchedFromList || stateAgreement;
+
+  const resolvedAgreementId =
+    fetchedAgreement?.id ||
+    matchedFromList?.id ||
+    (stateAgreement?.id && String(stateAgreement.id) !== String(agreementId)
+      ? stateAgreement.id
+      : null) ||
+    agreementId;
+
+  const agreement = rawAgreement
+    ? { ...rawAgreement, id: resolvedAgreementId }
+    : null;
+
+  useEffect(() => {
+    if (
+      matchedFromList?.id &&
+      String(matchedFromList.id) !== String(agreementId)
+    ) {
+      navigate(`/agreements/${matchedFromList.id}`, {
+        replace: true,
+        state: location.state,
+      });
+    }
+  }, [matchedFromList?.id, agreementId, navigate, location.state]);
+
+  const { deliverMutation, confirmMutation } =
+    useAgreementActions(resolvedAgreementId);
+
+  if (isLoading && !agreement) {
     return (
-      <main dir="rtl" className="py-16 bg-surface min-h-screen flex items-center justify-center">
+      <main
+        dir="rtl"
+        className="py-16 bg-surface min-h-screen flex items-center justify-center"
+      >
         <BrandLoader text="جاري تحميل تفاصيل الاتفاقية..." />
       </main>
     );
@@ -39,45 +98,109 @@ export default function AgreementDetailPage() {
 
   if (!agreement) {
     return (
-      <main dir="rtl" className="py-16 bg-surface min-h-screen flex items-center justify-center">
-        <p className="font-sans text-sm text-text-muted">لم يتم العثور على هذه الاتفاقية.</p>
+      <main
+        dir="rtl"
+        className="py-16 bg-surface min-h-screen flex items-center justify-center"
+      >
+        <p className="font-sans text-sm text-text-muted">
+          لم يتم العثور على هذه الاتفاقية.
+        </p>
       </main>
     );
   }
 
-  const isCurrentUserProvider = currentUser?.id && String(agreement.providerId) === String(currentUser.id);
+  const isCurrentUserProvider =
+    currentUser?.id && String(agreement.providerId) === String(currentUser.id);
   const partner = isCurrentUserProvider
     ? agreement.student || agreement.requester || {}
     : agreement.provider || agreement.receiver || {};
 
-  const partnerName = partner.name || "عضو مهارة";
-  const partnerRoleLabel = isCurrentUserProvider ? "طالب الخدمة" : "مقدّم الخدمة";
+  const partnerName = location.state?.partnerName || partner.name || "عضو مهارة";
+  const partnerRoleLabel = isCurrentUserProvider
+    ? "طالب الخدمة"
+    : "مقدّم الخدمة";
   const partnerId = partner.id;
   const partnerAvatar = partner.avatarUrl || "";
   const partnerPhone = partner.phone || "";
   const ratingAvg = Number(partner.ratingAverage ?? 0).toFixed(1);
 
-  const hoursCount = Number(agreement.hours ?? 0);
+  const hoursCount = Number(agreement.hours ?? agreement.offer?.hours ?? 0);
   const status = (agreement.status || "ACTIVE").toUpperCase();
 
   const skillName =
-    agreement.skill?.description ||
+    location.state?.skillName ||
     agreement.skill?.title ||
+    agreement.skill?.description ||
     agreement.skill?.category?.name ||
+    agreement.request?.skill?.title ||
     agreement.request?.skill?.description ||
     "مهارة تبادل";
 
   const rawSessionType =
-    agreement.sessionType || agreement.deliveryType || agreement.request?.offerSessionType || "ONLINE";
-  const deliveryTypeLabel = rawSessionType === "IN_PERSON" ? "شخصياً" : "عبر الإنترنت";
+    agreement.sessionType ||
+    agreement.deliveryType ||
+    agreement.request?.offerSessionType ||
+    "ONLINE";
+  const deliveryTypeLabel =
+    rawSessionType === "IN_PERSON" ? "شخصياً" : "عبر الإنترنت";
 
   const createdDateStr = formatArabicDate(agreement.createdAt) || "";
   const deliveryDateStr = formatArabicDate(agreement.deliveryDate) || "غير محدد";
   const deliveredAtStr = formatArabicDate(agreement.deliveredAt);
   const confirmedAtStr = formatArabicDate(agreement.confirmedAt);
-  const descriptionText = agreement.description || agreement.request?.description || "";
+  const descriptionText =
+    agreement.description || agreement.request?.description || "";
 
-  const isDeliveredOrBeyond = status === "DELIVERED" || status === "COMPLETED" || status === "DISPUTED";
+  const agreementType = String(
+    location.state?.agreementType ||
+      agreement.type ||
+      agreement.offer?.type ||
+      agreement.request?.type ||
+      agreement.request?.offer?.type ||
+      ""
+  ).toUpperCase();
+
+  const isLessonAgreement =
+    agreementType === "LESSON" ||
+    Boolean(
+      agreement.lessonAt ||
+        agreement.offer?.lessonAt ||
+        agreement.request?.lessonAt ||
+        agreement.request?.offer?.lessonAt
+    );
+
+  const isServiceAgreement =
+    !isLessonAgreement &&
+    (agreementType === "SERVICE" ||
+      Boolean(
+        agreement.deliveryDays ||
+          agreement.offer?.deliveryDays ||
+          agreement.request?.deliveryDays ||
+          agreement.request?.offer?.deliveryDays
+      ));
+
+  if (isLessonAgreement) {
+    return (
+      <LessonAgreementOverview
+        agreement={agreement}
+        partnerName={partnerName}
+        skillName={skillName}
+      />
+    );
+  }
+
+  if (isServiceAgreement) {
+    return (
+      <ServiceAgreementOverview
+        agreement={agreement}
+        partnerName={partnerName}
+        skillName={skillName}
+      />
+    );
+  }
+
+  const isDeliveredOrBeyond =
+    status === "DELIVERED" || status === "COMPLETED" || status === "DISPUTED";
   const isCompleted = status === "COMPLETED";
 
   const statusPillText =
@@ -105,7 +228,10 @@ export default function AgreementDetailPage() {
   };
 
   return (
-    <main dir="rtl" className="bg-surface min-h-screen pb-16 transition-colors duration-200">
+    <main
+      dir="rtl"
+      className="bg-surface min-h-screen pb-16 transition-colors duration-200"
+    >
       <div className="skillink-container pt-6 flex flex-col gap-6">
         <nav aria-label="مسار الصفحة" className="font-sans text-xs text-text-muted">
           <Link to="/requests" className="hover:text-primary-blue">
@@ -121,7 +247,9 @@ export default function AgreementDetailPage() {
           <span className="px-3.5 py-1 rounded-full bg-golden-yellow text-[#0B2D7A] font-sans text-[11px] font-bold w-fit">
             {statusPillText}
           </span>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue m-0">تفاصيل الاتفاقية</h1>
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue m-0">
+            تفاصيل الاتفاقية
+          </h1>
           <p className="font-sans text-xs sm:text-sm text-text-secondary m-0">
             اتفاقية تبادل مع {partnerName} • رقم الاتفاقية #{agreement.id}
           </p>
@@ -130,22 +258,32 @@ export default function AgreementDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 flex flex-col gap-5">
             <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 sm:p-8 flex flex-col gap-6 shadow-2xs">
-              <h3 className="font-heading text-lg font-bold text-primary-blue m-0">حالة الاتفاقية</h3>
+              <h3 className="font-heading text-lg font-bold text-primary-blue m-0">
+                حالة الاتفاقية
+              </h3>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-border-subtle text-center">
                 <div className="flex flex-col items-center gap-1.5">
                   <div className="w-9 h-9 rounded-full bg-primary-blue text-white flex items-center justify-center">
                     <Check className="w-4 h-4 stroke-[3]" />
                   </div>
-                  <span className="font-sans text-xs font-bold text-primary-blue">مقبول</span>
-                  {createdDateStr && <span className="font-sans text-[10px] text-text-muted">{createdDateStr}</span>}
+                  <span className="font-sans text-xs font-bold text-primary-blue">
+                    مقبول
+                  </span>
+                  {createdDateStr && (
+                    <span className="font-sans text-[10px] text-text-muted">
+                      {createdDateStr}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-col items-center gap-1.5">
                   <div className="w-9 h-9 rounded-full bg-primary-blue text-white flex items-center justify-center">
                     <Check className="w-4 h-4 stroke-[3]" />
                   </div>
-                  <span className="font-sans text-xs font-bold text-primary-blue">ساعات محجوزة</span>
+                  <span className="font-sans text-xs font-bold text-primary-blue">
+                    ساعات محجوزة
+                  </span>
                   <span className="font-sans text-[10px] text-text-muted">
                     {String(hoursCount).padStart(2, "0")}:00 ساعة
                   </span>
@@ -170,7 +308,11 @@ export default function AgreementDetailPage() {
                   >
                     تم التسليم
                   </span>
-                  {deliveredAtStr && <span className="font-sans text-[10px] text-text-muted">{deliveredAtStr}</span>}
+                  {deliveredAtStr && (
+                    <span className="font-sans text-[10px] text-text-muted">
+                      {deliveredAtStr}
+                    </span>
+                  )}
                   {status === "DELIVERED" && (
                     <span className="px-2 py-0.5 rounded-full bg-golden-yellow text-[#0B2D7A] font-sans text-[9px] font-bold">
                       الحالة الحالية
@@ -181,12 +323,18 @@ export default function AgreementDetailPage() {
                 <div className="flex flex-col items-center gap-1.5">
                   <div
                     className={`w-9 h-9 rounded-full flex items-center justify-center font-sans text-xs font-bold ${
-                      isCompleted ? "bg-success text-white" : "bg-surface border border-border-subtle text-text-muted"
+                      isCompleted
+                        ? "bg-success text-white"
+                        : "bg-surface border border-border-subtle text-text-muted"
                     }`}
                   >
                     {isCompleted ? <Check className="w-4 h-4 stroke-[3]" /> : "4"}
                   </div>
-                  <span className={`font-sans text-xs font-bold ${isCompleted ? "text-success" : "text-text-muted"}`}>
+                  <span
+                    className={`font-sans text-xs font-bold ${
+                      isCompleted ? "text-success" : "text-text-muted"
+                    }`}
+                  >
                     مؤكد
                   </span>
                   <span className="font-sans text-[10px] text-text-muted">
@@ -211,7 +359,9 @@ export default function AgreementDetailPage() {
                         disabled={deliverMutation.isPending}
                         className="w-full !rounded-xl !bg-primary-blue !text-white hover:opacity-90"
                       >
-                        {deliverMutation.isPending ? "جاري التسليم..." : "تسليم العمل"}
+                        {deliverMutation.isPending
+                          ? "جاري التسليم..."
+                          : "تسليم العمل"}
                       </Button>
                     )}
 
@@ -223,12 +373,16 @@ export default function AgreementDetailPage() {
                           disabled={confirmMutation.isPending}
                           className="w-full sm:flex-1 !rounded-xl !bg-primary-blue !text-white hover:opacity-90"
                         >
-                          {confirmMutation.isPending ? "جاري التأكيد..." : "✓ تأكيد الاستلام"}
+                          {confirmMutation.isPending
+                            ? "جاري التأكيد..."
+                            : "✓ تأكيد الاستلام"}
                         </Button>
 
                         <Button
                           size="md"
-                          onClick={() => navigate(`/disputes?agreementId=${agreement.id}`)}
+                          onClick={() =>
+                            navigate(`/disputes?agreementId=${agreement.id}`)
+                          }
                           className="w-full sm:flex-1 !rounded-xl border border-border-strong !bg-surface-elevated !text-primary-blue hover:!bg-surface"
                         >
                           اعتراض على التسليم
@@ -258,7 +412,9 @@ export default function AgreementDetailPage() {
             </div>
 
             <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 sm:p-8 flex flex-col gap-5 shadow-2xs">
-              <h3 className="font-heading text-lg font-bold text-primary-blue m-0">بيانات الاتفاقية</h3>
+              <h3 className="font-heading text-lg font-bold text-primary-blue m-0">
+                بيانات الاتفاقية
+              </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="flex items-center gap-3">
@@ -266,8 +422,12 @@ export default function AgreementDetailPage() {
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="block font-sans text-[11px] text-text-muted">الخدمة</span>
-                    <strong className="font-sans text-xs sm:text-sm text-primary-blue">{skillName}</strong>
+                    <span className="block font-sans text-[11px] text-text-muted">
+                      الخدمة
+                    </span>
+                    <strong className="font-sans text-xs sm:text-sm text-primary-blue">
+                      {skillName}
+                    </strong>
                   </div>
                 </div>
 
@@ -276,8 +436,13 @@ export default function AgreementDetailPage() {
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="block font-sans text-[11px] text-text-muted">الساعات</span>
-                    <strong className="font-sans text-xs sm:text-sm text-primary-blue" dir="ltr">
+                    <span className="block font-sans text-[11px] text-text-muted">
+                      الساعات
+                    </span>
+                    <strong
+                      className="font-sans text-xs sm:text-sm text-primary-blue"
+                      dir="ltr"
+                    >
                       {String(hoursCount).padStart(2, "0")}:00 ساعة
                     </strong>
                   </div>
@@ -288,8 +453,12 @@ export default function AgreementDetailPage() {
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="block font-sans text-[11px] text-text-muted">موعد التسليم</span>
-                    <strong className="font-sans text-xs sm:text-sm text-primary-blue">{deliveryDateStr}</strong>
+                    <span className="block font-sans text-[11px] text-text-muted">
+                      موعد التسليم
+                    </span>
+                    <strong className="font-sans text-xs sm:text-sm text-primary-blue">
+                      {deliveryDateStr}
+                    </strong>
                   </div>
                 </div>
 
@@ -298,15 +467,21 @@ export default function AgreementDetailPage() {
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="block font-sans text-[11px] text-text-muted">نوع الجلسة</span>
-                    <strong className="font-sans text-xs sm:text-sm text-primary-blue">{deliveryTypeLabel}</strong>
+                    <span className="block font-sans text-[11px] text-text-muted">
+                      نوع الجلسة
+                    </span>
+                    <strong className="font-sans text-xs sm:text-sm text-primary-blue">
+                      {deliveryTypeLabel}
+                    </strong>
                   </div>
                 </div>
               </div>
 
               {descriptionText && (
                 <div className="border-t border-border-subtle pt-4">
-                  <span className="block font-sans text-[11px] text-text-muted mb-1">وصف الطلب</span>
+                  <span className="block font-sans text-[11px] text-text-muted mb-1">
+                    وصف الطلب
+                  </span>
                   <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
                     {descriptionText}
                   </p>
@@ -330,7 +505,9 @@ export default function AgreementDetailPage() {
                   </div>
                 )}
                 <div>
-                  <h3 className="font-heading text-base font-bold text-primary-blue m-0">{partnerName}</h3>
+                  <h3 className="font-heading text-base font-bold text-primary-blue m-0">
+                    {partnerName}
+                  </h3>
                   <div className="flex items-center gap-1.5 font-sans text-xs text-text-muted mt-1">
                     <Star className="w-3.5 h-3.5 fill-golden-yellow text-golden-yellow" />
                     <strong className="text-text-primary">{ratingAvg}</strong>
@@ -346,8 +523,13 @@ export default function AgreementDetailPage() {
                       <Phone className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="block font-sans text-[11px] text-text-muted">رقم الهاتف للتواصل</span>
-                      <span dir="ltr" className="font-sans text-xs font-bold text-primary-blue">
+                      <span className="block font-sans text-[11px] text-text-muted">
+                        رقم الهاتف للتواصل
+                      </span>
+                      <span
+                        dir="ltr"
+                        className="font-sans text-xs font-bold text-primary-blue"
+                      >
                         {partnerPhone || "غير مسجل"}
                       </span>
                     </div>
@@ -387,12 +569,17 @@ export default function AgreementDetailPage() {
 
             <div className="bg-primary-blue text-white rounded-[20px] p-6 flex flex-col gap-3 shadow-md">
               <div className="flex items-center justify-between">
-                <span className="font-sans text-xs text-white/80">ساعات محجوزة</span>
+                <span className="font-sans text-xs text-white/80">
+                  ساعات محجوزة
+                </span>
                 <div className="w-8 h-8 rounded-full bg-golden-yellow text-[#0B2D7A] flex items-center justify-center">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
-              <div className="font-heading text-3xl font-extrabold text-golden-yellow" dir="ltr">
+              <div
+                className="font-heading text-3xl font-extrabold text-golden-yellow"
+                dir="ltr"
+              >
                 {String(hoursCount).padStart(2, "0")}:00 ساعة
               </div>
               <span className="font-sans text-[11px] text-white/75">

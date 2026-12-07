@@ -4,6 +4,7 @@ import { usePaymentPrices, useSubscribePremium, usePurchaseHours } from "../../h
 import MembershipHeroSection from "./components/MembershipHeroSection";
 import MembershipPlanCard from "./components/MembershipPlanCard";
 import HourPackageCard from "./components/HourPackageCard";
+import MembershipCtaSection from "./components/MembershipCtaSection";
 import PurchasePackageModal from "./components/PurchasePackageModal";
 import { useMyProfile } from "../../hooks/user/useProfile";
 import SectionHeader from "../../components/ui/SectionHeader";
@@ -46,6 +47,18 @@ export default function PlansAndMembershipsPage() {
   useEffect(() => {
     setSelectedPlan(isUserPremium ? "PREMIUM" : "FREE");
   }, [isUserPremium]);
+
+  // النزول السلس إلى قسم باقات الساعات عند القدوم بالهاش #buy-hours-packages
+  useEffect(() => {
+    if (window.location.hash === "#buy-hours-packages") {
+      const el = document.getElementById("buy-hours-packages");
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
+    }
+  }, []);
 
   // استخراج العملة وسعر العضوية المميزة حصراً من الباك إند
   const currencyLabel = pricesData?.currency || "ر.س";
@@ -239,7 +252,10 @@ export default function PlansAndMembershipsPage() {
       </section>
 
       {/* 3. قسم شراء باقات ساعات إضافية */}
-      <section className="py-14 sm:py-16 bg-secondary-blue/10 border-y border-border-subtle">
+      <section
+        id="buy-hours-packages"
+        className="scroll-mt-20 py-14 sm:py-16 bg-secondary-blue/10 border-y border-border-subtle"
+      >
         <div className="skillink-container flex flex-col gap-10">
           <SectionHeader
             title="شراء باقات ساعات إضافية"
@@ -266,6 +282,10 @@ export default function PlansAndMembershipsPage() {
           )}
         </div>
       </section>
+
+      {/* 4. قسم الدعوة لاتخاذ إجراء في نهاية الصفحة */}
+      <MembershipCtaSection />
+
       {/* 5. النافذة المنبثقة لتأكيد شراء الباقة */}
       <PurchasePackageModal
         pkg={modalPackage}
