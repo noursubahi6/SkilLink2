@@ -22,7 +22,7 @@ import HoursBankPage from "../pages/hoursBank/HoursBankPage";
 function PlaceholderPage({ title, description }) {
   return (
     <div
-      className="skillink-container py-section-y min-h-[45vh]"
+      className="skillink-container py-section-y min-h-[45vh] bg-bg-neutral text-text-primary"
       dir="rtl"
     >
       <h1 className="text-2xl font-bold text-primary-blue mb-4">
@@ -30,7 +30,7 @@ function PlaceholderPage({ title, description }) {
       </h1>
 
       {description && (
-        <p className="text-sm text-gray-600 leading-8">
+        <p className="text-sm text-text-secondary leading-8">
           {description}
         </p>
       )}

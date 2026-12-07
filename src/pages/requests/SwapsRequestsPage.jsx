@@ -46,48 +46,48 @@ export default function SwapsRequestsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-surface py-8 sm:py-10 pb-16 transition-colors duration-200"
+      className="min-h-screen bg-[#FBF9EF] dark:bg-bg-neutral py-7 pb-16 transition-colors duration-200 sm:py-9"
     >
-      <div className="skillink-container flex flex-col gap-6 sm:gap-8">
+      <div className="skillink-container flex flex-col gap-6 sm:gap-7">
         <header className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-1.5 font-sans text-xs">
-            <span className="font-bold text-secondary-blue">مركز التبادل</span>
-            <span className="text-text-muted">•</span>
-            <span className="text-text-muted">إدارة الطلبات</span>
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="font-bold text-[#234477] dark:text-text-primary">مركز التبادل</span>
+            <span className="text-[#A0A5B0] dark:text-text-muted">/</span>
+            <span className="text-[#9299A8] dark:text-text-secondary">إدارة الطلبات</span>
           </div>
 
-          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-primary-blue m-0">
+          <h1 className="m-0 text-2xl font-extrabold text-[#12377F] dark:text-text-primary sm:text-4xl">
             الطلبات والعروض
           </h1>
 
-          <p className="font-sans text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+          <p className="m-0 text-xs leading-6 text-[#8991A3] dark:text-text-secondary sm:text-sm">
             تابع طلبات تبادل المهارات الواردة إليك، وأرسل عروضك المناسبة بنظام ساعة بساعة.
           </p>
         </header>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-4">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col-reverse items-start justify-between gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center">
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto flex-wrap">
             {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
+              const active = activeTab === tab.id;
 
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  aria-pressed={isActive}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-sans text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? "bg-primary-blue text-white shadow-xs"
-                      : "bg-surface-elevated border border-border-subtle text-text-secondary hover:border-primary-blue/40 hover:text-primary-blue"
+                  aria-pressed={active}
+                  className={`inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-[11px] font-bold transition cursor-pointer sm:flex-none sm:px-5 sm:text-xs ${
+                    active
+                      ? "bg-[#12377F] dark:bg-primary-blue text-white shadow-sm"
+                      : "border border-[#E7E5DC] dark:border-border-subtle bg-white dark:bg-surface-elevated text-[#6F7890] dark:text-text-secondary hover:border-[#12377F]/40 dark:hover:border-border-strong"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center ${
-                      isActive
-                        ? "bg-golden-yellow text-[#0B2D7A]"
-                        : "bg-surface text-text-muted border border-border-subtle"
+                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
+                      active
+                        ? "bg-[#FFC928] text-[#173779]"
+                        : "bg-[#F4F1E8] dark:bg-surface text-[#858B98] dark:text-text-muted"
                     }`}
                   >
                     {tab.count}
@@ -97,11 +97,13 @@ export default function SwapsRequestsPage() {
             })}
           </div>
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-elevated border border-border-subtle font-sans text-xs text-text-secondary w-fit">
-            <Clock3 className="w-4 h-4 text-primary-blue shrink-0" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#EEEBDD] dark:border-border-subtle bg-[#F5F2E7] dark:bg-surface-elevated px-4 py-2 text-[11px] text-[#65718A] dark:text-text-secondary">
+            <Clock3 size={14} className="text-[#234477] dark:text-primary-blue shrink-0" />
             <span>
               رصيدك المتاح:{" "}
-              <strong className="font-extrabold text-primary-blue">{availableHours} ساعة</strong>
+              <strong className="font-extrabold text-[#12377F] dark:text-text-primary">
+                {availableHours} ساعة
+              </strong>
             </span>
           </div>
         </div>

@@ -34,7 +34,6 @@ export default function PlansAndMembershipsPage() {
   const subscribeMutation = useSubscribePremium();
   const purchaseHoursMutation = usePurchaseHours();
 
-  // حالة اشتراك العضو الحقيقية من الباك إند
   const isUserPremium = useMemo(() => {
     if (!profile) return false;
     if (profile.isPremium) return true;
@@ -48,7 +47,6 @@ export default function PlansAndMembershipsPage() {
     setSelectedPlan(isUserPremium ? "PREMIUM" : "FREE");
   }, [isUserPremium]);
 
-  // النزول السلس إلى قسم باقات الساعات عند القدوم بالهاش #buy-hours-packages
   useEffect(() => {
     if (window.location.hash === "#buy-hours-packages") {
       const el = document.getElementById("buy-hours-packages");
@@ -60,7 +58,6 @@ export default function PlansAndMembershipsPage() {
     }
   }, []);
 
-  // استخراج العملة وسعر العضوية المميزة حصراً من الباك إند
   const currencyLabel = pricesData?.currency || "ر.س";
   const rawPremiumPrice = pricesData?.premiumPrice ?? pricesData?.premiumMonthlyPrice ?? pricesData?.premium;
 
@@ -70,7 +67,6 @@ export default function PlansAndMembershipsPage() {
       ? `${rawPremiumPrice} ${currencyLabel}`
       : "--";
 
-  // بناء الباقات حصراً من بيانات GET /api/payments/prices
   const hourPackages = useMemo(() => {
     if (!pricesData) return [];
 
@@ -158,13 +154,11 @@ export default function PlansAndMembershipsPage() {
     });
   };
 
-  // فتح النافذة المنبثقة عند الضغط على زر "شراء الباقة"
   const handleOpenPurchaseModal = (pkg) => {
     setModalError("");
     setModalPackage(pkg);
   };
 
-  // تأكيد الدفع من داخل النافذة المنبثقة (POST /api/payments/hours)
   const handleConfirmPurchase = (pkg) => {
     setModalError("");
     setFeedbackMsg({ type: "", text: "" });
@@ -189,15 +183,16 @@ export default function PlansAndMembershipsPage() {
   };
 
   return (
-    <main dir="rtl" className="min-h-screen bg-bg-neutral">
-      {/* 1. الهيرو وكارت الساعات المتاحة الحقيقية */}
+    <main
+      dir="rtl"
+      className="min-h-screen bg-bg-neutral transition-colors duration-200"
+    >
       <MembershipHeroSection />
 
-      {/* رسالة الحالة بعد الدفع أو الاشتراك */}
       {feedbackMsg.text && (
         <div className="skillink-container pt-6">
           <div
-            className={`rounded-2xl px-5 py-3.5 font-sans text-xs sm:text-sm font-bold text-center border ${
+            className={`rounded-2xl px-4 sm:px-5 py-3.5 font-sans text-xs sm:text-sm font-bold text-center border ${
               feedbackMsg.type === "success"
                 ? "bg-success/10 text-success border-success/30"
                 : "bg-error/10 text-error border-error/30"
@@ -208,9 +203,8 @@ export default function PlansAndMembershipsPage() {
         </div>
       )}
 
-      {/* 2. قسم عضويات الأفراد */}
-      <section className="py-14 sm:py-16 bg-surface-elevated">
-        <div className="skillink-container flex flex-col gap-10">
+      <section className="py-12 sm:py-16 bg-surface-elevated transition-colors duration-200">
+        <div className="skillink-container flex flex-col gap-8 sm:gap-10">
           <SectionHeader
             badge="عضويات الأفراد"
             title="اختر عضويتك المناسبة"
@@ -251,21 +245,24 @@ export default function PlansAndMembershipsPage() {
         </div>
       </section>
 
-      {/* 3. قسم شراء باقات ساعات إضافية */}
       <section
         id="buy-hours-packages"
-        className="scroll-mt-20 py-14 sm:py-16 bg-secondary-blue/10 border-y border-border-subtle"
+        className="scroll-mt-20 py-12 sm:py-16 bg-baby-blue dark:bg-surface border-y border-border-subtle transition-colors duration-200"
       >
-        <div className="skillink-container flex flex-col gap-10">
+        <div className="skillink-container flex flex-col gap-8 sm:gap-10">
           <SectionHeader
             title="شراء باقات ساعات إضافية"
             subtitle="هل تحتاج إلى ساعات إضافية لحجز جلسات تعلم مهارات جديدة؟ اختر الباقة المناسبة وأضفها فوراً إلى رصيدك."
           />
 
           {isPricesLoading ? (
-            <p className="text-center font-sans text-xs text-text-muted">جاري تحميل الباقات من السيرفر...</p>
+            <p className="text-center font-sans text-xs text-text-muted">
+              جاري تحميل الباقات من السيرفر...
+            </p>
           ) : hourPackages.length === 0 ? (
-            <p className="text-center font-sans text-xs text-text-muted">لا توجد باقات متاحة حالياً.</p>
+            <p className="text-center font-sans text-xs text-text-muted">
+              لا توجد باقات متاحة حالياً.
+            </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">
               {hourPackages.map((pkg, idx) => (
@@ -283,10 +280,8 @@ export default function PlansAndMembershipsPage() {
         </div>
       </section>
 
-      {/* 4. قسم الدعوة لاتخاذ إجراء في نهاية الصفحة */}
       <MembershipCtaSection />
 
-      {/* 5. النافذة المنبثقة لتأكيد شراء الباقة */}
       <PurchasePackageModal
         pkg={modalPackage}
         isOpen={Boolean(modalPackage)}

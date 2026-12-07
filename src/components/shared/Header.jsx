@@ -11,7 +11,7 @@ import {
 
 import { useLogout } from "../../hooks/auth/useLogout";
 import SkillLinkIcon from "../ui/SkillLinkIcon";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logoo.svg";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeStore();
@@ -37,15 +37,11 @@ export default function Header() {
   const isRegisterPage = location.pathname === "/register";
 
   // تحديد مسار وعنوان لوحة التحكم حسب الدور
-<<<<<<< HEAD
   const dashboardPath = isAdmin
     ? "/admin"
     : isCompany
       ? "/company/dashboard"
       : "/dashboard";
-=======
-  const dashboardPath = isAdmin ? "/admin" : isCompany ? "/company/dashboard" : "/dashboard";
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
 
   const dashboardLabel = isAdmin
     ? "لوحة الأدمن"
@@ -84,11 +80,7 @@ export default function Header() {
     logout();
   };
 
-<<<<<<< HEAD
   // إظهار روابط التنقل للعميل والشركة وإخفاء الروابط الخاصة بالزوار عند تسجيل الدخول
-=======
-  // إظهار روابط التنقل للعميل والشركة
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
   const visibleLinks = isAdmin
     ? NAV_LINKS.filter((link) => link.path === "/")
     : NAV_LINKS.filter((link) => !(link.guestOnly && isLoggedIn));
@@ -120,19 +112,12 @@ export default function Header() {
         {/* اللوغو وروابط التنقل */}
         <div className="flex items-center gap-8 xl:gap-10">
           <Link to="/" className="shrink-0 flex items-center">
-<<<<<<< HEAD
-
             <img
               src={logo}
               alt="Skil-Link"
-              className="h-auto lg:h-12 w-auto object-contain"
+              className="h-11 lg:h-12 w-auto object-contain"
             />
-
-            <img src={logo} alt="Skil-Link" className="h-12 lg:h-auto w-20 object-contain" /></Link>
-=======
-            <img src={logo} alt="Skil-Link" className="h-12 lg:h-auto w-20 object-contain" />
           </Link>
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
 
           <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
             {visibleLinks.map((link) => (
@@ -174,7 +159,7 @@ export default function Header() {
         <div className="hidden lg:flex items-center gap-3.5">
           {isLoggedIn ? (
             <>
-<<<<<<< HEAD
+              {/* الإشعارات */}
               <button
                 type="button"
                 aria-label="الإشعارات"
@@ -184,10 +169,7 @@ export default function Header() {
                 <span className="w-2 h-2 rounded-full bg-golden-yellow absolute top-2.5 right-2.5" />
               </button>
 
-              {/* زر تبديل الثيم */}
-=======
               {/* الوضع الليلي والنهاري */}
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -201,11 +183,7 @@ export default function Header() {
                 />
               </button>
 
-<<<<<<< HEAD
-              {/* أيقونة الشخص والقائمة المنسدلة */}
-=======
               {/* الملف الشخصي */}
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
               <div className="relative" ref={profileMenuRef}>
                 <button
                   type="button"
@@ -239,11 +217,7 @@ export default function Header() {
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
                       >
-                        <SkillLinkIcon
-                          name="User"
-                          size={16}
-                          strokeWidth={2}
-                        />
+                        <SkillLinkIcon name="User" size={16} strokeWidth={2} />
                         <span>الملف الشخصي</span>
                       </Link>
                     )}
@@ -256,11 +230,7 @@ export default function Header() {
                       disabled={isLoggingOut}
                       className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-error hover:bg-error/10 transition-colors cursor-pointer text-right disabled:opacity-60"
                     >
-                      <SkillLinkIcon
-                        name="LogOut"
-                        size={16}
-                        strokeWidth={2}
-                      />
+                      <SkillLinkIcon name="LogOut" size={16} strokeWidth={2} />
                       <span>
                         {isLoggingOut ? "جاري الخروج..." : "تسجيل الخروج"}
                       </span>
@@ -284,7 +254,6 @@ export default function Header() {
                 />
               </button>
 
-<<<<<<< HEAD
               {/* أزرار تسجيل الدخول وإنشاء الحساب */}
               <div className="flex items-center gap-3 xl:gap-4">
                 <Link to="/login" className={loginButtonClass}>
@@ -295,24 +264,11 @@ export default function Header() {
                   إنشاء حساب
                 </Link>
               </div>
-=======
-              <Link to="/login" className={loginButtonClass}>
-                تسجيل الدخول
-              </Link>
-
-              <Link to="/register" className={registerButtonClass}>
-                إنشاء حساب
-              </Link>
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
             </>
           )}
         </div>
 
-<<<<<<< HEAD
-        {/* أزرار الموبايل والتابلت */}
-=======
         {/* أزرار الموبايل */}
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
         <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
@@ -343,11 +299,7 @@ export default function Header() {
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* القائمة المنسدلة للموبايل والتابلت */}
-=======
       {/* قائمة الموبايل */}
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
       {mobileMenuOpen && (
         <div className="lg:hidden bg-surface-elevated border-t border-border-subtle px-4 py-4 space-y-4 shadow-lg">
           <nav className="flex flex-col gap-1">
@@ -393,11 +345,7 @@ export default function Header() {
                 <Link
                   to={dashboardPath}
                   onClick={() => setMobileMenuOpen(false)}
-<<<<<<< HEAD
-                  className="px-3 py-2 rounded-lg text-sm font-semibold text-primary-blue hover:bg-surface flex items-center gap-2"
-=======
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
                 >
                   <SkillLinkIcon
                     name="LayoutDashboard"
@@ -411,11 +359,7 @@ export default function Header() {
                   <Link
                     to="/profile"
                     onClick={() => setMobileMenuOpen(false)}
-<<<<<<< HEAD
-                    className="px-3 py-2 rounded-lg text-sm font-semibold text-primary-blue hover:bg-surface flex items-center gap-2"
-=======
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-text-primary hover:bg-surface hover:text-primary-blue transition-colors"
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
                   >
                     <SkillLinkIcon name="User" size={16} strokeWidth={2} />
                     <span>الملف الشخصي</span>
@@ -439,13 +383,9 @@ export default function Header() {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-<<<<<<< HEAD
                   className={`${mobileAuthBase} ${
                     isLoginPage ? authButtonActive : authButtonIdle
                   }`}
-=======
-                  className={`${mobileAuthBase} ${isLoginPage ? authButtonActive : authButtonIdle}`}
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
                 >
                   تسجيل الدخول
                 </Link>
@@ -453,13 +393,9 @@ export default function Header() {
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-<<<<<<< HEAD
                   className={`${mobileAuthBase} ${
                     isRegisterPage ? authButtonActive : authButtonIdle
                   }`}
-=======
-                  className={`${mobileAuthBase} ${isRegisterPage ? authButtonActive : authButtonIdle}`}
->>>>>>> 7586a44 (feat: update favicon, hours bank routing, target audience colors, and company access)
                 >
                   إنشاء حساب
                 </Link>
