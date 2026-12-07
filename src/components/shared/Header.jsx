@@ -159,15 +159,6 @@ export default function Header() {
         <div className="hidden lg:flex items-center gap-3.5">
           {isLoggedIn ? (
             <>
-              {/* الإشعارات */}
-              <button
-                type="button"
-                aria-label="الإشعارات"
-                className="relative w-11 h-11 rounded-2xl flex items-center justify-center text-primary-blue hover:bg-secondary-blue/15 transition-colors cursor-pointer shrink-0"
-              >
-                <SkillLinkIcon name="Bell" size={20} strokeWidth={2} />
-                <span className="w-2 h-2 rounded-full bg-golden-yellow absolute top-2.5 right-2.5" />
-              </button>
 
               {/* الوضع الليلي والنهاري */}
               <button
