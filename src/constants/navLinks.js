@@ -1,7 +1,7 @@
 export const NAV_LINKS = [
   { id: "home", label: "الرئيسية", path: "/" },
   { id: "explore-skills", label: "استكشاف المهارات", path: "/skills" },
-  { id: "my-requests", label: "كيف يعمل", path: "/#how-it-works" },
+  { id: "my-requests", label: "بنك الساعات", path: "/hours-bank" },
   { id: "time-bank", label: "التبادلات", path: "/discover" },
   { id: "seasons", label: "طلبات وعروض", path: "/requests" },
   { id: "membership", label: "اختر عضويتك", path: "/membership" },

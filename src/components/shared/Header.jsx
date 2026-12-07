@@ -11,7 +11,7 @@ import {
 
 import { useLogout } from "../../hooks/auth/useLogout";
 import SkillLinkIcon from "../ui/SkillLinkIcon";
-import logo from "../../assets/logoo.svg";
+import logo from "../../assets/logo.png";
 
 export default function Header() {
   const { theme, toggleTheme } = useThemeStore();
@@ -115,7 +115,7 @@ export default function Header() {
             <img
               src={logo}
               alt="Skil-Link"
-              className="h-11 lg:h-12 w-auto object-contain"
+              className="h-11 lg:h-20 w-auto object-contain"
             />
           </Link>
 

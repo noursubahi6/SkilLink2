@@ -124,7 +124,7 @@ export default function HoursBalanceCard({ historyTo = "/time-bank", showHistory
         <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-3 relative z-10">
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} className="shrink-0">
             <Button
-              to={historyTo}
+              to="/hours-bank"
               size="sm"
               className="group !rounded-full !bg-golden-yellow !text-[#0B2D7A] hover:opacity-90 font-bold px-4 gap-1"
             >

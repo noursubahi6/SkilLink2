@@ -1,11 +1,10 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Clock3 } from "lucide-react";
 import { useReceivedRequests, useSentRequests } from "../../hooks/requests/useRequests";
-import { useAgreementsList } from "../../hooks/agreements/useAgreements";
 import { useAuthStore } from "../../store/useAuthStore";
 import IncomingRequestsTab from "./components/IncomingRequestsTab";
 import SentRequestsTab from "./components/SentRequestsTab";
-import AgreementsTab from "./components/AgreementsTab";
 
 export default function SwapsRequestsPage() {
   const [activeTab, setActiveTab] = useState("received");
@@ -21,8 +20,6 @@ export default function SwapsRequestsPage() {
     limit: 10,
   });
 
-  const { data: agreements = [], isLoading: isAgreementsLoading } = useAgreementsList();
-
   const availableHours = user?.hoursAvailable ?? user?.availableHours ?? user?.balance ?? 0;
 
   const tabs = [
@@ -36,11 +33,6 @@ export default function SwapsRequestsPage() {
       label: "الطلبات الصادرة",
       count: sentRequests.length,
     },
-    {
-      id: "agreements",
-      label: "الاتفاقيات",
-      count: agreements.length,
-    },
   ];
 
   return (
@@ -49,9 +41,14 @@ export default function SwapsRequestsPage() {
       className="min-h-screen bg-[#FBF9EF] dark:bg-bg-neutral py-7 pb-16 transition-colors duration-200 sm:py-9"
     >
       <div className="skillink-container flex flex-col gap-6 sm:gap-7">
-        <header className="flex flex-col gap-1.5">
+        <motion.header
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col gap-1.5"
+        >
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="font-bold text-[#234477] dark:text-text-primary">مركز التبادل</span>
+            <span className="font-bold text-[#234477] dark:text-primary-blue">مركز التبادل</span>
             <span className="text-[#A0A5B0] dark:text-text-muted">/</span>
             <span className="text-[#9299A8] dark:text-text-secondary">إدارة الطلبات</span>
           </div>
@@ -63,17 +60,24 @@ export default function SwapsRequestsPage() {
           <p className="m-0 text-xs leading-6 text-[#8991A3] dark:text-text-secondary sm:text-sm">
             تابع طلبات تبادل المهارات الواردة إليك، وأرسل عروضك المناسبة بنظام ساعة بساعة.
           </p>
-        </header>
+        </motion.header>
 
-        <div className="flex flex-col-reverse items-start justify-between gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col-reverse items-start justify-between gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center"
+        >
           <div className="flex w-full items-center justify-end gap-2 sm:w-auto flex-wrap">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
 
               return (
-                <button
+                <motion.button
                   key={tab.id}
                   type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => setActiveTab(tab.id)}
                   aria-pressed={active}
                   className={`inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-[11px] font-bold transition cursor-pointer sm:flex-none sm:px-5 sm:text-xs ${
@@ -92,7 +96,7 @@ export default function SwapsRequestsPage() {
                   >
                     {tab.count}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -101,25 +105,35 @@ export default function SwapsRequestsPage() {
             <Clock3 size={14} className="text-[#234477] dark:text-primary-blue shrink-0" />
             <span>
               رصيدك المتاح:{" "}
-              <strong className="font-extrabold text-[#12377F] dark:text-text-primary">
-                {availableHours} ساعة
-              </strong>
+              <strong className="font-extrabold text-[#12377F] dark:text-text-primary">{availableHours} ساعة</strong>
             </span>
           </div>
-        </div>
+        </motion.div>
 
         <section className="flex flex-col gap-4">
-          {activeTab === "received" && (
-            <IncomingRequestsTab requests={receivedRequests} isLoading={isReceivedLoading} />
-          )}
-
-          {activeTab === "sent" && (
-            <SentRequestsTab requests={sentRequests} isLoading={isSentLoading} />
-          )}
-
-          {activeTab === "agreements" && (
-            <AgreementsTab agreements={agreements} isLoading={isAgreementsLoading} />
-          )}
+          <AnimatePresence mode="wait">
+            {activeTab === "received" ? (
+              <motion.div
+                key="received"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <IncomingRequestsTab requests={receivedRequests} isLoading={isReceivedLoading} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="sent"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SentRequestsTab requests={sentRequests} isLoading={isSentLoading} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </div>
     </main>

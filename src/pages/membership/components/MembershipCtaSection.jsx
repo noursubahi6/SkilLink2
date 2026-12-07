@@ -20,12 +20,12 @@ export default function MembershipCtaSection() {
 
         <div className="flex flex-col-reverse sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
           <Link
-            to="/time-bank"
+            to="/hours-bank"
             className="inline-flex h-11 w-full sm:w-auto min-w-[150px] items-center justify-center rounded-xl bg-[#12377F] px-6 font-sans text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#0D2B68]"
           >
             بنك الساعات
           </Link>
-          
+
           <Link
             to="/discover"
             className="inline-flex h-11 w-full sm:w-auto min-w-[180px] items-center justify-center rounded-xl border border-[#C9D5EA] bg-white px-6 font-sans text-xs sm:text-sm font-bold text-[#12377F] transition hover:bg-[#F4F7FC]"
@@ -33,7 +33,7 @@ export default function MembershipCtaSection() {
             ابدأ التبادل واختر شريكك
           </Link>
 
-          
+
         </div>
       </div>
     </section>

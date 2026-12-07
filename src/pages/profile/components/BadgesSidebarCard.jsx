@@ -1,6 +1,12 @@
-import { ShieldCheck, Star } from "lucide-react";
+import { ShieldCheck, Star, Award } from "lucide-react";
 
-export default function BadgesSidebarCard({ profile, completedSwaps = 0, hoursProvided = 0, averageRating = 0 }) {
+export default function BadgesSidebarCard({
+  profile,
+  completedSwaps = 0,
+  hoursProvided = 0,
+  averageRating = 0,
+  isPremiumOverride,
+}) {
   const displayRating =
     Number(averageRating) > 0
       ? Number(averageRating).toFixed(1)
@@ -9,6 +15,18 @@ export default function BadgesSidebarCard({ profile, completedSwaps = 0, hoursPr
         : "0.0";
 
   const numericRating = Number(displayRating);
+
+  // التحقق من حالة العضوية المميزة من الباك إند بمختلف الصيغ المحتملة
+  const isPremiumMember = Boolean(
+    isPremiumOverride ??
+    profile?.isPremium ??
+    profile?.premium ??
+    profile?.membership?.isPremium ??
+    profile?.subscription?.isPremium ??
+    String(
+      profile?.plan || profile?.membershipType || profile?.membership?.plan || profile?.subscription?.plan || "",
+    ).toUpperCase() === "PREMIUM",
+  );
 
   // حساب شروط كل شارة ديناميكياً من أرقام العضو الحقيقية
   const isTrustedMember = Boolean(profile?.badges?.trusted) || (completedSwaps >= 5 && numericRating >= 4);
@@ -30,6 +48,7 @@ export default function BadgesSidebarCard({ profile, completedSwaps = 0, hoursPr
       current: trustedCurrent,
       target: 5,
       percent: trustedPercent,
+      showProgress: !isTrustedMember,
     },
     {
       id: "community-expert",
@@ -41,7 +60,22 @@ export default function BadgesSidebarCard({ profile, completedSwaps = 0, hoursPr
       current: expertCurrent,
       target: 20,
       percent: expertPercent,
+      showProgress: !isCommunityExpert,
     },
+    ...(isPremiumMember
+      ? [
+          {
+            id: "premium-member",
+            title: "عضو مميز",
+            requirement: "عضوية موثقة بمزايا أولوية الظهور والتبادل",
+            icon: Award,
+            iconBg: "bg-golden-yellow/20 text-golden-yellow",
+            unlocked: true,
+            statusLabel: "مفعّلة",
+            showProgress: false,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -95,11 +129,11 @@ export default function BadgesSidebarCard({ profile, completedSwaps = 0, hoursPr
                     badge.unlocked ? "bg-success/15 text-success" : "bg-golden-yellow/20 text-primary-blue"
                   }`}
                 >
-                  {badge.unlocked ? "مكتملة" : "قيد الإنجاز"}
+                  {badge.statusLabel || (badge.unlocked ? "مكتملة" : "قيد الإنجاز")}
                 </span>
               </div>
 
-              {!badge.unlocked && (
+              {badge.showProgress && (
                 <div className="flex items-center gap-2.5">
                   <div className="flex-1 h-1.5 rounded-full bg-border-subtle overflow-hidden">
                     <div

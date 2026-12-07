@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Clock, Check, ChevronLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Search, Clock, Check, ChevronLeft, ArrowUpLeft } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import { useMyHours, formatHoursDisplay } from "../../../hooks/hoursBank/useHours";
 import { useMyProfile } from "../../../hooks/user/useProfile";
@@ -16,6 +17,7 @@ export default function StepOneOfferedSkills({
   setPrimaryDescription,
   onNextStep,
 }) {
+  const navigate = useNavigate();
   const { data: hoursData, isLoading: isHoursLoading } = useMyHours();
   const { data: profileData, isLoading: isProfileLoading } = useMyProfile();
 
@@ -40,6 +42,11 @@ export default function StepOneOfferedSkills({
       skills: cat.skills.filter((skill) => skill.toLowerCase().includes(searchQuery.trim().toLowerCase())),
     }))
     .filter((cat) => cat.skills.length > 0);
+
+  const handleGoToHoursBank = (e) => {
+    e.stopPropagation();
+    navigate("/hours-bank");
+  };
 
   return (
     <motion.div
@@ -100,6 +107,15 @@ export default function StepOneOfferedSkills({
             <p className="font-sans text-xs text-white/80 leading-relaxed m-0">
               يمكنك استخدام رصيدك الحالي لطلب تعلم أي مهارة، وزيادته بمشاركة خبراتك.
             </p>
+
+            <button
+              type="button"
+              onClick={handleGoToHoursBank}
+              className="mt-1 inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-golden-yellow font-sans text-xs font-bold transition-colors cursor-pointer"
+            >
+              <span>بنك الساعات</span>
+              <ArrowUpLeft className="w-4 h-4 shrink-0" />
+            </button>
           </motion.div>
 
           <motion.div
@@ -297,7 +313,7 @@ export default function StepOneOfferedSkills({
               disabled={offeredSkills.length === 0}
               onClick={onNextStep}
               size="md"
-              className="!bg-surface-elevated !text-[#0B2D7A] dark:!text-primary-blue border-2 border-[#0B2D7A] dark:border-primary-blue rounded-xl px-5 font-sans text-xs sm:text-sm font-bold hover:!bg-primary-blue hover:!text-white disabled:opacity-100 disabled:cursor-not-allowed gap-2"
+              className="bg-surface-elevated !text-[#0B2D7A] dark:!text-primary-blue border-2 border-[#0B2D7A] dark:border-primary-blue rounded-xl px-5 font-sans text-xs sm:text-sm font-bold hover:!bg-primary-blue hover:!text-white disabled:opacity-100 disabled:cursor-not-allowed gap-2"
             >
               <span>التالي: مهارات أريد تعلمها</span>
               <ChevronLeft className="w-4 h-4 shrink-0 text-current" />
