@@ -5,6 +5,7 @@ import { X, Star, Clock, Check, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api/axios";
 import { useMySkills } from "../../hooks/skills/useSkills";
+import { resolveAvatarUrl } from "../../api/user/profileApi";
 import Button from "../ui/Button";
 
 export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
@@ -105,6 +106,13 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
   const displayPartner = partnerDetails || partner;
   const partnerName = displayPartner.name || "عضو مهارة";
   const initial = partnerName.trim().charAt(0) || "ع";
+  const fullAvatarUrl = resolveAvatarUrl(
+    displayPartner.avatarUrl ||
+      displayPartner.avatar ||
+      partner.avatarUrl ||
+      partner.avatar ||
+      partnerMember?.avatarUrl,
+  );
   const rating = Number(displayPartner.ratingAverage ?? 0).toFixed(1);
   const location = displayPartner.location || "غير محدد";
   const weeklyHours = displayPartner.hoursAvailable ?? 0;
@@ -194,31 +202,42 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
                   whileHover={{ y: -2 }}
                   className="bg-[#FAF7EC] dark:bg-surface border border-golden-yellow/40 dark:border-border-subtle rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <motion.div
                       initial={{ scale: 0.8 }}
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.2 }}
-                      className="w-11 h-11 rounded-full bg-golden-yellow text-primary-blue font-heading font-bold text-base flex items-center justify-center shrink-0 ring-4 ring-golden-yellow/25"
+                      whileHover={{ scale: 1.08, rotate: [0, -4, 4, 0] }}
+                      className="relative w-11 h-11 rounded-full overflow-hidden bg-golden-yellow text-primary-blue font-heading font-bold text-base flex items-center justify-center shrink-0 ring-4 ring-golden-yellow/25 border border-border-subtle"
                     >
-                      {initial}
+                      <span>{initial}</span>
+                      {fullAvatarUrl && (
+                        <img
+                          src={fullAvatarUrl}
+                          alt={partnerName}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      )}
                     </motion.div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-sans text-sm font-bold text-primary-blue">{partnerName}</span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-sans text-sm font-bold text-primary-blue truncate">{partnerName}</span>
                         {displayPartner.untilPremium && (
                           <span className="px-2 py-0.5 rounded-full bg-golden-yellow text-primary-blue font-sans text-[10px] font-bold">
                             عضو مميز
                           </span>
                         )}
                       </div>
-                      <span className="block font-sans text-[11px] text-text-muted mt-0.5">
+                      <span className="block font-sans text-[11px] text-text-muted mt-0.5 truncate">
                         {location} • متاح {weeklyHours} ساعات أسبوعياً
                       </span>
                     </div>
                   </div>
 
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-elevated border border-golden-yellow/40 font-sans text-xs font-bold text-primary-blue">
+                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-elevated border border-golden-yellow/40 font-sans text-xs font-bold text-primary-blue shrink-0">
                     <Star className="w-3.5 h-3.5 fill-golden-yellow text-golden-yellow" />
                     <span>{rating}</span>
                   </div>
@@ -246,27 +265,6 @@ export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
                         partnerOfferedSkills.map((s) => (
                           <option key={s.id} value={s.id}>
                             {s.description || s.category?.name} {s.isPrimary ? "(المهارة الأساسية)" : ""}
-                          </option>
-                        ))
-                      )}
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-sans text-xs font-bold text-primary-blue">
-                      المهارة التي ستقدمها في المقابل <span className="text-error">*</span>
-                    </label>
-                    <select
-                      value={selectedMySkillId}
-                      onChange={(e) => setSelectedMySkillId(e.target.value)}
-                      className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-elevated font-sans text-xs sm:text-sm text-text-primary focus:outline-none focus:border-primary-blue focus:ring-2 focus:ring-primary-blue/15 transition-all"
-                    >
-                      {myOfferedSkills.length === 0 ? (
-                        <option value="">أضف مهارة تقدمها في ملفك أولاً</option>
-                      ) : (
-                        myOfferedSkills.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.description || s.category?.name}
                           </option>
                         ))
                       )}

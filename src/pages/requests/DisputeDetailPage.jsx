@@ -1,412 +1,386 @@
-import { useState } from "react";
-import { useParams, useSearchParams, Link } from "react-router-dom";
-import { Flag, CornerUpLeft, ShieldCheck, ArrowLeftRight } from "lucide-react";
-import { useAuthStore } from "../../store/useAuthStore";
-import { useAgreementDetail } from "../../hooks/agreements/useAgreements";
-import { useDisputeDetails, useCreateDispute, useReplyToDispute } from "../../hooks/disputes/useDisputes";
+import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
+import { Search, Check } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import Button from "../../components/ui/Button";
 import BrandLoader from "../../components/ui/BrandLoader";
+import MutualMatchCard from "../../components/shared/MutualMatchCard";
+import FeaturedMemberCard from "../../components/shared/FeaturedMemberCard";
+import TopRatedMemberRow from "../../components/shared/TopRatedMemberRow";
+import RequestSwapModal from "../../components/shared/RequestSwapModal";
+import { getCategoriesWithSkills } from "../../api/skills/getCategories";
+import { useMutualMatches, useCategoryPartners } from "../../hooks/matching/useDiscoverPartners";
 
-const formatArabicDateTime = (rawDate) => {
-  if (!rawDate) return "";
-  const d = new Date(rawDate);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("ar-EG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+export default function DiscoverPartnersPage({ onRequestSwap }) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
-const formatHoursClock = (val) => {
-  const num = Number(val) || 0;
-  const hrs = Math.floor(num);
-  const mins = Math.round((num - hrs) * 60);
-  return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
-};
+  const [showAllMutual, setShowAllMutual] = useState(false);
+  const [showAllFeatured, setShowAllFeatured] = useState(false);
+  const [showAllTopRated, setShowAllTopRated] = useState(false);
 
-export default function DisputeDetailPage() {
-  const { disputeId } = useParams();
-  const [searchParams] = useSearchParams();
-  const agreementIdFromQuery = searchParams.get("agreementId");
+  const [selectedPartnerMember, setSelectedPartnerMember] = useState(null);
 
-  const currentUser = useAuthStore((s) => s.user);
-  const [reasonText, setReasonText] = useState("");
-  const [replyText, setReplyText] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
-
-  const { data: dispute, isLoading: isLoadingDispute } = useDisputeDetails({
-    disputeId,
-    agreementId: agreementIdFromQuery,
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getCategoriesWithSkills,
   });
 
-  const resolvedAgreementId = dispute?.agreementId || dispute?.agreement?.id || agreementIdFromQuery;
+  const { data: mutualData, isLoading: isMutualLoading } = useMutualMatches({
+    page: 1,
+    limit: 20,
+  });
 
-  const { data: agreement, isLoading: isLoadingAgreement } = useAgreementDetail(resolvedAgreementId);
+  const { data: categorySearchData, isLoading: isCategoryLoading } = useCategoryPartners({
+    categoryId: selectedCategoryId,
+    page: 1,
+    limit: 20,
+  });
 
-  const createDisputeMutation = useCreateDispute();
-  const replyMutation = useReplyToDispute();
+  const activeMembers = useMemo(() => {
+    const rawList = selectedCategoryId ? categorySearchData?.items || [] : mutualData?.items || [];
+    const baseList = Array.isArray(rawList) ? rawList.filter(Boolean) : [];
 
-  if (isLoadingDispute || isLoadingAgreement) {
-    return (
-      <main dir="rtl" className="bg-surface min-h-screen flex items-center justify-center py-16">
-        <BrandLoader text="جاري تحميل بيانات النزاع..." />
-      </main>
-    );
-  }
+    if (!searchQuery.trim()) return baseList;
+    const q = searchQuery.trim().toLowerCase();
 
-  const ag = dispute?.agreement || agreement || {};
-  const student = ag.student || ag.requester || {};
-  const provider = ag.provider || ag.receiver || {};
+    return baseList.filter((item) => {
+      const user = item.user || item;
+      const name = (user.name || "").toLowerCase();
+      const offer = (item.offeredSkill?.description || item.offeredSkill?.category?.name || "").toLowerCase();
+      const want = (item.wantedSkill?.description || item.wantedSkill?.category?.name || "").toLowerCase();
+      return name.includes(q) || offer.includes(q) || want.includes(q);
+    });
+  }, [selectedCategoryId, categorySearchData, mutualData, searchQuery]);
 
-  const studentName = student.name || "مقدم الطلب";
-  const providerName = provider.name || "مقدم الخدمة";
-  const skillTitle =
-    ag.skill?.description || ag.skill?.category?.name || ag.request?.skill?.description || "مهارة متبادلة";
+  const featuredMembers = useMemo(() => {
+    return activeMembers.filter((m) => {
+      const u = m.user || m;
+      return Boolean(u.untilPremium || u.isPremium);
+    });
+  }, [activeMembers]);
 
-  const deliveryDateStr = ag.deliveryDate
-    ? new Date(ag.deliveryDate).toLocaleDateString("ar-EG", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
+  const topRatedMembers = useMemo(() => {
+    return activeMembers
+      .filter((m) => {
+        const rating = Number((m.user || m).ratingAverage ?? 0);
+        return rating >= 4 && rating <= 5;
       })
-    : "غير محدد";
+      .sort((a, b) => {
+        const rA = Number((a.user || a).ratingAverage ?? 0);
+        const rB = Number((b.user || b).ratingAverage ?? 0);
+        return rB - rA;
+      });
+  }, [activeMembers]);
 
-  const totalHours = Number(ag.hours ?? 0);
-  const providerHours = dispute?.providerHours !== undefined ? Number(dispute.providerHours) : totalHours / 2;
-  const studentHours = dispute?.studentHours !== undefined ? Number(dispute.studentHours) : totalHours / 2;
-  const providerSharePercent = totalHours > 0 ? Math.min(100, Math.round((providerHours / totalHours) * 100)) : 50;
+  const isFiltering = Boolean(searchQuery.trim() || selectedCategoryId);
+  const visibleMutual = isFiltering || showAllMutual ? activeMembers : activeMembers.slice(0, 3);
+  const visibleFeatured = isFiltering || showAllFeatured ? featuredMembers : featuredMembers.slice(0, 3);
+  const visibleTopRated = isFiltering || showAllTopRated ? topRatedMembers : topRatedMembers.slice(0, 4);
 
-  const isCurrentUserProvider = currentUser?.id && String(ag.providerId || provider.id) === String(currentUser.id);
+  const isLoading = selectedCategoryId ? isCategoryLoading : isMutualLoading;
 
-  const statusUpper = (dispute?.status || "").toUpperCase();
-  const isResolved = statusUpper === "RESOLVED" || Boolean(dispute?.resolution || dispute?.adminDecision);
-  const statusLabel = isResolved ? "تم الفصل" : dispute ? "قيد المراجعة" : "تقديم اعتراض";
-
-  const handleCreateDispute = (e) => {
-    e.preventDefault();
-    setErrorMsg("");
-    if (!reasonText.trim()) {
-      setErrorMsg("يرجى كتابة سبب الاعتراض بوضوح.");
+  const handleOpenSwapModal = (memberItem) => {
+    if (typeof onRequestSwap === "function") {
+      onRequestSwap(memberItem);
       return;
     }
-    createDisputeMutation.mutate(
-      { agreementId: resolvedAgreementId, reason: reasonText.trim() },
-      {
-        onSuccess: () => setReasonText(""),
-        onError: (err) => {
-          const msg = err?.response?.data?.message || "تعذر إرسال الاعتراض.";
-          setErrorMsg(Array.isArray(msg) ? msg.join(" • ") : msg);
-        },
-      },
-    );
-  };
-
-  const handleReplySubmit = (e) => {
-    e.preventDefault();
-    setErrorMsg("");
-    if (!replyText.trim()) {
-      setErrorMsg("يرجى كتابة ردك على الاعتراض.");
-      return;
-    }
-    replyMutation.mutate(
-      { disputeId: dispute.id, reply: replyText.trim() },
-      {
-        onSuccess: () => setReplyText(""),
-        onError: (err) => {
-          const msg = err?.response?.data?.message || "تعذر إرسال الرد.";
-          setErrorMsg(Array.isArray(msg) ? msg.join(" • ") : msg);
-        },
-      },
-    );
+    setSelectedPartnerMember(memberItem);
   };
 
   return (
-    <main dir="rtl" className="bg-surface min-h-screen pb-16 transition-colors duration-200">
-      <div className="skillink-container pt-6 flex flex-col gap-6">
-        <nav aria-label="مسار الصفحة" className="font-sans text-xs text-text-muted">
-          <Link to="/requests" className="hover:text-primary-blue">
-            طلباتي
-          </Link>
-          <span className="mx-1.5">‹</span>
-          <span>الاتفاقيات</span>
-          <span className="mx-1.5">‹</span>
-          {resolvedAgreementId && (
-            <>
-              <Link to={`/agreements/${resolvedAgreementId}`} className="hover:text-primary-blue">
-                تفاصيل الاتفاقية
-              </Link>
-              <span className="mx-1.5">‹</span>
-            </>
-          )}
-          <span className="font-bold text-primary-blue">النزاع</span>
-        </nav>
+    <main dir="rtl" className="min-h-screen bg-surface-elevated transition-colors duration-200">
+      <section className="w-full bg-[#f0f7fdcf]! dark:bg-surface py-10 sm:py-[56px] border-b border-border-subtle/50">
+        <div className="skillink-container flex flex-col items-center text-center gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center gap-2"
+          >
+            <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-primary-blue m-0">
+              اكتشف شريك <span className="text-golden-yellow">تبادلك</span>
+            </h1>
+            <p className="font-sans text-xs sm:text-sm text-text-secondary m-0">
+              أعضاء يقدمون ما تريد تعلمه، ويحتاجون ما تتقنه
+            </p>
+          </motion.div>
 
-        <section className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-3">
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-primary-blue m-0">النزاع</h1>
-            <span className="px-3 py-1 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue font-sans text-xs font-bold">
-              {statusLabel}
-            </span>
-          </div>
-          <p className="font-sans text-xs sm:text-sm text-text-secondary m-0">
-            نزاع على الاتفاقية #{resolvedAgreementId} • {skillTitle}
-          </p>
-        </section>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 bg-surface-elevated border border-border-subtle rounded-[20px] p-6 sm:p-8 flex flex-col gap-7 shadow-2xs">
-            <h2 className="font-heading text-lg font-bold text-primary-blue m-0">مسار النزاع</h2>
-
-            {!dispute ? (
-              <form onSubmit={handleCreateDispute} className="flex flex-col gap-4">
-                <p className="font-sans text-xs text-text-secondary m-0 leading-relaxed">
-                  اشرح سبب اعتراضك على التسليم بوضوح. ستبقى الساعات محجوزة حتى يرد مقدم الخدمة وتصدر الإدارة قرارها
-                  النهائي.
-                </p>
-                <textarea
-                  rows={5}
-                  value={reasonText}
-                  onChange={(e) => setReasonText(e.target.value)}
-                  placeholder="اكتب تفاصيل اعتراضك هنا..."
-                  className="w-full p-4 rounded-xl border border-border-subtle bg-surface font-sans text-xs sm:text-sm text-text-primary focus:outline-none focus:border-primary-blue resize-none"
-                />
-                {errorMsg && <p className="font-sans text-xs text-error m-0">{errorMsg}</p>}
-                <div className="flex justify-end">
-                  <Button
-                    type="submit"
-                    size="md"
-                    disabled={createDisputeMutation.isPending}
-                    className="!rounded-xl !bg-primary-blue !text-white px-6"
-                  >
-                    {createDisputeMutation.isPending ? "جاري إرسال الاعتراض..." : "إرسال الاعتراض"}
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <div className="flex flex-col gap-7">
-                <div className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className="w-9 h-9 rounded-full bg-primary-blue text-white flex items-center justify-center shrink-0">
-                      <Flag className="w-4 h-4" />
-                    </div>
-                    <div className="w-0.5 flex-1 bg-border-subtle mt-2" />
-                  </div>
-
-                  <div className="flex-1 flex flex-col gap-3 pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="block font-sans text-[11px] text-text-muted">المرحلة 1 من 3</span>
-                        <h3 className="font-heading text-base font-bold text-primary-blue m-0">اعتراض مقدم الطلب</h3>
-                      </div>
-                      <span className="font-sans text-[11px] text-text-muted">
-                        {formatArabicDateTime(dispute.createdAt)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-primary-blue text-white font-heading text-xs font-bold flex items-center justify-center">
-                        {studentName.charAt(0)}
-                      </div>
-                      <div>
-                        <strong className="block font-sans text-xs text-primary-blue">{studentName}</strong>
-                        <span className="font-sans text-[10px] text-text-muted">مقدم الطلب</span>
-                      </div>
-                    </div>
-
-                    <div className="bg-surface border border-border-subtle rounded-2xl p-4 font-sans text-xs sm:text-sm text-text-primary leading-relaxed">
-                      {dispute.reason}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className="w-9 h-9 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue flex items-center justify-center shrink-0">
-                      <CornerUpLeft className="w-4 h-4" />
-                    </div>
-                    <div className="w-0.5 flex-1 bg-border-subtle mt-2" />
-                  </div>
-
-                  <div className="flex-1 flex flex-col gap-3 pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="block font-sans text-[11px] text-text-muted">المرحلة 2 من 3</span>
-                        <h3 className="font-heading text-base font-bold text-primary-blue m-0">رد المزوّد</h3>
-                      </div>
-                      {dispute.repliedAt && (
-                        <span className="font-sans text-[11px] text-text-muted">
-                          {formatArabicDateTime(dispute.repliedAt)}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-sky-100 dark:bg-primary-blue/20 text-primary-blue font-heading text-xs font-bold flex items-center justify-center">
-                        {providerName.charAt(0)}
-                      </div>
-                      <div>
-                        <strong className="block font-sans text-xs text-primary-blue">{providerName}</strong>
-                        <span className="font-sans text-[10px] text-text-muted">مقدم الخدمة</span>
-                      </div>
-                    </div>
-
-                    {dispute.reply ? (
-                      <div className="bg-surface border border-border-subtle rounded-2xl p-4 font-sans text-xs sm:text-sm text-text-primary leading-relaxed">
-                        {dispute.reply}
-                      </div>
-                    ) : isCurrentUserProvider ? (
-                      <form onSubmit={handleReplySubmit} className="flex flex-col gap-3">
-                        <textarea
-                          rows={3}
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                          placeholder="اكتب ردك وتوضيحك بخصوص الاعتراض..."
-                          className="w-full p-3.5 rounded-xl border border-border-subtle bg-surface font-sans text-xs text-text-primary focus:outline-none focus:border-primary-blue resize-none"
-                        />
-                        {errorMsg && <p className="font-sans text-xs text-error m-0">{errorMsg}</p>}
-                        <div className="flex justify-end">
-                          <Button
-                            type="submit"
-                            size="sm"
-                            disabled={replyMutation.isPending}
-                            className="!rounded-xl !bg-primary-blue !text-white px-5"
-                          >
-                            {replyMutation.isPending ? "جاري الإرسال..." : "إرسال الرد"}
-                          </Button>
-                        </div>
-                      </form>
-                    ) : (
-                      <div className="bg-surface border border-border-subtle rounded-2xl p-4 font-sans text-xs text-text-muted">
-                        بانتظار رد مقدم الخدمة على الاعتراض...
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                        isResolved
-                          ? "bg-golden-yellow text-[#0B2D7A]"
-                          : "bg-surface border border-border-subtle text-text-muted"
-                      }`}
-                    >
-                      <ShieldCheck className="w-4 h-4" />
-                    </div>
-                  </div>
-
-                  <div className="flex-1 flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="block font-sans text-[11px] text-text-muted">المرحلة 3 من 3</span>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-heading text-base font-bold text-primary-blue m-0">القرار النهائي</h3>
-                          {isResolved && (
-                            <span className="px-2.5 py-0.5 rounded-full border border-border-strong font-sans text-[10px] font-bold text-primary-blue">
-                              قرار نهائي • تقسيم الساعات
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      {dispute.resolvedAt && (
-                        <span className="font-sans text-[11px] text-text-muted">
-                          {formatArabicDateTime(dispute.resolvedAt)}
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className={`rounded-2xl p-4 font-sans text-xs sm:text-sm leading-relaxed border ${
-                        isResolved
-                          ? "bg-surface border-golden-yellow text-text-primary"
-                          : "bg-surface border-border-subtle text-text-muted"
-                      }`}
-                    >
-                      {isResolved
-                        ? dispute.resolutionNote ||
-                          dispute.adminDecision ||
-                          "تمت مراجعة الاتفاقية والاعتراض والرد وإصدار القرار النهائي."
-                        : "ستقوم إدارة المنصة بمراجعة الاعتراض والرد وإصدار القرار النهائي قريباً."}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="font-sans text-[11px] text-text-muted border-t border-border-subtle pt-4 m-0">
-                  الاعتراض والرد نصّان فقط بدون مرفقات، وقرار الأدمن نهائي.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="lg:col-span-4 flex flex-col gap-5">
-            <div className="bg-surface-elevated border border-border-subtle rounded-[20px] p-6 flex flex-col gap-4 shadow-2xs">
-              <h3 className="font-heading text-base font-bold text-primary-blue m-0">الاتفاقية المعنية</h3>
-
-              <div className="flex flex-col gap-3 font-sans text-xs">
-                <div>
-                  <span className="block text-[11px] text-text-muted">الخدمة</span>
-                  <strong className="text-primary-blue">{skillTitle}</strong>
-                </div>
-
-                <div>
-                  <span className="block text-[11px] text-text-muted">الطرفان</span>
-                  <div className="flex items-center gap-1.5 font-bold text-primary-blue mt-0.5">
-                    <span>{studentName}</span>
-                    <ArrowLeftRight className="w-3.5 h-3.5 text-text-muted" />
-                    <span>{providerName}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="block text-[11px] text-text-muted">موعد التسليم المتفق عليه</span>
-                  <strong className="text-primary-blue">{deliveryDateStr}</strong>
-                </div>
-              </div>
-
-              {resolvedAgreementId && (
-                <div className="border-t border-border-subtle pt-3">
-                  <Link
-                    to={`/agreements/${resolvedAgreementId}`}
-                    className="font-sans text-xs font-bold text-primary-blue hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>عرض تفاصيل الاتفاقية</span>
-                    <span>‹</span>
-                  </Link>
-                </div>
-              )}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-3xl min-h-[56px] sm:h-[66px] flex items-center gap-2 bg-surface-elevated border border-border-subtle rounded-2xl px-2.5 sm:px-3 py-1.5 sm:py-0 shadow-2xs my-2 sm:my-3"
+          >
+            <div className="relative flex-1 flex items-center min-w-0">
+              <Search className="w-4 h-4 text-text-muted mr-1.5 sm:mr-2 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ابحث باسم المهارة أو العضو..."
+                className="w-full h-10 sm:h-11 px-2 sm:px-3 bg-transparent font-sans text-xs sm:text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
+              />
             </div>
 
-            <div className="bg-primary-blue text-white rounded-[20px] p-6 flex flex-col gap-4 shadow-md">
-              <h3 className="font-heading text-sm font-bold text-white text-center m-0">توزيع الساعات بحسب القرار</h3>
+            <select
+              value={selectedCategoryId ?? ""}
+              onChange={(e) => setSelectedCategoryId(e.target.value ? Number(e.target.value) : null)}
+              aria-label="التصنيف"
+              className="hidden sm:block h-10 px-3 border-r border-border-subtle bg-transparent font-sans text-xs font-semibold text-text-secondary focus:outline-none cursor-pointer"
+            >
+              <option value="">كل التصنيفات</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
 
-              <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden flex">
-                <div className="h-full bg-golden-yellow" style={{ width: `${providerSharePercent}%` }} />
-                <div className="h-full bg-sky-300" style={{ width: `${100 - providerSharePercent}%` }} />
-              </div>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} className="shrink-0">
+              <Button size="sm" className="!rounded-xl !bg-primary-blue !text-white px-4 sm:px-6 h-10 sm:h-11">
+                بحث
+              </Button>
+            </motion.div>
+          </motion.div>
 
-              <div className="grid grid-cols-2 gap-3 text-center pt-1">
-                <div>
-                  <div className="font-heading text-2xl font-extrabold text-golden-yellow" dir="ltr">
-                    {formatHoursClock(providerHours)}
-                  </div>
-                  <span className="font-sans text-[11px] text-white/80">للمقدّم • {providerName}</span>
-                </div>
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+          >
+            <span className="font-sans text-xs text-text-muted ml-1">التصنيفات:</span>
 
-                <div>
-                  <div className="font-heading text-2xl font-extrabold text-sky-300" dir="ltr">
-                    {formatHoursClock(studentHours)}
-                  </div>
-                  <span className="font-sans text-[11px] text-white/80">لمقدمة الطلب • {studentName}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+            <motion.button
+              type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => setSelectedCategoryId(null)}
+              className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full font-sans text-xs font-bold transition-colors cursor-pointer ${
+                selectedCategoryId === null
+                  ? "bg-primary-blue text-white"
+                  : "bg-surface-elevated border border-border-subtle text-text-secondary hover:border-primary-blue/40"
+              }`}
+            >
+              <span>الكل</span>
+              {selectedCategoryId === null && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+            </motion.button>
+
+            {categories.map((cat) => {
+              const isSelected = selectedCategoryId === cat.id;
+              return (
+                <motion.button
+                  key={cat.id}
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setSelectedCategoryId(cat.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full font-sans text-xs font-bold transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-primary-blue text-white"
+                      : "bg-surface-elevated border border-border-subtle text-text-secondary hover:border-primary-blue/40"
+                  }`}
+                >
+                  <span>{cat.name}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                </motion.button>
+              );
+            })}
+          </motion.div>
         </div>
-      </div>
+      </section>
+
+      <section className="py-10 sm:py-[56px]">
+        <div className="skillink-container flex flex-col gap-5 sm:gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-end justify-between gap-4"
+          >
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-golden-yellow/25 text-amber-900 dark:text-golden-yellow font-sans text-[11px] font-bold mb-1.5">
+                أولوية أعلى
+              </span>
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-primary-blue m-0">التطابقات المتبادلة</h2>
+              <p className="font-sans text-xs text-text-secondary m-0 mt-1">
+                أشخاص تتوافق مهاراتهم مع احتياجاتك مباشرة
+              </p>
+            </div>
+
+            {activeMembers.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMutual((prev) => !prev)}
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
+              >
+                <span>{showAllMutual ? "عرض أقل" : "عرض الكل"}</span>
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">‹</span>
+              </button>
+            )}
+          </motion.div>
+
+          {isLoading ? (
+            <BrandLoader text="جاري البحث عن التطابقات المتبادلة..." />
+          ) : visibleMutual.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-surface-elevated border border-border-subtle rounded-2xl p-8 text-center"
+            >
+              <p className="font-sans text-xs sm:text-sm text-text-muted m-0">
+                لا توجد تطابقات متاحة حالياً ضمن هذا الخيار. جرّب اختيار تصنيف آخر أو إضافة مهارات جديدة لملفك الشخصي.
+              </p>
+            </motion.div>
+          ) : (
+            <div className="flex flex-col gap-3.5">
+              {visibleMutual.map((member, idx) => (
+                <motion.div
+                  key={(member?.user || member)?.id || idx}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: Math.min(idx * 0.1, 0.35),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <MutualMatchCard member={member} index={idx} onRequestSwap={handleOpenSwapModal} />
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="py-10 sm:py-[56px] bg-[#FAF7EE] dark:bg-surface border-y border-border-subtle/50">
+        <div className="skillink-container flex flex-col gap-5 sm:gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-end justify-between gap-4"
+          >
+            <div>
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-primary-blue m-0">الأعضاء المميزون</h2>
+              <p className="font-sans text-xs text-text-secondary m-0 mt-1">
+                أعضاء موثوقون وأصحاب باقات مميزة في المجتمع
+              </p>
+            </div>
+
+            {featuredMembers.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllFeatured((prev) => !prev)}
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
+              >
+                <span>{showAllFeatured ? "عرض أقل" : "عرض الكل"}</span>
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">‹</span>
+              </button>
+            )}
+          </motion.div>
+
+          {visibleFeatured.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center"
+            >
+              <p className="font-sans text-xs text-text-muted m-0">لا يوجد أعضاء مميزون ضمن نتائج البحث الحالية.</p>
+            </motion.div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              {visibleFeatured.map((member, idx) => (
+                <motion.div
+                  key={(member?.user || member)?.id || idx}
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: Math.min(idx * 0.12, 0.36),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <FeaturedMemberCard member={member} />
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="py-10 sm:py-[56px]">
+        <div className="skillink-container flex flex-col gap-5 sm:gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-end justify-between gap-4"
+          >
+            <div>
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-primary-blue m-0">
+                الأعضاء الأعلى تقييماً
+              </h2>
+              <p className="font-sans text-xs text-text-secondary m-0 mt-1">
+                أكثر الأعضاء ثقة بحسب تقييمات من تبادلوا معهم.
+              </p>
+            </div>
+
+            {topRatedMembers.length > 4 && (
+              <button
+                type="button"
+                onClick={() => setShowAllTopRated((prev) => !prev)}
+                className="group inline-flex items-center gap-1 font-sans text-xs font-bold text-primary-blue hover:opacity-80 cursor-pointer shrink-0 bg-transparent border-0"
+              >
+                <span>{showAllTopRated ? "عرض أقل" : "عرض الكل"}</span>
+                <span className="transition-transform duration-200 group-hover:-translate-x-1">‹</span>
+              </button>
+            )}
+          </motion.div>
+
+          {visibleTopRated.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-surface-elevated border border-border-subtle rounded-2xl p-6 text-center"
+            >
+              <p className="font-sans text-xs text-text-muted m-0">
+                لا توجد تقييمات مسجلة للأعضاء بين 4 و 5 في هذه القائمة بعد.
+              </p>
+            </motion.div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {visibleTopRated.map((member, idx) => (
+                <motion.div
+                  key={(member?.user || member)?.id || idx}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: Math.min(idx * 0.09, 0.36),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <TopRatedMemberRow member={member} rank={idx + 1} />
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <RequestSwapModal
+        isOpen={Boolean(selectedPartnerMember)}
+        onClose={() => setSelectedPartnerMember(null)}
+        partnerMember={selectedPartnerMember}
+      />
     </main>
   );
 }

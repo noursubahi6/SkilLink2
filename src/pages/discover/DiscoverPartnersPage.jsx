@@ -247,7 +247,6 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
                     delay: Math.min(idx * 0.1, 0.35),
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  whileHover={{ y: -4 }}
                 >
                   <MutualMatchCard member={member} index={idx} onRequestSwap={handleOpenSwapModal} />
                 </motion.div>
@@ -306,7 +305,6 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
                     delay: Math.min(idx * 0.12, 0.36),
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  whileHover={{ y: -6 }}
                 >
                   <FeaturedMemberCard member={member} />
                 </motion.div>
@@ -369,7 +367,6 @@ export default function DiscoverPartnersPage({ onRequestSwap }) {
                     delay: Math.min(idx * 0.09, 0.36),
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  whileHover={{ y: -3 }}
                 >
                   <TopRatedMemberRow member={member} rank={idx + 1} />
                 </motion.div>

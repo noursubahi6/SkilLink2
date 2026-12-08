@@ -2,19 +2,42 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import BrandLoader from "../../../components/ui/BrandLoader";
 import { useRequestActions } from "../../../hooks/requests/useRequests";
+import { resolveAvatarUrl } from "../../../api/user/profileApi";
 import { CalendarDays, Clock3, MapPin, GraduationCap, Wrench, Check, X, Hourglass } from "lucide-react";
 
 const getPartner = (req) => req?.provider || req?.receiver || req?.targetUser || req?.user || {};
+
 const getName = (req) => {
   const partner = getPartner(req);
   return partner?.name || partner?.fullName || req?.providerName || req?.receiverName || "مستخدم Skillink";
 };
+
+const getPartnerAvatar = (req) => {
+  const partner = getPartner(req);
+  const rawAvatar =
+    partner?.avatarUrl ||
+    partner?.avatar ||
+    req?.providerAvatar ||
+    req?.receiverAvatar ||
+    req?.avatarUrl ||
+    req?.avatar;
+
+  return resolveAvatarUrl(rawAvatar);
+};
+
 const getOffer = (req) => req?.offer || req?.sentOffer || req || {};
+
 const formatDate = (value) => {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("ar-EG", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString("ar-EG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 export default function SentRequestsTab({ requests = [], isLoading }) {
@@ -35,6 +58,7 @@ export default function SentRequestsTab({ requests = [], isLoading }) {
     <div className="flex flex-col gap-4">
       {requests.map((req, idx) => {
         const partnerName = getName(req);
+        const partnerAvatarUrl = getPartnerAvatar(req);
         const offer = getOffer(req);
         const status = String(req.status || "PENDING").toUpperCase();
         const accepted = ["ACCEPTED", "APPROVED"].includes(status);
@@ -71,9 +95,20 @@ export default function SentRequestsTab({ requests = [], isLoading }) {
             <div className="flex flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#12377F] dark:bg-primary-blue text-base font-extrabold text-white">
-                    {partnerName.trim().charAt(0) || "م"}
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#12377F] dark:bg-primary-blue text-base font-extrabold text-white border border-border-subtle">
+                    <span>{partnerName.trim().charAt(0) || "م"}</span>
+                    {partnerAvatarUrl && (
+                      <img
+                        src={partnerAvatarUrl}
+                        alt={partnerName}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    )}
                   </div>
+
                   <div className="min-w-0">
                     <h3 className="m-0 text-sm font-extrabold text-[#173779] dark:text-text-primary sm:text-base">
                       {partnerName}
@@ -107,7 +142,11 @@ export default function SentRequestsTab({ requests = [], isLoading }) {
                 <div>
                   <span className="mb-1 block text-[10px] text-[#8990A0] dark:text-text-muted">نوع العرض</span>
                   <strong className="inline-flex items-center gap-1 text-xs text-[#234477] dark:text-text-primary">
-                    {isLesson ? <GraduationCap size={14} className="text-primary-blue" /> : <Wrench size={14} className="text-primary-blue" />}
+                    {isLesson ? (
+                      <GraduationCap size={14} className="text-primary-blue" />
+                    ) : (
+                      <Wrench size={14} className="text-primary-blue" />
+                    )}
                     {isLesson ? "درس (Lesson)" : "خدمة (Service)"}
                   </strong>
                 </div>

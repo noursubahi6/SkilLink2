@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Button from "../ui/Button";
+import { resolveAvatarUrl } from "../../api/user/profileApi";
 
 const AVATAR_STYLES = [
   "bg-golden-yellow/35 text-primary-blue",
@@ -8,11 +10,16 @@ const AVATAR_STYLES = [
 ];
 
 export default function SuggestionMemberCard({ member, onRequestSwap, index = 0 }) {
+  const [imgError, setImgError] = useState(false);
+
   const userObj = member.user || member.partner || member.matchedUser || member;
   const targetUserId = userObj?.id || member.userId || member.partnerId || member.matchedUserId || member.id;
 
   const name = userObj?.name || member.name || "عضو مهارة";
-  const avatarUrl = userObj?.avatarUrl || userObj?.avatar || member.avatarUrl || member.avatar;
+  const rawAvatarUrl = userObj?.avatarUrl || userObj?.avatar || member.avatarUrl || member.avatar;
+  const resolvedUrl = resolveAvatarUrl(rawAvatarUrl);
+  const fullAvatarUrl = !imgError ? resolvedUrl : null;
+
   const initial = name.trim().charAt(0) || "ع";
   const avatarColorClass = AVATAR_STYLES[index % AVATAR_STYLES.length];
   const score = Number(member.matchScore ?? member.score ?? member.compatibility) || 90;
@@ -45,7 +52,7 @@ export default function SuggestionMemberCard({ member, onRequestSwap, index = 0 
       ...userObj,
       id: targetUserId,
       name,
-      avatarUrl,
+      avatarUrl: resolvedUrl,
     },
   };
 
@@ -64,8 +71,13 @@ export default function SuggestionMemberCard({ member, onRequestSwap, index = 0 
       </span>
 
       <div className="flex flex-col items-center text-center gap-2 pt-1">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt={name} className="w-16 h-16 rounded-full object-cover" />
+        {fullAvatarUrl ? (
+          <img
+            src={fullAvatarUrl}
+            alt={name}
+            onError={() => setImgError(true)}
+            className="w-16 h-16 rounded-full object-cover border border-border-subtle"
+          />
         ) : (
           <div
             className={`w-16 h-16 rounded-full font-heading text-xl font-bold flex items-center justify-center ${avatarColorClass}`}

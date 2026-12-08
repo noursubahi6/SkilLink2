@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { CalendarDays, Music2, Plus, Sparkles } from "lucide-react";
 import BrandLoader from "../../../components/ui/BrandLoader";
+import { resolveAvatarUrl } from "../../../api/user/profileApi";
 import OfferModal from "./OfferModal";
 
 const getStudentName = (req) =>
@@ -13,12 +14,25 @@ const getStudentName = (req) =>
   req?.name ||
   "مستخدم Skillink";
 
+const getStudentAvatar = (req) => {
+  const rawAvatar =
+    req?.student?.avatarUrl ||
+    req?.student?.avatar ||
+    req?.requester?.avatarUrl ||
+    req?.requester?.avatar ||
+    req?.sender?.avatarUrl ||
+    req?.sender?.avatar ||
+    req?.user?.avatarUrl ||
+    req?.user?.avatar ||
+    req?.studentAvatar ||
+    req?.avatarUrl ||
+    req?.avatar;
+
+  return resolveAvatarUrl(rawAvatar);
+};
+
 const getSkillTitle = (req) =>
-  req?.skill?.description ||
-  req?.skill?.title ||
-  req?.skill?.name ||
-  req?.skill?.category?.name ||
-  "مهارة مطلوبة";
+  req?.skill?.description || req?.skill?.title || req?.skill?.name || req?.skill?.category?.name || "مهارة مطلوبة";
 
 const relativeDate = (rawDate) => {
   if (!rawDate) return "اليوم";
@@ -61,23 +75,11 @@ const CLOSED_STATUSES = new Set([
 
 const checkHasOffer = (req, status) => {
   if (OFFER_STATUSES.has(status)) return true;
-  if (
-    Boolean(
-      req?.hasOffer ||
-        req?.offerId ||
-        req?.offer ||
-        req?.sentOffer ||
-        req?.receivedOffer
-    )
-  ) {
+  if (Boolean(req?.hasOffer || req?.offerId || req?.offer || req?.sentOffer || req?.receivedOffer)) {
     return true;
   }
   if (Array.isArray(req?.offers) && req.offers.length > 0) return true;
-  return (
-    req?.offerHours != null ||
-    req?.offer?.hours != null ||
-    req?.sentOffer?.hours != null
-  );
+  return req?.offerHours != null || req?.offer?.hours != null || req?.sentOffer?.hours != null;
 };
 
 export default function IncomingRequestsTab({ requests = [], isLoading }) {
@@ -108,6 +110,7 @@ export default function IncomingRequestsTab({ requests = [], isLoading }) {
       <div className="flex flex-col gap-4">
         {requests.map((req, idx) => {
           const name = getStudentName(req);
+          const avatarUrl = getStudentAvatar(req);
           const status = String(req?.status || "PENDING").toUpperCase();
           const hasOffer = checkHasOffer(req, status);
           const isConflictClosed = conflictIds.has(String(req.id));
@@ -133,9 +136,20 @@ export default function IncomingRequestsTab({ requests = [], isLoading }) {
               <div className="flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#12377F] dark:bg-primary-blue text-base font-extrabold text-white">
-                      {String(name).trim().charAt(0) || "م"}
+                    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#12377F] dark:bg-primary-blue text-base font-extrabold text-white border border-border-subtle">
+                      <span>{String(name).trim().charAt(0) || "م"}</span>
+                      {avatarUrl && (
+                        <img
+                          src={avatarUrl}
+                          alt={name}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      )}
                     </div>
+
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="m-0 text-sm font-extrabold text-[#173779] dark:text-text-primary sm:text-base">
@@ -184,9 +198,7 @@ export default function IncomingRequestsTab({ requests = [], isLoading }) {
                       type="button"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.97 }}
-                      onClick={() =>
-                        setSelectedRequest({ ...req, __studentName: name })
-                      }
+                      onClick={() => setSelectedRequest({ ...req, __studentName: name })}
                       className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#12377F] dark:bg-primary-blue px-5 text-xs font-bold text-white transition hover:bg-[#0D2B68] dark:hover:opacity-90 sm:w-auto cursor-pointer"
                     >
                       <Plus size={15} /> تقديم عرض
@@ -205,9 +217,7 @@ export default function IncomingRequestsTab({ requests = [], isLoading }) {
 
                 {!hasOffer && isConflictClosed && (
                   <div className="rounded-2xl border border-transparent dark:border-border-subtle bg-[#F5F2E7] dark:bg-surface px-4 py-3 text-xs font-bold text-[#234477] dark:text-text-primary">
-                    <span>
-                      هذا الطلب لم يعد في حالة قيد الانتظار، يرجى تحديث الصفحة أو متابعة حالة الطلب.
-                    </span>
+                    <span>هذا الطلب لم يعد في حالة قيد الانتظار، يرجى تحديث الصفحة أو متابعة حالة الطلب.</span>
                   </div>
                 )}
               </div>

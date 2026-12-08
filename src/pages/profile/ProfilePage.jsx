@@ -16,7 +16,6 @@ export default function ProfilePage({ initialEditMode = false }) {
   const { data: apiProfile, isLoading: isProfileLoading } = useMyProfile();
   const { data: apiSkills = [], isLoading: isSkillsLoading } = useMySkills();
 
-  // جلب قائمة الاتفاقيات لحساب إجمالي التبادلات المكتملة وساعات التقديم بدقة
   const { data: agreementsList = [] } = useQuery({
     queryKey: ["my-agreements"],
     queryFn: async () => {
@@ -25,7 +24,6 @@ export default function ProfilePage({ initialEditMode = false }) {
     },
   });
 
-  // جلب تقييمات المستخدم لحساب المتوسط الحقيقي للشارات والرأس
   const { data: ratingsData } = useQuery({
     queryKey: ["user-ratings", apiProfile?.id],
     enabled: Boolean(apiProfile?.id),
@@ -41,15 +39,16 @@ export default function ProfilePage({ initialEditMode = false }) {
 
   const [isEditing, setIsEditing] = useState(initialEditMode);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
     bio: "",
     location: "",
     phone: "",
+    weeklyHours: "",
   });
 
-  // حساب الاتفاقيات المكتملة وإجمالي التبادلات وساعات التقديم
   const completedAgreements = useMemo(
     () => (Array.isArray(agreementsList) ? agreementsList : []).filter((a) => a.status === "COMPLETED"),
     [agreementsList],
@@ -79,7 +78,6 @@ export default function ProfilePage({ initialEditMode = false }) {
     return Array.isArray(items) ? items.length : 0;
   }, [ratingsData]);
 
-  // تقسيم المهارات الحقيقية القادمة من GET /api/skills/me
   const offeredSkills = useMemo(() => {
     return apiSkills
       .filter((s) => s.kind === "OFFER")
@@ -102,7 +100,6 @@ export default function ProfilePage({ initialEditMode = false }) {
       }));
   }, [apiSkills]);
 
-  // استخراج وصف المهارة الأساسية لعرضه تحت اسم المستخدم
   const primaryBio = useMemo(() => {
     const primary = offeredSkills.find((s) => s.isPrimary) || offeredSkills[0];
     return apiProfile?.bio || primary?.description || "";
@@ -115,11 +112,23 @@ export default function ProfilePage({ initialEditMode = false }) {
       bio: primaryBio,
       location: apiProfile.location || "",
       phone: apiProfile.phone || "",
+      weeklyHours: apiProfile.weeklyHours || "",
     });
   }, [apiProfile, primaryBio]);
 
   const handleFieldChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleAvatarUpload = (file, onRollback) => {
+    setAvatarError("");
+    uploadAvatarMutation.mutate(file, {
+      onError: (err) => {
+        const msg = err?.response?.data?.message || "تعذر رفع الصورة. تأكد أن حجمها أقل من 5MB وبصيغة JPG أو PNG.";
+        setAvatarError(Array.isArray(msg) ? msg[0] : msg);
+        if (onRollback) onRollback();
+      },
+    });
   };
 
   const handleConfirmSave = async () => {
@@ -132,14 +141,12 @@ export default function ProfilePage({ initialEditMode = false }) {
         payload.location = formData.location.trim();
       }
 
-      // نرسل الهاتف فقط إذا قام المستخدم بتغييره عن القيمة المحفوظة
       if (formData.phone.trim() && formData.phone.trim() !== (apiProfile?.phone || "")) {
         payload.phone = formData.phone.trim();
       }
 
       await updateProfileMutation.mutateAsync(payload);
 
-      // إذا عدّل المستخدم النبذة، نحدّث وصف مهارته الأساسية في قاعدة البيانات
       const primarySkill = offeredSkills.find((s) => s.isPrimary) || offeredSkills[0];
       if (primarySkill && formData.bio !== primarySkill.description) {
         await editSkillMutation.mutateAsync({
@@ -154,7 +161,7 @@ export default function ProfilePage({ initialEditMode = false }) {
       setIsEditing(false);
     }
   };
-  // إضافة مهارة تقدمها إلى قاعدة البيانات
+
   const handleAddOfferedSkill = async (skill) => {
     await addSkillMutation.mutateAsync({
       categoryId: skill.categoryId || 1,
@@ -164,7 +171,6 @@ export default function ProfilePage({ initialEditMode = false }) {
     });
   };
 
-  // تعديل مهارة تقدمها في قاعدة البيانات
   const handleEditOfferedSkill = async (idx, updated) => {
     const target = offeredSkills[idx];
     if (!target?.id) return;
@@ -174,14 +180,12 @@ export default function ProfilePage({ initialEditMode = false }) {
     });
   };
 
-  // حذف مهارة تقدمها من قاعدة البيانات
   const handleDeleteOfferedSkill = async (idx) => {
     const target = offeredSkills[idx];
     if (!target?.id) return;
     await removeSkillMutation.mutateAsync(target.id);
   };
 
-  // إضافة مهارة تريد تعلمها إلى قاعدة البيانات
   const handleAddWantedSkill = async (skillName) => {
     await addSkillMutation.mutateAsync({
       categoryId: 1,
@@ -190,7 +194,6 @@ export default function ProfilePage({ initialEditMode = false }) {
     });
   };
 
-  // حذف مهارة تريد تعلمها من قاعدة البيانات
   const handleRemoveWantedSkill = async (idx) => {
     const target = wantedSkills[idx];
     if (!target?.id) return;
@@ -229,9 +232,13 @@ export default function ProfilePage({ initialEditMode = false }) {
           isEditing={isEditing}
           formData={formData}
           onChangeField={handleFieldChange}
-          onEnterEdit={() => setIsEditing(true)}
-          onAvatarChange={(file) => uploadAvatarMutation.mutate(file)}
+          onEnterEdit={() => {
+            setAvatarError("");
+            setIsEditing(true);
+          }}
+          onAvatarChange={handleAvatarUpload}
           isUploadingAvatar={uploadAvatarMutation.isPending}
+          avatarError={avatarError}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -272,7 +279,10 @@ export default function ProfilePage({ initialEditMode = false }) {
           <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-end gap-3">
             <Button
               size="md"
-              onClick={() => setIsEditing(false)}
+              onClick={() => {
+                setAvatarError("");
+                setIsEditing(false);
+              }}
               className="!rounded-xl border border-border-strong !bg-surface-elevated !text-primary-blue hover:!bg-surface shadow-2xs"
             >
               إلغاء

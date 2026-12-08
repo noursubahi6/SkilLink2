@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import Button from "../ui/Button";
+import { resolveAvatarUrl } from "../../api/user/profileApi";
 
 const AVATAR_STYLES = [
   "bg-secondary-blue/30 text-primary-blue",
@@ -24,7 +25,7 @@ export default function PendingRequestCard({ request, onReject, isRejecting = fa
     request.name ||
     "عضو مهتم";
 
-  const avatarUrl =
+  const rawAvatarUrl =
     request.partner?.avatarUrl ||
     request.partner?.avatar ||
     request.requester?.avatarUrl ||
@@ -35,11 +36,18 @@ export default function PendingRequestCard({ request, onReject, isRejecting = fa
     request.fromUser?.avatar ||
     request.recipient?.avatarUrl ||
     request.recipient?.avatar ||
+    request.receiver?.avatarUrl ||
+    request.receiver?.avatar ||
+    request.toUser?.avatarUrl ||
+    request.toUser?.avatar ||
+    request.provider?.avatarUrl ||
+    request.provider?.avatar ||
     request.user?.avatarUrl ||
     request.user?.avatar ||
     request.avatarUrl ||
     request.avatar;
 
+  const fullAvatarUrl = resolveAvatarUrl(rawAvatarUrl);
   const initial = senderName.trim().charAt(0) || "ع";
   const avatarColorClass = AVATAR_STYLES[index % AVATAR_STYLES.length];
 
@@ -80,20 +88,18 @@ export default function PendingRequestCard({ request, onReject, isRejecting = fa
               transition: { duration: 0.4, ease: "easeInOut" },
             },
           }}
-          className="shrink-0"
+          className={`relative w-12 h-12 rounded-full overflow-hidden font-sans font-bold text-sm flex items-center justify-center border border-border-subtle shrink-0 ${avatarColorClass}`}
         >
-          {avatarUrl ? (
+          <span>{initial}</span>
+          {fullAvatarUrl && (
             <img
-              src={avatarUrl}
+              src={fullAvatarUrl}
               alt={senderName}
-              className="w-12 h-12 rounded-full object-cover border border-border-subtle"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="absolute inset-0 w-full h-full object-cover"
             />
-          ) : (
-            <div
-              className={`w-12 h-12 rounded-full font-sans font-bold text-sm flex items-center justify-center ${avatarColorClass}`}
-            >
-              {initial}
-            </div>
           )}
         </motion.div>
 

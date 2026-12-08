@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import Button from "../ui/Button";
+import { resolveAvatarUrl } from "../../api/user/profileApi";
 
 const AVATAR_STYLES = [
   "bg-primary-blue text-white",
@@ -8,8 +9,27 @@ const AVATAR_STYLES = [
 ];
 
 export default function ActiveAgreementCard({ agreement, onConfirm, isConfirming = false, index = 0 }) {
-  const partnerName = agreement.partner?.name || agreement.provider?.name || agreement.name || "شريك التبادل";
-  const avatarUrl = agreement.partner?.avatar || agreement.avatar;
+  const partnerName =
+    agreement.partner?.name ||
+    agreement.provider?.name ||
+    agreement.requester?.name ||
+    agreement.user?.name ||
+    agreement.name ||
+    "شريك التبادل";
+
+  const rawAvatarUrl =
+    agreement.partner?.avatarUrl ||
+    agreement.partner?.avatar ||
+    agreement.provider?.avatarUrl ||
+    agreement.provider?.avatar ||
+    agreement.requester?.avatarUrl ||
+    agreement.requester?.avatar ||
+    agreement.user?.avatarUrl ||
+    agreement.user?.avatar ||
+    agreement.avatarUrl ||
+    agreement.avatar;
+
+  const fullAvatarUrl = resolveAvatarUrl(rawAvatarUrl);
   const initial = partnerName.trim().charAt(0) || "ش";
   const avatarColorClass = AVATAR_STYLES[index % AVATAR_STYLES.length];
 
@@ -46,20 +66,18 @@ export default function ActiveAgreementCard({ agreement, onConfirm, isConfirming
               transition: { duration: 0.4, ease: "easeInOut" },
             },
           }}
-          className="shrink-0"
+          className={`relative w-12 h-12 rounded-full overflow-hidden font-sans font-bold text-sm flex items-center justify-center border border-border-subtle shrink-0 ${avatarColorClass}`}
         >
-          {avatarUrl ? (
+          <span>{initial}</span>
+          {fullAvatarUrl && (
             <img
-              src={avatarUrl}
+              src={fullAvatarUrl}
               alt={partnerName}
-              className="w-12 h-12 rounded-full object-cover border border-border-subtle"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="absolute inset-0 w-full h-full object-cover"
             />
-          ) : (
-            <div
-              className={`w-12 h-12 rounded-full font-sans font-bold text-sm flex items-center justify-center ${avatarColorClass}`}
-            >
-              {initial}
-            </div>
           )}
         </motion.div>
 

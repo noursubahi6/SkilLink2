@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, ArrowLeftRight, ArrowUpDown } from "lucide-react";
 import Button from "../ui/Button";
+import { resolveAvatarUrl } from "../../api/user/profileApi";
 
 const AVATAR_STYLES = [
   "bg-golden-yellow text-white",
@@ -16,6 +17,7 @@ export default function MutualMatchCard({ member, index = 0, onRequestSwap }) {
 
   const name = user.name || "عضو مهارة";
   const initial = name.trim().charAt(0) || "ع";
+  const fullAvatarUrl = resolveAvatarUrl(user.avatarUrl || user.avatar || member.avatarUrl || member.avatar);
   const rating = Number(user.ratingAverage ?? member.ratingAverage ?? 0).toFixed(1);
   const reviewsCount = user.ratingCount ?? member.ratingCount ?? 0;
 
@@ -54,6 +56,7 @@ export default function MutualMatchCard({ member, index = 0, onRequestSwap }) {
       ...user,
       id: targetUserId,
       name,
+      avatarUrl: fullAvatarUrl,
     },
   };
 
@@ -82,20 +85,18 @@ export default function MutualMatchCard({ member, index = 0, onRequestSwap }) {
               transition: { duration: 0.4, ease: "easeInOut" },
             },
           }}
-          className="shrink-0"
+          className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden font-sans font-bold text-sm sm:text-base flex items-center justify-center border border-border-subtle shrink-0 ${avatarColorClass}`}
         >
-          {user.avatarUrl ? (
+          <span>{initial}</span>
+          {fullAvatarUrl && (
             <img
-              src={user.avatarUrl}
+              src={fullAvatarUrl}
               alt={name}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-border-subtle"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="absolute inset-0 w-full h-full object-cover"
             />
-          ) : (
-            <div
-              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full font-sans font-bold text-sm sm:text-base flex items-center justify-center ${avatarColorClass}`}
-            >
-              {initial}
-            </div>
           )}
         </motion.div>
 

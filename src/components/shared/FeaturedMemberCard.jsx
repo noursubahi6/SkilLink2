@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, ShieldCheck } from "lucide-react";
 import Button from "../ui/Button";
+import { resolveAvatarUrl } from "../../api/user/profileApi";
 
 export default function FeaturedMemberCard({ member }) {
   if (!member) return null;
@@ -8,6 +9,7 @@ export default function FeaturedMemberCard({ member }) {
   const user = member.user || member;
   const name = user.name || "عضو مميز";
   const initial = name.trim().charAt(0) || "ع";
+  const fullAvatarUrl = resolveAvatarUrl(user.avatarUrl || user.avatar || member.avatarUrl || member.avatar);
   const rating = Number(user.ratingAverage ?? member.ratingAverage ?? 0).toFixed(1);
   const reviewsCount = user.ratingCount ?? member.ratingCount ?? 0;
 
@@ -45,14 +47,14 @@ export default function FeaturedMemberCard({ member }) {
       whileHover="hover"
       variants={{
         hover: {
-          y: -5,
+          y: -6,
           transition: { type: "spring", stiffness: 280, damping: 22 },
         },
       }}
-      className="bg-surface-elevated border border-border-subtle rounded-[20px] p-5 flex flex-col justify-between gap-4 shadow-2xs"
+      className="bg-surface-elevated border border-border-subtle rounded-[20px] p-5 flex flex-col justify-between gap-4 shadow-2xs h-full"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="px-2.5 py-0.5 rounded-full bg-golden-yellow/25 text-amber-900 font-sans text-[10px] font-bold">
+        <span className="px-2.5 py-0.5 rounded-full bg-golden-yellow/25 text-amber-900 dark:text-golden-yellow font-sans text-[10px] font-bold">
           عضو مميز
         </span>
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-primary-blue font-sans text-[10px] font-bold">
@@ -70,17 +72,18 @@ export default function FeaturedMemberCard({ member }) {
               transition: { duration: 0.4, ease: "easeInOut" },
             },
           }}
+          className="relative w-16 h-16 rounded-full overflow-hidden bg-primary-blue text-white font-heading text-xl font-bold flex items-center justify-center border border-border-subtle shrink-0"
         >
-          {user.avatarUrl ? (
+          <span>{initial}</span>
+          {fullAvatarUrl && (
             <img
-              src={user.avatarUrl}
+              src={fullAvatarUrl}
               alt={name}
-              className="w-16 h-16 rounded-full object-cover border border-border-subtle"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="absolute inset-0 w-full h-full object-cover"
             />
-          ) : (
-            <div className="w-16 h-16 rounded-full bg-primary-blue text-white font-heading text-xl font-bold flex items-center justify-center">
-              {initial}
-            </div>
           )}
         </motion.div>
 
