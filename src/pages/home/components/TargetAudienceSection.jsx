@@ -55,13 +55,13 @@ function AudienceCard({ group, index }) {
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
       whileHover={{ y: -4 }}
-      className="group relative h-[170px] overflow-hidden rounded-xl shadow-[0_5px_14px_rgba(11,45,122,.14)] sm:h-[180px] lg:h-[140px]"
+      className="group relative aspect-[37/26] w-full overflow-hidden rounded-xl shadow-[0_5px_14px_rgba(11,45,122,.14)]"
     >
       <img
         src={group.image}
         alt={group.title}
         loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
       />
 
       {/* Image Overlay */}
@@ -103,7 +103,7 @@ export default function TargetAudienceSection() {
         </motion.div>
 
         {/* First Row - 3 Cards */}
-        <div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3.5">
+        <div className="mx-auto grid max-w-[1144px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {GROUPS.slice(0, 3).map((group, index) => (
             <AudienceCard
               key={group.title}
@@ -113,8 +113,8 @@ export default function TargetAudienceSection() {
           ))}
         </div>
 
-        {/* Second Row - 2 Cards */}
-        <div className="mx-auto mt-3 grid max-w-[660px] grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-3.5">
+        {/* Second Row - 2 Centered Cards */}
+        <div className="mx-auto mt-3 grid max-w-[752px] grid-cols-1 gap-3 sm:grid-cols-2">
           {GROUPS.slice(3).map((group, index) => (
             <AudienceCard
               key={group.title}
