@@ -4,7 +4,6 @@ import { Search, Clock, Gift, ChevronLeft } from "lucide-react";
 import SkillSelectionCard from "./SkillSelectionCard";
 import CategoryFilterCard from "./CategoryFilterCard";
 import SelectedSkillsSummaryCard from "./SelectedSkillsSummaryCard";
-import { MOCK_CATEGORIES, MOCK_SKILLS } from "../../../data/mockSkillsData";
 
 const DEFAULT_VISIBLE_COUNT = 9;
 
@@ -24,21 +23,18 @@ export default function StepOneOfferedSkills({
   const [showAllSkills, setShowAllSkills] = useState(false);
 
   const normalizedSkills = useMemo(() => {
-    const hasBackendSkills =
-      Array.isArray(categories) && categories.length > 0 && categories.some((c) => c.skills?.length > 0);
-    if (!hasBackendSkills) return MOCK_SKILLS;
+    if (!Array.isArray(categories) || categories.length === 0) return [];
 
     const list = [];
     categories.forEach((cat) => {
       (cat.skills || []).forEach((s, idx) => {
         const title = typeof s === "string" ? s : s.title || s.name;
-        const mockMatch = MOCK_SKILLS.find((m) => m.title === title);
         list.push({
           id: typeof s === "object" && s.id ? s.id : `${cat.id}-${idx}`,
           title,
           categoryId: cat.id,
           categoryName: cat.name,
-          imageUrl: (typeof s === "object" && (s.imageUrl || s.image || s.thumbnail)) || mockMatch?.imageUrl || null,
+          imageUrl: typeof s === "object" ? s.imageUrl || s.image || s.thumbnail || null : null,
         });
       });
     });
@@ -46,8 +42,7 @@ export default function StepOneOfferedSkills({
   }, [categories]);
 
   const normalizedCategories = useMemo(() => {
-    const hasBackendCats = Array.isArray(categories) && categories.length > 0;
-    if (!hasBackendCats) return MOCK_CATEGORIES;
+    if (!Array.isArray(categories) || categories.length === 0) return [];
 
     return categories.map((cat) => ({
       id: cat.id,

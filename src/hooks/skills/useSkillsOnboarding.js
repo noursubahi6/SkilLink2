@@ -16,7 +16,6 @@ export function useSaveOnboardingSkills() {
     mutationFn: async ({ offeredSkills, primarySkill, primaryDescription, wantedSkills }) => {
       const requests = [];
 
-      // 1. إرسال المهارات التي يقدمها العضو (OFFER) بدون isPrimary
       offeredSkills.forEach((item) => {
         const isPrimary = item.skillName === primarySkill;
         requests.push(
@@ -28,7 +27,6 @@ export function useSaveOnboardingSkills() {
         );
       });
 
-      // 2. إرسال المهارات التي يريد تعلمها (WANT)
       wantedSkills.forEach((item) => {
         requests.push(
           createSkill({

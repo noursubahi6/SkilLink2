@@ -1,13 +1,16 @@
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Plus } from "lucide-react";
 
-export default function SkillSelectionCard({
-  skill,
-  isSelected = false,
-  onToggle,
-  index = 0,
-  showActionIcon = false,
-}) {
+export default function SkillSelectionCard({ skill, isSelected = false, onToggle, index = 0, showActionIcon = false }) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [skill.imageUrl]);
+
+  const hasValidImage = Boolean(skill.imageUrl) && !imgError;
+
   return (
     <motion.button
       type="button"
@@ -30,10 +33,11 @@ export default function SkillSelectionCard({
       }`}
     >
       <div className="relative w-full h-[176px] overflow-hidden bg-surface">
-        {skill.imageUrl ? (
+        {hasValidImage ? (
           <img
             src={skill.imageUrl}
             alt={skill.title}
+            onError={() => setImgError(true)}
             className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
           />
         ) : (
@@ -86,11 +90,7 @@ export default function SkillSelectionCard({
                 : "border border-border-subtle text-text-muted group-hover:border-primary-blue group-hover:text-primary-blue"
             }`}
           >
-            {isSelected ? (
-              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-            ) : (
-              <Plus className="w-3.5 h-3.5" />
-            )}
+            {isSelected ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : <Plus className="w-3.5 h-3.5" />}
           </span>
         ) : (
           isSelected && (

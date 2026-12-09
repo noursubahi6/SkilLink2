@@ -1,66 +1,26 @@
 import { api } from "../axios";
 
-const DEFAULT_CATEGORIES_WITH_SKILLS = [
-  {
-    id: 1,
-    name: "لغات",
-    skills: ["تعليم الإنجليزية", "اللغة العربية", "الألمانية", "الإسبانية", "الفرنسية", "التركية", "الإيطالية", "الروسية", "الصينية"],
-  },
-  {
-    id: 2,
-    name: "تصميم",
-    skills: ["تصميم الشعارات", "تصميم الواجهات", "المونتاج", "الهوية البصرية"],
-  },
-  {
-    id: 3,
-    name: "طبخ",
-    skills: ["الطبخ المنزلي", "الحلويات", "المخبوزات", "الطبخ الصحي"],
-  },
-  {
-    id: 4,
-    name: "عزف",
-    skills: ["البيانو", "الغيتار", "الإيقاع", "العزف على العود"],
-  },
-  {
-    id: 5,
-    name: "برمجة",
-    skills: ["تحليل البيانات", "برمجة الجوال", "الأمن الرقمي", "تطوير المواقع"],
-  },
-  {
-    id: 6,
-    name: "خياطة",
-    skills: ["الخياطة الأساسية", "التطريز", "تفصيل الملابس"],
-  },
-];
+const BACKEND_URL = "https://skillink-backend-production.up.railway.app";
+
+const formatImageUrl = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  if (rawUrl.startsWith("http")) return rawUrl;
+  return `${BACKEND_URL}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+};
 
 export const getCategoriesWithSkills = async () => {
-  try {
-    // لاحظي: "/categories" فقط لأن baseURL يحتوي على "/api"
-    const { data } = await api.get("/categories");
-    const apiCategories = data?.data || [];
+  const { data } = await api.get("/categories");
+  const items = data?.data?.items || data?.data || [];
 
-    if (!apiCategories.length) return DEFAULT_CATEGORIES_WITH_SKILLS;
-
-    return apiCategories
-      .filter((cat) => !cat.isHidden)
-      .map((cat) => {
-        const matched = DEFAULT_CATEGORIES_WITH_SKILLS.find(
-          (d) => d.name === cat.name || d.id === cat.id
-        );
-
-        // استخراج أسماء المهارات سواء أرسلها الباك إند كـ Array of Objects أو Array of Strings
-        const normalizedSkills =
-          cat.skills?.length > 0
-            ? cat.skills.map((s) => (typeof s === "string" ? s : s.name))
-            : matched?.skills || [cat.name];
-
-        return {
-          id: cat.id,
-          name: cat.name,
-          skills: normalizedSkills,
-        };
-      });
-  } catch {
-    return DEFAULT_CATEGORIES_WITH_SKILLS;
-  }
+  return items.map((cat) => ({
+    id: cat.id,
+    name: cat.name,
+    skills: (cat.subSkills || cat.skills || []).map((sub) => ({
+      id: sub.id,
+      title: sub.name || sub.title,
+      imageUrl: formatImageUrl(sub.imageUrl || sub.image),
+      categoryId: cat.id,
+      categoryName: cat.name,
+    })),
+  }));
 };
