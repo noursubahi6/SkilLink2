@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
+import Eyebrow from "../../components/ui/Eyebrow";
 import SkillLinkIcon from "../../components/ui/SkillLinkIcon";
 import useLogin from "../../hooks/auth/useLogin";
 import { useAuthStore, selectIsLoggedIn } from "../../store/useAuthStore";
@@ -127,20 +128,16 @@ export default function LoginPage() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="w-[83vw] max-w-[1120px] max-sm:w-[calc(100vw-32px)] mx-auto py-8 sm:py-12"
+      className="w-full max-w-[600px] max-sm:w-[calc(100vw-32px)] mx-auto py-8 sm:py-12"
       dir="rtl"
     >
       <Card
         variant="elevated"
         size="lg"
-        className="relative overflow-hidden w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px]"
-        style={{
-          backgroundColor: "var(--surface-elevated)",
-          border: "1px solid var(--border-subtle)",
-          boxShadow: "0 4px 12px rgba(20, 43, 80, 0.18)",
-        }}
+        className="relative overflow-hidden w-full !max-w-none !rounded-[16px] !p-6 sm:!p-9 !bg-surface-elevated !border !border-border-subtle !shadow-[0_2px_8px_rgba(20,43,80,0.04)] dark:!shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-colors"
       >
         {isPending && <BrandLoader overlay text="جاري تسجيل الدخول..." />}
+
 
         <LoginWelcome />
 
@@ -153,7 +150,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-[14px]">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-[16px]">
           <LoginInput
             id="email"
             label="البريد الإلكتروني"
@@ -192,7 +189,7 @@ export default function LoginPage() {
                 onClick={() => setShowPassword((current) => !current)}
                 aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                 className={`touch-manipulation cursor-pointer rounded p-1 transition-colors ${
-                  showPassword ? "text-primary-blue" : "text-text-muted"
+                  showPassword ? "text-primary-blue" : "text-text-muted hover:text-primary-blue"
                 }`}
               >
                 <SkillLinkIcon name={showPassword ? "EyeOff" : "Eye"} size={15} />
@@ -205,18 +202,14 @@ export default function LoginPage() {
           <motion.div
             whileTap={{ scale: 0.985 }}
             transition={{ duration: 0.14, ease: "easeOut" }}
-            className="w-full touch-manipulation mt-[7px]"
+            className="w-full touch-manipulation mt-[6px]"
           >
             <Button
               type="submit"
               variant="primary"
               size="lg"
               disabled={isPending}
-              className="w-full h-[40px] touch-manipulation transition-all duration-150 !rounded-[9px] shadow-sm active:brightness-90"
-              style={{
-                backgroundColor: "var(--primary-blue)",
-                color: "#FFFFFF",
-              }}
+              className="w-full h-[42px] touch-manipulation transition-all duration-150 !rounded-[10px] !bg-primary-blue !text-white hover:opacity-95 shadow-sm active:brightness-90"
             >
               <span>تسجيل الدخول</span>
               <SkillLinkIcon name="ArrowLeft" size={18} />

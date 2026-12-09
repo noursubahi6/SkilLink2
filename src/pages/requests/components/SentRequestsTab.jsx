@@ -2,9 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import BrandLoader from "../../../components/ui/BrandLoader";
 import { useRequestActions } from "../../../hooks/requests/useRequests";
-import { resolveAvatarUrl } from "../../../api/user/profileApi";
 import { CalendarDays, Clock3, MapPin, GraduationCap, Wrench, Check, X, Hourglass } from "lucide-react";
-
+import { resolveAvatarUrl } from "../../../api/user/userHelpers";
 const getPartner = (req) => req?.provider || req?.receiver || req?.targetUser || req?.user || {};
 
 const getName = (req) => {

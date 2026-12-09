@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  getMutualMatches,
-  searchPartnersByCategory,
-} from "../../api/matching/matchingApi";
+import { getMutualMatches } from "../../api/matching/getMutualMatches";
+import { searchPartnersByCategory } from "../../api/matching/searchPartnersByCategory";
 
 export function useMutualMatches({ page = 1, limit = 10, sessionType } = {}) {
   return useQuery({
@@ -11,16 +9,10 @@ export function useMutualMatches({ page = 1, limit = 10, sessionType } = {}) {
   });
 }
 
-export function useCategoryPartners({
-  categoryId,
-  page = 1,
-  limit = 12,
-  sessionType,
-} = {}) {
+export function useCategoryPartners({ categoryId, page = 1, limit = 12, sessionType } = {}) {
   return useQuery({
     queryKey: ["search-partners", { categoryId, page, limit, sessionType }],
-    queryFn: () =>
-      searchPartnersByCategory({ categoryId, page, limit, sessionType }),
+    queryFn: () => searchPartnersByCategory({ categoryId, page, limit, sessionType }),
     enabled: Boolean(categoryId),
   });
 }

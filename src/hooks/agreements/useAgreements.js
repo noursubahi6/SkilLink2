@@ -1,11 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  getAgreements,
-  getAgreementById,
-  deliverAgreement,
-  confirmAgreement,
-  cancelAgreement,
-} from "../../api/agreements/agreementsApi";
+import { getAgreements } from "../../api/agreements/getAgreements";
+import { getAgreementById } from "../../api/agreements/getAgreementById";
+import { deliverAgreement } from "../../api/agreements/deliverAgreement";
+import { confirmAgreement } from "../../api/agreements/confirmAgreement";
+import { cancelAgreement } from "../../api/agreements/cancelAgreement";
 
 export function useAgreementsList() {
   return useQuery({
@@ -25,10 +23,7 @@ export function useAgreementDetail(agreementId) {
 
 export function useAgreementActions(agreementId) {
   const queryClient = useQueryClient();
-  const resolvedId =
-    typeof agreementId === "object"
-      ? agreementId?.id ?? agreementId?.agreementId
-      : agreementId;
+  const resolvedId = typeof agreementId === "object" ? (agreementId?.id ?? agreementId?.agreementId) : agreementId;
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: ["agreements-list"] });

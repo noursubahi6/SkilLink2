@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, ShieldCheck } from "lucide-react";
 import Button from "../ui/Button";
-import { resolveAvatarUrl } from "../../api/user/profileApi";
+import { resolveAvatarUrl } from "../../api/user/userHelpers";
 
 export default function FeaturedMemberCard({ member }) {
   if (!member) return null;
@@ -9,7 +9,8 @@ export default function FeaturedMemberCard({ member }) {
   const user = member.user || member;
   const name = user.name || "عضو مميز";
   const initial = name.trim().charAt(0) || "ع";
-  const fullAvatarUrl = resolveAvatarUrl(user.avatarUrl || user.avatar || member.avatarUrl || member.avatar);
+  const fullAvatarUrl = resolveAvatarUrl
+  (user.avatarUrl || user.avatar || member.avatarUrl || member.avatar);
   const rating = Number(user.ratingAverage ?? member.ratingAverage ?? 0).toFixed(1);
   const reviewsCount = user.ratingCount ?? member.ratingCount ?? 0;
 

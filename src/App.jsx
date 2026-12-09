@@ -3,6 +3,7 @@ import { BrowserRouter } from "react-router-dom";
 import { useThemeStore } from "./store/useThemeStore";
 import AppRoutes from "./routes/AppRoutes";
 import faviconUrl from "./assets/logoo.svg";
+import SplashScreen from "./components/ui/SplashScreen";
 
 export default function App() {
   const initTheme = useThemeStore((state) => state.initTheme);
@@ -23,6 +24,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+    <SplashScreen />
       <AppRoutes />
     </BrowserRouter>
   );

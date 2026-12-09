@@ -2,8 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, ChevronDown } from "lucide-react";
 import { useUserRatings } from "../../../hooks/ratings/useRatings";
-import { resolveAvatarUrl } from "../../../api/user/profileApi";
-
+import { resolveAvatarUrl } from "../../../api/user/userHelpers";
 const INITIAL_VISIBLE_COUNT = 3;
 
 export default function ReviewsSection({ userId, ratingAverage = 0, ratingCount = 0 }) {

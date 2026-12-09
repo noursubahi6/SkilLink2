@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Button from "../ui/Button";
-import { resolveAvatarUrl } from "../../api/user/profileApi";
+import { resolveAvatarUrl } from "../../api/user/userHelpers";
 
 const AVATAR_STYLES = [
   "bg-golden-yellow/35 text-primary-blue",

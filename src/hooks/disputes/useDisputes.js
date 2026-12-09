@@ -1,9 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  getDisputeDetails,
-  createDispute,
-  replyToDispute,
-} from "../../api/disputes/disputesApi";
+import { getDisputeDetails } from "../../api/disputes/getDisputeDetails";
+import { createDispute } from "../../api/disputes/createDispute";
+import { replyToDispute } from "../../api/disputes/replyToDispute";
 
 export function useDisputeDetails({ disputeId, agreementId }) {
   return useQuery({

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getUserRatings, createRating } from "../../api/ratings/ratingsApi";
+import { getUserRatings } from "../../api/ratings/getUserRatings";
+import { createRating } from "../../api/ratings/createRating";
 
 export function useUserRatings(userId) {
   return useQuery({
@@ -15,12 +16,12 @@ export function useCreateRating() {
 
   return useMutation({
     mutationFn: createRating,
-  onSuccess: () => {
-  queryClient.invalidateQueries({ queryKey: ["user-ratings"] });
-  queryClient.invalidateQueries({ queryKey: ["public-user"] });
-  queryClient.invalidateQueries({ queryKey: ["agreement-detail"] });
-  queryClient.invalidateQueries({ queryKey: ["my-profile"] });
-  queryClient.invalidateQueries({ queryKey: ["my-swaps"] });
-},
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user-ratings"] });
+      queryClient.invalidateQueries({ queryKey: ["public-user"] });
+      queryClient.invalidateQueries({ queryKey: ["agreement-detail"] });
+      queryClient.invalidateQueries({ queryKey: ["my-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["my-swaps"] });
+    },
   });
 }

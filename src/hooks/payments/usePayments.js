@@ -1,10 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  getPaymentPrices,
-  subscribePremium,
-  purchaseHours,
-  getMyPayments,
-} from "../../api/payments/paymentsApi";
+import { getPaymentPrices } from "../../api/payments/getPaymentPrices";
+import { subscribePremium } from "../../api/payments/subscribePremium";
+import { purchaseHours } from "../../api/payments/purchaseHours";
+import { getMyPayments } from "../../api/payments/getMyPayments";
 
 export function usePaymentPrices() {
   return useQuery({

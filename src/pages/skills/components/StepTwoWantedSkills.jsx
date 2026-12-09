@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, Clock, Check, ChevronRight } from "lucide-react";
 import SectionHeader from "../../../components/ui/SectionHeader";
 import Button from "../../../components/ui/Button";
-import { useMyHours, formatHoursDisplay } from "../../../hooks/hoursBank/useHours";
+import { formatHoursDisplay, useMyHours } from "../../../hooks/hoursBank/useHoursBank";
 
 export default function StepTwoWantedSkills({
   categories,

@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getMyProfile, updateMyProfile, uploadMyAvatar } from "../../api/user/profileApi";
+import { getMyProfile } from "../../api/user/getMyProfile";
+import { updateMyProfile } from "../../api/user/updateMyProfile";
+import { uploadMyAvatar } from "../../api/user/uploadMyAvatar";
 import { useAuthStore } from "../../store/useAuthStore";
 
 export function useMyProfile() {
@@ -8,6 +10,7 @@ export function useMyProfile() {
     queryFn: getMyProfile,
     retry: 1,
   });
+  
 }
 
 export function useUpdateProfile() {
@@ -34,7 +37,6 @@ export function useUploadAvatar() {
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ["my-profile"] });
 
-      // تحديث بيانات المستخدم في المتجر المحلي إذا أعاد السيرفر الرابط الجديد
       const newAvatarUrl = typeof result === "string" ? result : result?.avatarUrl;
       if (newAvatarUrl) {
         const currentUser = JSON.parse(localStorage.getItem("user") || "null");

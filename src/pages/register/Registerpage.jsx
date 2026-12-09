@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 
 import Card from "../../components/ui/Card";
 import Eyebrow from "../../components/ui/Eyebrow";
@@ -13,6 +13,7 @@ import TermsCheckbox from "./components/TermsCheckbox";
 import RegisterButton from "./components/RegisterButton";
 import GoogleRegisterButton from "./components/GoogleRegisterButton";
 import RegisterLoginLink from "./components/RegisterLoginLink";
+import BrandLoader from "../../components/ui/BrandLoader";
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -72,41 +73,31 @@ export default function RegisterPage() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="w-[83vw] max-w-[1120px] max-sm:w-[calc(100vw-32px)] mx-auto py-8 sm:py-12"
+      className="w-full max-w-[600px] max-sm:w-[calc(100vw-32px)] mx-auto py-8 sm:py-12"
       dir="rtl"
     >
-      <Card
+     <Card
         variant="elevated"
         size="lg"
-        className="w-full !max-w-none !rounded-[12px] !p-5 sm:!p-8 lg:!p-[40px] !bg-surface-elevated !border !border-border-subtle !shadow-md"
+        className="relative overflow-hidden w-full !max-w-none !rounded-[16px] !p-6 sm:!p-9 !bg-surface-elevated !border !border-border-subtle !shadow-[0_2px_8px_rgba(20,43,80,0.04)] dark:!shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-colors"
       >
+        {isPending && <BrandLoader overlay text="جاري إنشاء الحساب..." />}
+
         <div className="flex justify-start mb-3">
-          <Eyebrow
-            color="var(--golden-yellow)"
-            style={{
-              backgroundColor: "var(--surface)",
-              boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
-              borderRadius: "30px",
-              padding: "7px 15px",
-            }}
-          >
+          <Eyebrow className="!bg-surface !text-golden-yellow !rounded-full !px-[15px] !py-[7px] shadow-2xs border border-border-subtle/60">
             <span
               aria-hidden="true"
-              className="inline-block w-[6px] h-[6px] rounded-full shrink-0"
-              style={{ backgroundColor: "var(--golden-yellow)" }}
+              className="inline-block w-[6px] h-[6px] rounded-full shrink-0 bg-golden-yellow"
             />
-            <span style={{ color: "var(--golden-yellow)" }}>انضم إلى مجتمع التكافل المعرفي التشاركي</span>
+            <span>انضم إلى مجتمع التكافل المعرفي التشاركي</span>
           </Eyebrow>
         </div>
 
-        <div className="text-right flex flex-col" style={{ gap: "8px", marginBottom: "24px" }}>
-          <h1
-            className="text-[26px] sm:text-[30px] font-extrabold m-0 leading-tight"
-            style={{ color: "var(--primary-blue)" }}
-          >
+        <div className="text-right flex flex-col gap-2 mb-6">
+          <h1 className="text-[25px] sm:text-[28px] font-extrabold m-0 leading-tight text-primary-blue">
             إنشاء حساب جديد
           </h1>
-          <p className="text-xs sm:text-sm m-0 leading-relaxed" style={{ color: "var(--text-muted)" }}>
+          <p className="text-xs sm:text-sm m-0 leading-relaxed text-text-muted">
             سجّل وابدأ رحلة تبادل المهارات والخبرات بلا وساطة مالية - ساعتك هي عملتك الحقيقة.
           </p>
         </div>
@@ -128,15 +119,14 @@ export default function RegisterPage() {
             <p className="m-0">{successMessage}</p>
             <Link
               to="/login"
-              className="inline-block mt-2 font-bold underline"
-              style={{ color: "var(--primary-blue)" }}
+              className="inline-block mt-2 font-bold underline text-primary-blue hover:opacity-80"
             >
               الانتقال إلى تسجيل الدخول
             </Link>
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col" style={{ gap: "22px" }}>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-[18px]">
           <RegisterInput
             id="name"
             label="الاسم الكامل"

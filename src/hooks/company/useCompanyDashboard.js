@@ -1,15 +1,8 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
-
-import {
-  getCompanyDashboard,
-  addCompanyEmployee,
-  removeCompanyEmployee,
-} from "../../api/company/company";
+import { getCompanyDashboard } from "../../api/company/getCompanyDashboard";
+import { addCompanyEmployee } from "../../api/company/addCompanyEmployee";
+import { removeCompanyEmployee } from "../../api/company/removeCompanyEmployee";
 
 export function useCompanyDashboard() {
   return useQuery({

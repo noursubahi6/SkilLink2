@@ -2,8 +2,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { CalendarDays, Music2, Plus, Sparkles } from "lucide-react";
 import BrandLoader from "../../../components/ui/BrandLoader";
-import { resolveAvatarUrl } from "../../../api/user/profileApi";
 import OfferModal from "./OfferModal";
+import { resolveAvatarUrl } from "../../../api/user/userHelpers";
 
 const getStudentName = (req) =>
   req?.student?.name ||

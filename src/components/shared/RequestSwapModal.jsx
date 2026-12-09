@@ -5,9 +5,8 @@ import { X, Star, Clock, Check, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api/axios";
 import { useMySkills } from "../../hooks/skills/useSkills";
-import { resolveAvatarUrl } from "../../api/user/profileApi";
 import Button from "../ui/Button";
-
+import { resolveAvatarUrl } from "../../api/user/userHelpers";
 export default function RequestSwapModal({ isOpen, onClose, partnerMember }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();

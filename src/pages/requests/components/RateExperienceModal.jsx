@@ -2,9 +2,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Star } from "lucide-react";
 import { useCreateRating } from "../../../hooks/ratings/useRatings";
-import { resolveAvatarUrl } from "../../../api/user/profileApi";
 import Button from "../../../components/ui/Button";
-
+import { resolveAvatarUrl } from "../../../api/user/userHelpers";
 const RATING_LABELS = {
   1: "سيئ - 1 من 5",
   2: "مقبول - 2 من 5",

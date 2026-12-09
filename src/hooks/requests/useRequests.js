@@ -1,12 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getReceivedRequests, getSentRequests } from "../../api/requests/requestsGetApi";
-import {
-  acceptRequest,
-  rejectRequest,
-  cancelRequest,
-  declineRequestOffer,
-  sendRequestOffer,
-} from "../../api/requests/requestsMutationsApi";
+import { getReceivedRequests } from "../../api/requests/getReceivedRequests";
+import { getSentRequests } from "../../api/requests/getSentRequests";
+import { acceptRequest } from "../../api/requests/acceptRequest";
+import { rejectRequest } from "../../api/requests/rejectRequest";
+import { cancelRequest } from "../../api/requests/cancelRequest";
+import { declineRequestOffer } from "../../api/requests/declineRequestOffer";
+import { sendRequestOffer } from "../../api/requests/sendRequestOffer";
 
 export function useReceivedRequests(params = { page: 1, limit: 10 }) {
   return useQuery({

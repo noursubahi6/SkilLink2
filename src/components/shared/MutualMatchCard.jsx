@@ -1,8 +1,7 @@
 import { motion } from "framer-motion";
 import { Star, ArrowLeftRight, ArrowUpDown } from "lucide-react";
 import Button from "../ui/Button";
-import { resolveAvatarUrl } from "../../api/user/profileApi";
-
+import { resolveAvatarUrl } from "../../api/user/userHelpers";
 const AVATAR_STYLES = [
   "bg-golden-yellow text-white",
   "bg-primary-blue text-white",

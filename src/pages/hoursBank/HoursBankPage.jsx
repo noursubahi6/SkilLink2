@@ -3,9 +3,8 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Wallet, TrendingUp, TrendingDown, ShieldCheck, Plus, History, ChevronRight, ChevronLeft } from "lucide-react";
 import BrandLoader from "../../components/ui/BrandLoader";
+import { formatHoursClock } from "../../api/hoursBank/hoursHelpers";
 import { useHoursBalanceSummary, useHourTransactionsList } from "../../hooks/hoursBank/useHoursBank";
-import { formatHoursClock } from "../../api/hoursBank/hoursApi";
-
 const formatTxDate = (raw) => {
   if (!raw) return "—";
   const date = new Date(raw);

@@ -1,4 +1,3 @@
-
 import SkillLinkIcon from "../../../components/ui/SkillLinkIcon";
 
 export default function LoginInput({
@@ -8,8 +7,8 @@ export default function LoginInput({
   placeholder,
   autoComplete,
   icon,
-  registration,
   error,
+  registration,
   action,
 }) {
   const isPassword = id === "password";
@@ -36,14 +35,13 @@ export default function LoginInput({
           autoComplete={autoComplete}
           dir={isEmail ? "ltr" : "rtl"}
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
           {...registration}
-          className="w-full h-[38px] border text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-500/20 placeholder:text-[var(--text-muted)]"
+          className="w-full h-[38px] border text-xs sm:text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-blue-100 placeholder:text-[#7f8ead] autofill:shadow-[inset_0_0_0_1000px_#FFFFFF] autofill:[-webkit-text-fill-color:#111111]"
           style={{
-            backgroundColor: "var(--surface)",
-            borderColor: error
-              ? "var(--color-error)"
-              : "var(--border-subtle)",
-            color: "var(--text-primary)",
+            backgroundColor: "#FFFFFF",
+            borderColor: error ? "var(--color-error)" : "#DFE6F0",
+            color: "#111111",
             textAlign: isEmail ? "left" : "right",
             paddingLeft: action || isPassword ? "46px" : "14px",
             paddingRight: icon ? "42px" : "14px",
@@ -60,11 +58,7 @@ export default function LoginInput({
               transform: "translateY(-50%)",
             }}
           >
-            <SkillLinkIcon
-              name={icon}
-              size={15}
-              color="var(--text-muted)"
-            />
+            <SkillLinkIcon name={icon} size={15} color="#5c7699" />
           </span>
         )}
 
@@ -84,6 +78,8 @@ export default function LoginInput({
 
       {error && (
         <p
+          id={`${id}-error`}
+          role="alert"
           className="text-xs font-medium text-right"
           style={{
             color: "var(--color-error)",

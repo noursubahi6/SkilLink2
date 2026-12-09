@@ -2,8 +2,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Search, Clock, Check, ChevronLeft, ArrowUpLeft } from "lucide-react";
 import Button from "../../../components/ui/Button";
-import { useMyHours, formatHoursDisplay } from "../../../hooks/hoursBank/useHours";
 import { useMyProfile } from "../../../hooks/user/useProfile";
+import { formatHoursDisplay } from "../../../api/hoursBank/hoursHelpers";
+import { useMyHours } from "../../../hooks/hoursBank/useHoursBank";
 
 export default function StepOneOfferedSkills({
   categories,

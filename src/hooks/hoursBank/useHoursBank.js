@@ -1,10 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  getMyHoursBalance,
-  getHourTransactions,
-  formatHoursClock,
-  formatHoursDisplay,
-} from "../../api/hoursBank/hoursApi";
+import { getMyHoursBalance } from "../../api/hoursBank/getMyHoursBalance";
+import { getHourTransactions } from "../../api/hoursBank/getHourTransactions";
+import { formatHoursClock, formatHoursDisplay } from "../../api/hoursBank/hoursHelpers";
 
 export { formatHoursClock, formatHoursDisplay };
 
@@ -25,4 +22,8 @@ export function useHourTransactionsList({ page = 1, limit = 5 } = {}) {
     queryFn: () => getHourTransactions({ page, limit }),
     placeholderData: (previousData) => previousData,
   });
+}
+
+export function useHoursTransactions(params = { page: 1, limit: 10 }) {
+  return useHourTransactionsList(params);
 }

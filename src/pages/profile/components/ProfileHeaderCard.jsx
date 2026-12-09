@@ -1,8 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { Edit3, Camera, ShieldCheck, User, Calendar, ArrowLeftRight, MapPin, Clock } from "lucide-react";
 import Button from "../../../components/ui/Button";
-import { resolveAvatarUrl } from "../../../api/user/profileApi";
-
+import { resolveAvatarUrl } from "../../../api/user/userHelpers";
 export default function ProfileHeaderCard({
   profile,
   completedSwaps = 0,
