@@ -1,19 +1,38 @@
-# React + Vite
+# مهارة (Skillink) — منصة تبادل المهارات بنظام بنك الساعات ⏳
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Skillink (مهارة)** هي منصة ويب تفاعلية لتبادل المهارات والخبرات بين الأفراد بنظام **ساعة مقابل ساعة (Hours Bank)** دون مقابل مادي، حيث يحصل كل مستخدم عند إكمال ملفه الشخصي على هدية ترحيبية بقيمة **ساعتين (02:00)** ليبدأ بتعلم مهارات جديدة ومشاركة مهاراته مع الآخرين.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ أبرز المميزات (Key Features)
 
-## React Compiler
+* **نظام بنك الساعات (Hours Bank):** إدارة رصيد الساعات المتاحة، كسب الساعات عبر تعليم الآخرين، واستخدامها لتعلم مهارات جديدة.
+* **تجربة إعداد الحساب التفاعلية (Onboarding Flow):** اختيار المهارات التي يتقنها المستخدم مع تحديد مهارة أساسية ووصفها، واختيار المهارات التي يرغب بتعلمها.
+* **التطابق الذكي (Smart Matching):** اقتراح أعضاء مناسبين للتبادل المتبادل للمهارات بناءً على الاهتمامات والخبرات.
+* **إدارة الطلبات والاتفاقيات (Swaps & Agreements):** إرسال واستقبال طلبات التبادل، جدولة الجلسات، ومتابعة الاتفاقيات والتقييمات.
+* **تصميم متجاوب بالكامل ويدعم الوضع الليلي (Responsive & Dark Mode):** واجهة عربية (RTL) مصممة وفق الهوية البصرية للمنصة مع دعم التبديل السلس بين الوضع النهاري والليلي.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+---
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## 🛠️ التقنيات والأدوات المستخدمة (Tech Stack)
 
-## Expanding the ESLint configuration
+* **Framework:** React.js (Vite)
+* **Styling:** Tailwind CSS (Custom Design Tokens & RTL Support)
+* **Animations:** Framer Motion
+* **Routing:** React Router DOM
+* **State & Data Fetching:** TanStack Query (React Query) & Axios
+* **Icons:** Lucide React
+* **Typography:** Cairo Font Family
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
+
+## 📂 هيكلة المشروع (Project Structure)
+
+```text
+src/
+├── api/            # طبقة الاتصال بالخادم (REST APIs & Helpers)
+├── assets/         # الخطوط، الصور، والوسائط
+├── components/     # المكونات القابلة لإعادة الاستخدام (UI, Skills, Swaps, Matching)
+├── hooks/          # Custom React Hooks لإدارة الحالة والبيانات
+├── pages/          # صفحات التطبيق الرئيسية (Onboarding, Dashboard, Swaps, Hours Bank)
+└── index.css       # نظام الألوان، الثيمات (Light/Dark)، والخطوط المعتمدة
