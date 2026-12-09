@@ -1,13 +1,15 @@
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { Search, Clock, Check, ChevronLeft, ArrowUpLeft } from "lucide-react";
-import Button from "../../../components/ui/Button";
-import { useMyProfile } from "../../../hooks/user/useProfile";
-import { formatHoursDisplay } from "../../../api/hoursBank/hoursHelpers";
-import { useMyHours } from "../../../hooks/hoursBank/useHoursBank";
+import { Search, Clock, Gift, ChevronLeft } from "lucide-react";
+import SkillSelectionCard from "./SkillSelectionCard";
+import CategoryFilterCard from "./CategoryFilterCard";
+import SelectedSkillsSummaryCard from "./SelectedSkillsSummaryCard";
+import { MOCK_CATEGORIES, MOCK_SKILLS } from "../../../data/mockSkillsData";
+
+const DEFAULT_VISIBLE_COUNT = 9;
 
 export default function StepOneOfferedSkills({
-  categories,
+  categories = [],
   searchQuery,
   setSearchQuery,
   offeredSkills,
@@ -18,313 +20,297 @@ export default function StepOneOfferedSkills({
   setPrimaryDescription,
   onNextStep,
 }) {
-  const navigate = useNavigate();
-  const { data: hoursData, isLoading: isHoursLoading } = useMyHours();
-  const { data: profileData, isLoading: isProfileLoading } = useMyProfile();
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+  const [showAllSkills, setShowAllSkills] = useState(false);
 
-  const rawAvailable =
-    hoursData?.available ??
-    hoursData?.hoursAvailable ??
-    hoursData?.data?.available ??
-    hoursData?.data?.hoursAvailable ??
-    profileData?.hoursAvailable;
+  const normalizedSkills = useMemo(() => {
+    const hasBackendSkills =
+      Array.isArray(categories) && categories.length > 0 && categories.some((c) => c.skills?.length > 0);
+    if (!hasBackendSkills) return MOCK_SKILLS;
 
-  const isLoading = isHoursLoading && isProfileLoading;
-  const isValidBalance =
-    !isLoading && rawAvailable !== undefined && rawAvailable !== null && !Number.isNaN(Number(rawAvailable));
+    const list = [];
+    categories.forEach((cat) => {
+      (cat.skills || []).forEach((s, idx) => {
+        const title = typeof s === "string" ? s : s.title || s.name;
+        const mockMatch = MOCK_SKILLS.find((m) => m.title === title);
+        list.push({
+          id: typeof s === "object" && s.id ? s.id : `${cat.id}-${idx}`,
+          title,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          imageUrl: (typeof s === "object" && (s.imageUrl || s.image || s.thumbnail)) || mockMatch?.imageUrl || null,
+        });
+      });
+    });
+    return list;
+  }, [categories]);
 
-  const formattedHours = isValidBalance ? formatHoursDisplay(Number(rawAvailable)) : "--:--";
+  const normalizedCategories = useMemo(() => {
+    const hasBackendCats = Array.isArray(categories) && categories.length > 0;
+    if (!hasBackendCats) return MOCK_CATEGORIES;
 
-  const isSelected = (skillName) => offeredSkills.some((s) => s.skillName === skillName);
+    return categories.map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      count: Array.isArray(cat.skills) ? cat.skills.length : cat.count || 0,
+    }));
+  }, [categories]);
 
-  const filteredCategories = categories
-    .map((cat) => ({
-      ...cat,
-      skills: cat.skills.filter((skill) => skill.toLowerCase().includes(searchQuery.trim().toLowerCase())),
-    }))
-    .filter((cat) => cat.skills.length > 0);
+  const filteredSkills = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
 
-  const handleGoToHoursBank = (e) => {
-    e.stopPropagation();
-    navigate("/hours-bank");
+    return normalizedSkills.filter((skill) => {
+      const matchesCategory = selectedCategoryId === null || skill.categoryId === selectedCategoryId;
+      const matchesSearch =
+        !query || skill.title.toLowerCase().includes(query) || skill.categoryName.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [normalizedSkills, selectedCategoryId, searchQuery]);
+
+  const displayedSkills = useMemo(() => {
+    if (showAllSkills || searchQuery.trim()) {
+      return filteredSkills;
+    }
+    return filteredSkills.slice(0, DEFAULT_VISIBLE_COUNT);
+  }, [filteredSkills, showAllSkills, searchQuery]);
+
+  const hasMoreSkills = !searchQuery.trim() && filteredSkills.length > DEFAULT_VISIBLE_COUNT;
+
+  const handleSelectCategory = (catId) => {
+    setSelectedCategoryId(catId);
+    setShowAllSkills(false);
   };
+
+  const formattedSelectedSkills = useMemo(
+    () =>
+      offeredSkills.map((item) => ({
+        id: item.skillName,
+        title: item.skillName,
+        categoryId: item.categoryId,
+        categoryName: item.categoryName,
+      })),
+    [offeredSkills],
+  );
+
+  const handleCardToggle = (skill) => {
+    onToggleSkill({
+      categoryId: skill.categoryId,
+      categoryName: skill.categoryName,
+      skillName: skill.title,
+    });
+  };
+
+  const handleRemoveFromSummary = (skillTitle) => {
+    const found = offeredSkills.find((s) => s.skillName === skillTitle);
+    if (found) {
+      onToggleSkill(found);
+    }
+  };
+
+  const hasPrimarySkill = Boolean(primarySkill) && offeredSkills.some((s) => s.skillName === primarySkill);
+  const hasDescription = Boolean(primaryDescription?.trim());
+  const canProceed = hasPrimarySkill && hasDescription;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-col gap-8"
     >
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.95, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         className="text-center max-w-2xl mx-auto flex flex-col gap-3"
       >
         <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary-blue leading-tight m-0">
           ما الذي <span className="text-golden-yellow">تتقنه</span> وتحب أن تشاركه؟
         </h1>
         <p className="font-sans text-xs sm:text-sm text-text-secondary leading-relaxed m-0">
-          اختر المهارات التي تقدمها للآخرين. تحتاج إلى مهارة أساسية واحدة على الأقل، وتستطيع تعديل الباقي لاحقاً.
+          اختر المهارات التي تقدمها للآخرين. تحتاج إلى مهارة أساسية واحدة على الأقل مع وصف قصير، وتستطيع تعديل الباقي
+          لاحقاً.
         </p>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-4 flex flex-col gap-5">
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.7, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+        whileHover={{ y: -3 }}
+        className="w-full min-h-[152px] rounded-2xl bg-primary-blue text-surface-elevated py-9 px-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm"
+      >
+        <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-right">
           <motion.div
-            initial={{ opacity: 0, x: 32 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4, scale: 1.015 }}
-            className="bg-primary-blue text-white rounded-2xl p-6 shadow-sm flex flex-col gap-3 text-right"
+            animate={{ rotate: [0, 12, -12, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+            className="w-[58px] h-[58px] rounded-2xl bg-golden-yellow text-ink-black flex items-center justify-center shrink-0"
           >
-            <div className="flex items-center justify-between">
-              <motion.div
-                animate={{ rotate: [0, 12, -12, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="w-10 h-10 rounded-xl bg-golden-yellow text-primary-blue flex items-center justify-center shrink-0"
-              >
-                <Clock className="w-5 h-5" />
-              </motion.div>
+            <Clock className="w-7 h-7 stroke-[2.2]" />
+          </motion.div>
 
-              <span className="px-3.5 py-1 rounded-full bg-white/10 text-golden-yellow font-sans text-xs font-bold">
-                رصيدك الحالي
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-1.5 pt-1">
-              <span
-                dir="ltr"
-                className={`font-heading text-3xl sm:text-4xl font-extrabold text-golden-yellow leading-none ${
-                  isLoading ? "animate-pulse" : ""
-                }`}
-              >
-                {formattedHours}
-              </span>
-              <span className="font-sans text-sm font-bold text-white">ساعة متاحة</span>
-            </div>
-
-            <p className="font-sans text-xs text-white/80 leading-relaxed m-0">
-              يمكنك استخدام رصيدك الحالي لطلب تعلم أي مهارة، وزيادته بمشاركة خبراتك.
+          <div className="flex flex-col items-center sm:items-start gap-2">
+            <span className="px-3.5 py-1 rounded-full bg-golden-yellow text-ink-black font-sans text-xs font-extrabold leading-none">
+              هدية ترحيبية
+            </span>
+            <p className="font-sans text-xs sm:text-sm text-surface-elevated/95 font-medium m-0">
+              أضاف الساعتان إلى رصيدك فور إكمال ملفك، لتبدأ تبادل المهارات مباشرة.
             </p>
-
-            <button
-              type="button"
-              onClick={handleGoToHoursBank}
-              className="mt-1 inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-golden-yellow font-sans text-xs font-bold transition-colors cursor-pointer"
-            >
-              <span>بنك الساعات</span>
-              <ArrowUpLeft className="w-4 h-4 shrink-0" />
-            </button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 32 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-surface/70 border border-border-subtle rounded-2xl p-5 flex flex-col gap-4 text-right"
-          >
-            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-              <h4 className="font-sans text-sm font-bold text-primary-blue m-0">ملخص اختياراتك</h4>
-              <motion.span
-                key={offeredSkills.length}
-                initial={{ scale: 0.8 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.4 }}
-                className="font-sans text-xs text-text-muted"
-              >
-                {offeredSkills.length} مهارات
-              </motion.span>
-            </div>
-
-            <AnimatePresence mode="popLayout">
-              {offeredSkills.length === 0 ? (
-                <motion.p
-                  key="empty-offered"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45 }}
-                  className="font-sans text-xs text-text-muted py-3 text-center m-0"
-                >
-                  اختر مهارة واحدة على الأقل من القائمة لتحديدها كمهارة أساسية.
-                </motion.p>
-              ) : (
-                <motion.ul key="offered-list" layout className="flex flex-col gap-2.5 m-0 p-0 list-none">
-                  <AnimatePresence mode="popLayout">
-                    {offeredSkills.map((item) => {
-                      const isMain = primarySkill === item.skillName;
-                      return (
-                        <motion.li
-                          key={item.skillName}
-                          layout
-                          initial={{ opacity: 0, x: 18 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -18, scale: 0.9 }}
-                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                          className="flex items-center justify-between gap-2 text-xs font-sans"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary-blue shrink-0" />
-                            <span className="font-semibold text-text-primary">{item.skillName}</span>
-                          </div>
-
-                          {isMain ? (
-                            <motion.span
-                              initial={{ scale: 0.7 }}
-                              animate={{ scale: 1 }}
-                              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                              className="bg-golden-yellow text-primary-blue text-[10px] font-extrabold px-2.5 py-0.5 rounded-full"
-                            >
-                              أساسية
-                            </motion.span>
-                          ) : (
-                            <motion.button
-                              type="button"
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                              onClick={() => onSelectPrimary(item.skillName)}
-                              className="text-[11px] text-primary-blue underline hover:opacity-80 cursor-pointer"
-                            >
-                              تعيين كأساسية
-                            </motion.button>
-                          )}
-                        </motion.li>
-                      );
-                    })}
-                  </AnimatePresence>
-                </motion.ul>
-              )}
-            </AnimatePresence>
-
-            <div className="flex flex-col gap-1.5 pt-2 border-t border-border-subtle">
-              <label className="font-sans text-xs font-bold text-primary-blue">وصف قصير للمهارة الأساسية</label>
-              <textarea
-                rows={3}
-                value={primaryDescription}
-                onChange={(e) => setPrimaryDescription(e.target.value)}
-                placeholder="مثال: أعلم المحادثة والقواعد للمبتدئين..."
-                className="w-full p-3 rounded-xl bg-surface-elevated border border-border-subtle font-sans text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary-blue resize-none transition-shadow focus:shadow-2xs"
-              />
-            </div>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-8 bg-surface-elevated border border-border-subtle rounded-2xl p-5 sm:p-7 shadow-2xs flex flex-col gap-6"
-        >
-          <div className="relative">
-            <Search className="w-4 h-4 text-text-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن مهارة..."
-              className="w-full h-11 pr-11 pl-4 rounded-xl bg-surface/60 border border-border-subtle font-sans text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary-blue transition-shadow focus:shadow-2xs"
-            />
+        <div className="flex items-center gap-4 shrink-0">
+          <div className="min-w-[85px] min-h-[60px] flex flex-col items-center justify-center gap-1">
+            <span
+              dir="ltr"
+              className="font-heading text-3xl sm:text-[34px] font-extrabold text-golden-yellow leading-none"
+            >
+              02:00
+            </span>
+            <span className="font-sans text-xs font-bold text-surface-elevated/90 leading-none">ساعتان مجاناً</span>
           </div>
 
-          <div className="flex flex-col divide-y divide-border-subtle">
-            {filteredCategories.map((category, catIdx) => (
-              <motion.div
-                key={category.id}
-                initial={{ opacity: 0, y: 22 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.75,
-                  delay: 0.25 + Math.min(catIdx * 0.14, 0.7),
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="py-5 first:pt-0 last:pb-0 flex flex-col gap-3 text-right"
+          <motion.div
+            animate={{ y: [0, -4, 0] }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            className="w-14 h-14 rounded-2xl bg-surface-elevated/10 flex items-center justify-center text-golden-yellow shrink-0"
+          >
+            <Gift className="w-8 h-8" />
+          </motion.div>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full"
+      >
+        <Search className="w-4 h-4 text-text-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="ابحث عن مهارة بالاسم..."
+          className="w-full h-11 pr-11 pl-4 rounded-xl bg-surface-elevated border border-border-subtle font-sans text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary-blue transition-all duration-200 focus:shadow-2xs"
+        />
+      </motion.div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_270px] gap-6 items-start">
+        <section className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <motion.h2
+              key={selectedCategoryId ?? "all-title"}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+              className="font-sans text-base font-bold text-primary-blue m-0"
+            >
+              {selectedCategoryId === null ? "المهارات المقترحة" : "المهارات المتاحة"}
+            </motion.h2>
+
+            {hasMoreSkills && (
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setShowAllSkills((prev) => !prev)}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-border-subtle bg-surface-elevated font-sans text-xs font-bold text-text-secondary hover:border-primary-blue hover:text-primary-blue transition-colors cursor-pointer"
               >
-                <h3 className="font-sans text-sm font-bold text-primary-blue m-0">{category.name}</h3>
-
-                <div className="flex flex-wrap gap-2.5">
-                  {category.skills.map((skillName) => {
-                    const active = isSelected(skillName);
-                    const isMain = primarySkill === skillName;
-
-                    return (
-                      <motion.button
-                        key={skillName}
-                        type="button"
-                        whileHover={{ y: -3, scale: 1.04 }}
-                        whileTap={{ scale: 0.95 }}
-                        transition={{ duration: 0.25 }}
-                        onClick={() =>
-                          onToggleSkill({
-                            categoryId: category.id,
-                            categoryName: category.name,
-                            skillName,
-                          })
-                        }
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-sans text-xs font-semibold transition-colors cursor-pointer border ${
-                          active
-                            ? "bg-primary-blue text-white border-primary-blue shadow-xs"
-                            : "bg-surface-elevated text-text-secondary border-border-subtle hover:border-primary-blue/40 hover:text-primary-blue"
-                        }`}
-                      >
-                        {isMain && (
-                          <motion.span
-                            initial={{ scale: 0.7 }}
-                            animate={{ scale: 1 }}
-                            transition={{ duration: 0.35 }}
-                            className="bg-golden-yellow text-primary-blue text-[10px] font-extrabold px-2 py-0.5 rounded-full"
-                          >
-                            أساسية
-                          </motion.span>
-                        )}
-                        <span>{skillName}</span>
-                        {active && (
-                          <motion.span
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                          >
-                            <Check className="w-3.5 h-3.5 shrink-0" />
-                          </motion.span>
-                        )}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            ))}
+                <span>{showAllSkills ? "عرض أقل" : `عرض الكل (${filteredSkills.length})`}</span>
+                <ChevronLeft
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${showAllSkills ? "-rotate-90" : ""}`}
+                />
+              </motion.button>
+            )}
           </div>
-        </motion.div>
+
+          <AnimatePresence mode="wait">
+            {displayedSkills.length === 0 ? (
+              <motion.div
+                key="empty-skills"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                className="rounded-2xl border border-border-subtle bg-surface-elevated p-10 text-center"
+              >
+                <p className="font-sans text-sm text-text-muted m-0">لا توجد مهارات مطابقة لبحثك حالياً.</p>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={`${selectedCategoryId ?? "all"}-${showAllSkills}`}
+                layout
+                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+              >
+                {displayedSkills.map((skill, idx) => {
+                  const isSelected = offeredSkills.some((s) => s.skillName === skill.title);
+                  return (
+                    <SkillSelectionCard
+                      key={skill.id}
+                      skill={skill}
+                      isSelected={isSelected}
+                      onToggle={handleCardToggle}
+                      index={idx}
+                    />
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+
+        <aside className="flex flex-col gap-5">
+          <CategoryFilterCard
+            categories={normalizedCategories}
+            totalCount={normalizedSkills.length}
+            selectedCategoryId={selectedCategoryId}
+            onSelectCategory={handleSelectCategory}
+          />
+
+          <SelectedSkillsSummaryCard
+            selectedSkills={formattedSelectedSkills}
+            primarySkillId={primarySkill}
+            onSetPrimary={onSelectPrimary}
+            onRemoveSkill={handleRemoveFromSummary}
+            primaryDescription={primaryDescription}
+            onDescriptionChange={setPrimaryDescription}
+            showDescription={true}
+          />
+        </aside>
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.85, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="pt-4 border-t border-border-subtle flex items-center justify-between gap-4"
+        transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3">
-          <motion.div
-            whileHover={offeredSkills.length > 0 ? { scale: 1.03, y: -2 } : {}}
-            whileTap={offeredSkills.length > 0 ? { scale: 0.97 } : {}}
+          <motion.button
+            type="button"
+            disabled={!canProceed}
+            whileHover={canProceed ? { scale: 1.03, y: -2 } : {}}
+            whileTap={canProceed ? { scale: 0.97 } : {}}
+            onClick={onNextStep}
+            className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl border-2 border-primary-blue bg-surface-elevated text-primary-blue font-sans text-xs sm:text-sm font-bold transition-colors duration-200 hover:!bg-primary-blue hover:!text-surface-elevated disabled:opacity-45 disabled:pointer-events-none cursor-pointer"
           >
-            <Button
-              type="button"
-              disabled={offeredSkills.length === 0}
-              onClick={onNextStep}
-              size="md"
-              className="bg-surface-elevated !text-[#0B2D7A] dark:!text-primary-blue border-2 border-[#0B2D7A] dark:border-primary-blue rounded-xl px-5 font-sans text-xs sm:text-sm font-bold hover:!bg-primary-blue hover:!text-white disabled:opacity-100 disabled:cursor-not-allowed gap-2"
-            >
-              <span>التالي: مهارات أريد تعلمها</span>
-              <ChevronLeft className="w-4 h-4 shrink-0 text-current" />
-            </Button>
-          </motion.div>
+            <span>التالي: مهارات أريد تعلمها</span>
+            <ChevronLeft className="w-4 h-4 shrink-0" />
+          </motion.button>
 
-          <span className="px-4 py-2 rounded-xl bg-surface text-text-muted font-sans text-xs font-semibold">رجوع</span>
+          {!canProceed && (
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="font-sans text-xs text-text-muted"
+            >
+              {!hasPrimarySkill ? "اختر مهارة أساسية للمتابعة" : "اكتب وصفاً قصيراً للمهارة الأساسية للمتابعة"}
+            </motion.span>
+          )}
         </div>
 
-        <span className="font-sans text-xs text-text-muted">الخطوة 1 من 2</span>
+        <span className="font-sans text-xs font-bold text-golden-yellow">الخطوة 1 من 2</span>
       </motion.div>
     </motion.div>
   );

@@ -11,7 +11,7 @@
 
 @theme {
   --font-sans: "Cairo", sans-serif;
-  --font-heading: "Firjar", "Cairo", sans-serif;
+  --font-heading: "Cairo", sans-serif;
 
   --color-bg-neutral: var(--bg-neutral);
   --color-surface: var(--surface);
@@ -137,6 +137,7 @@
   --accent-orange-80: #ffbe3bcc;
   --golden-yellow-80: #ffd14dcc;
 
+  --baby-blue: #1e293b;
   --surface: #1c1c2b;
   --surface-elevated: #26263a;
 
@@ -204,19 +205,16 @@
   padding-inline: var(--container-padding-x);
 }
 
-/* ==========================================================
-   دعم الوضع الليلي والنهاري والريسبونسف للطلبات والعروض
-   والخدمات والدروس والنوافذ المنبثقة
-   ========================================================== */
-
 :root[data-theme="dark"] main,
 .dark main,
 :root[data-theme="dark"] section,
 .dark section {
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
 }
 
-/* خلفية صفحة الطلبات والعروض وقسم الدعوة السفلي في الوضع الليلي */
 :root[data-theme="dark"] [class*="bg-[#FAF6E8]"],
 .dark [class*="bg-[#FAF6E8]"],
 :root[data-theme="dark"] [class*="bg-[#EEF4FC]"],
@@ -231,7 +229,6 @@
   color: var(--text-primary) !important;
 }
 
-/* الكروت والبطاقات البيضاء داخل الطلبات والعروض والخدمات والدروس */
 :root[data-theme="dark"] .bg-white,
 .dark .bg-white {
   background-color: var(--surface-elevated) !important;
@@ -239,7 +236,6 @@
   border-color: var(--border-subtle) !important;
 }
 
-/* الشرائط الداخلية الفاتحة داخل كروت الطلبات والعروض */
 :root[data-theme="dark"] [class*="bg-[#F9F7F0]"],
 .dark [class*="bg-[#F9F7F0]"],
 :root[data-theme="dark"] [class*="bg-[#F7F5EE]"],
@@ -253,7 +249,6 @@
   border-color: var(--border-subtle) !important;
 }
 
-/* النصوص الداكنة في الوضع الليلي لتصبح واضحة ومقروءة */
 :root[data-theme="dark"] [class*="text-[#12377F]"],
 .dark [class*="text-[#12377F]"],
 :root[data-theme="dark"] [class*="text-[#0B2D7A]"],
@@ -288,7 +283,6 @@
   color: var(--text-primary) !important;
 }
 
-/* الأزرار الثانوية ذات الخلفية البيضاء والحدود في الوضع الليلي */
 :root[data-theme="dark"] button.bg-white,
 .dark button.bg-white,
 :root[data-theme="dark"] a.bg-white,
@@ -298,7 +292,6 @@
   border-color: var(--border-strong) !important;
 }
 
-/* النوافذ المنبثقة (Modals / Dialogs / Popups) */
 :root[data-theme="dark"] [role="dialog"],
 .dark [role="dialog"],
 :root[data-theme="dark"] [aria-modal="true"],
@@ -308,7 +301,6 @@
   border-color: var(--border-subtle) !important;
 }
 
-/* تجاوب أفضل للشاشات الصغيرة والموبايل */
 @media (max-width: 640px) {
   [role="dialog"],
   [aria-modal="true"] {
@@ -317,11 +309,6 @@
     overflow-y: auto !important;
   }
 }
-
-/* ==========================================================
-   الوضع الليلي الخاص بالطلبات والعروض والاتفاقيات والنزاعات
-   (الوضع النهاري بدون أي تغيير)
-   ========================================================== */
 
 :root[data-theme="dark"] .swaps-page-shell,
 .dark .swaps-page-shell,
@@ -335,7 +322,6 @@
   color: var(--text-primary) !important;
 }
 
-/* خلفية الصفحة والحاويات البيج الفاتحة في الوضع الليلي */
 :root[data-theme="dark"] main[class*="bg-[#FAF6E8]"],
 .dark main[class*="bg-[#FAF6E8]"],
 :root[data-theme="dark"] section[class*="bg-[#FAF6E8]"],
@@ -350,7 +336,6 @@
   color: var(--text-primary) !important;
 }
 
-/* الأشرطة والشارات والأزرار الفاتحة داخل الكروت في الوضع الليلي */
 :root[data-theme="dark"] [class*="bg-[#F9F7F0]"],
 .dark [class*="bg-[#F9F7F0]"],
 :root[data-theme="dark"] [class*="bg-[#F7F5EE]"],
@@ -368,7 +353,6 @@
   color: var(--text-primary) !important;
 }
 
-/* تباين النصوص داخل الصفحة والبطاقات في الوضع الليلي */
 :root[data-theme="dark"] [class*="text-[#12377F]"],
 .dark [class*="text-[#12377F]"],
 :root[data-theme="dark"] [class*="text-[#0B2D7A]"],
@@ -395,7 +379,6 @@
   color: var(--text-secondary) !important;
 }
 
-/* النوافذ المنبثقة التابعة للطلبات والاتفاقيات والنزاعات */
 :root[data-theme="dark"] [role="dialog"],
 .dark [role="dialog"],
 :root[data-theme="dark"] [aria-modal="true"],
