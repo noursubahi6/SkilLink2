@@ -64,9 +64,9 @@ export default function SkillsCategoriesSection() {
                   dir="rtl"
                   className="flex min-h-[62px] flex-row items-center justify-between rounded-xl border border-border-subtle bg-surface-elevated px-5 py-3 text-sm font-bold text-text-secondary shadow-[0_3px_9px_rgba(27,48,82,.08)] transition hover:border-secondary-blue hover:shadow-md"
                 >
-                  
 
-                  
+
+
                   {/* Icon - RIGHT */}
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-baby-blue text-text-primary">
                     <Icon size={20} />

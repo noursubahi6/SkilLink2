@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -55,11 +54,7 @@ export default function HeroSection() {
       className="relative isolate overflow-hidden bg-bg-neutral"
       dir="rtl"
     >
-      <div className="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-baby-blue/70 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-baby-blue/50 blur-3xl" />
-
-      <div className="skillink-container relative grid grid-cols-1 items-center gap-10 py-section-y lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
-
+      <div className="skillink-container relative grid grid-cols-1 items-center gap-10 pt-section-y lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
         {/* النص - الجهة اليمنى */}
         <motion.div
           initial="hidden"
@@ -125,8 +120,14 @@ export default function HeroSection() {
           initial={{ opacity: 0, x: -25 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="order-2 mx-auto w-full max-w-[470px] lg:justify-self-start"
+          className="relative order-2 mx-auto w-full max-w-[470px] lg:justify-self-start"
         >
+          {/* الهالة الزرقاء الناعمة خلف الصورتين */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-6 -z-10 rounded-[36px] bg-gradient-to-tr from-[#DCE9FF]/60 via-[#EBF2FF]/75 to-[#D0E2FF]/50 blur-2xl"
+          />
+
           <div
             className="relative grid grid-cols-2 items-start gap-3 sm:gap-4"
             dir="ltr"
@@ -163,7 +164,7 @@ export default function HeroSection() {
                     }`}
                   >
                     {/* الصورة */}
-                    <div className="overflow-hidden rounded-xl border-[3px] border-surface-elevated bg-surface-elevated shadow-[0_5px_15px_rgba(11,45,122,0.12)]">
+                    <div className="overflow-hidden rounded-xl border-[3px] border-surface-elevated bg-surface-elevated shadow-[0_8px_24px_rgba(11,45,122,0.08)]">
                       <img
                         src={item.image}
                         alt={item.alt}
@@ -176,10 +177,16 @@ export default function HeroSection() {
                       whileHover={{ y: -3 }}
                       transition={{ duration: 0.25 }}
                       dir="rtl"
-                      className="mt-2 flex min-h-[58px] items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2 shadow-[0_3px_10px_rgba(11,45,122,0.10)]"
+                      className="mt-2 flex min-h-[58px] items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2 shadow-[0_4px_14px_rgba(11,45,122,0.06)]"
                     >
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-baby-blue text-primary-blue">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                            item.id === 'learning'
+                              ? 'bg-[#FFF5D6] text-[#B78103]'
+                              : 'bg-baby-blue text-primary-blue'
+                          }`}
+                        >
                           <Icon size={16} />
                         </span>
 
@@ -188,7 +195,7 @@ export default function HeroSection() {
                             {item.subtitle}:
                           </span>
 
-                          <span className="block truncate text-[10px] font-extrabold text-text-primary sm:text-[11px]">
+                          <span className="block truncate text-[10px] font-extrabold text-primary-blue sm:text-[11px]">
                             {item.title}
                           </span>
                         </div>

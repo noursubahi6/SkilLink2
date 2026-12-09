@@ -80,7 +80,7 @@ export default function TargetAudienceSection() {
     <section
       id="target-audience"
       dir="rtl"
-      className="bg-bg-neutral py-section-y"
+      className="bg-bg-neutral pb-section-y"
     >
       <div className="skillink-container">
 
