@@ -15,17 +15,15 @@ export default function RegisterButton({ isPending }) {
         variant="primary"
         size="lg"
         disabled={isPending}
-        className="w-full h-[40px] touch-manipulation transition-all duration-150 !rounded-[9px]"
+        className="w-full h-[40px] touch-manipulation transition-all duration-150 inline-flex items-center justify-center gap-2 !rounded-[9px]"
         style={{
           backgroundColor: "var(--primary-blue)",
           color: "#FFFFFF",
           boxShadow: "0 2px 5px rgba(18, 49, 125, 0.16)",
         }}
       >
-        <span>
-          {isPending ? "جاري إنشاء الحساب..." : "إنشاء الحساب وبدء الرحلة"}
-        </span>
-        <SkillLinkIcon name="ArrowLeft" size={18} />
+        <SkillLinkIcon name="ArrowRight" size={18} />
+        <span>{isPending ? "جاري إنشاء الحساب..." : "إنشاء الحساب وبدء الرحلة"}</span>
       </Button>
     </motion.div>
   );

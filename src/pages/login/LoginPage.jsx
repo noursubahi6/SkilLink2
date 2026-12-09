@@ -137,7 +137,6 @@ export default function LoginPage() {
       >
         {isPending && <BrandLoader overlay text="جاري تسجيل الدخول..." />}
 
-
         <LoginWelcome />
 
         {showError && (
@@ -208,10 +207,10 @@ export default function LoginPage() {
               variant="primary"
               size="lg"
               disabled={isPending}
-              className="w-full h-[42px] touch-manipulation transition-all duration-150 !rounded-[10px] !bg-primary-blue !text-white hover:opacity-95 shadow-sm active:brightness-90"
+              className="w-full h-[42px] touch-manipulation transition-all duration-150 inline-flex items-center justify-center gap-2 !rounded-[10px] !bg-primary-blue !text-white hover:opacity-95 shadow-sm active:brightness-90"
             >
+              <SkillLinkIcon name="LogIn" size={18} />
               <span>تسجيل الدخول</span>
-              <SkillLinkIcon name="ArrowLeft" size={18} />
             </Button>
           </motion.div>
         </form>
