@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import SectionHeader from '../../../components/ui/SectionHeader';
 import learningImage from '../../../assets/e8f3b0e7-8059-4d89-b1c6-24a9bcb36d88 1.svg';
 import designImage from '../../../assets/image 10.svg';
 
@@ -66,33 +67,24 @@ export default function HeroSection() {
           }}
           className="order-1 flex flex-col items-start text-right"
         >
-          <motion.span
-            variants={enter}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-baby-blue px-3 py-1.5 text-[11px] font-bold text-text-primary"
-          >
-            <span className="h-2 w-2 rounded-full bg-golden-yellow" />
-            منصة تبادل المهارات والخبرات
-          </motion.span>
-
-          <motion.h1
-            variants={enter}
-            className="m-0 max-w-[460px] font-heading text-[27px] font-extrabold leading-[1.4] text-text-primary sm:text-[32px]"
-          >
-            علّمني الإنجليزية وأصمّم لك
-            هويتك البصرية..
-            <span className="mt-1 block text-accent-orange">
-              علّم ما تتقنه، وتعلّم ما تحب!
-            </span>
-          </motion.h1>
-
-          <motion.p
-            variants={enter}
-            className="mt-3 max-w-[440px] text-[14px] leading-[1.65] text-text-muted sm:text-[15px]"
-          >
-            في مجتمع مهارة بمهارة، نؤمن أن لكل شخص معرفة تستحق المشاركة
-            ومهارات تستحق الاكتساب. تبادل خبراتك مع الآخرين، وكن معلماً
-            ومتعلماً في مجتمع واحد.
-          </motion.p>
+          <div className="w-full max-w-[460px]">
+            <SectionHeader
+              align="right"
+              size="md"
+              eyebrow={
+                <span className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-baby-blue px-3 py-1.5 text-[11px] font-bold text-text-primary">
+                  <span className="h-2 w-2 rounded-full bg-golden-yellow" />
+                  منصة تبادل المهارات والخبرات
+                </span>
+              }
+              title="علّمني الإنجليزية وأصمّم لك هويتك البصرية.."
+              highlightText="علّم ما تتقنه، وتعلّم ما تحب!"
+              highlightBlock={true}
+              highlightColor="var(--golden-yellow)"
+              titleColor="var(--primary-blue)"
+              description="في مجتمع مهارة بمهارة، نؤمن أن لكل شخص معرفة تستحق المشاركة ومهارات تستحق الاكتساب. تبادل خبراتك مع الآخرين، وكن معلماً ومتعلماً في مجتمع واحد."
+            />
+          </div>
 
           <motion.div
             variants={enter}

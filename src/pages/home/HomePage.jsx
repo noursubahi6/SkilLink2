@@ -18,7 +18,7 @@ export default function HomePage() {
   }, [hash]);
 
   return (
-    <main className="w-full overflow-hidden" dir="rtl">
+    <main className="w-full overflow-hidden " dir="rtl">
       <HeroSection />
       <HowItWorksSection />
       <SkillsCategoriesSection />
