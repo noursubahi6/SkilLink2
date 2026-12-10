@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
-import Eyebrow from "../../components/ui/Eyebrow";
 import SkillLinkIcon from "../../components/ui/SkillLinkIcon";
 import useLogin from "../../hooks/auth/useLogin";
 import { useAuthStore, selectIsLoggedIn } from "../../store/useAuthStore";

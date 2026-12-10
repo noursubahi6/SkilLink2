@@ -1,103 +1,40 @@
-import { motion } from "framer-motion";
-import { Scale, Ban, ShieldCheck } from "lucide-react";
-import SectionHeader from "../../../components/ui/SectionHeader";
-import PillarCard from "./PillarCard";
+import { motion } from 'framer-motion';
+import { Clock3, Plus, Search, Gift, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const gridVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.16,
-      delayChildren: 0.1,
-    },
-  },
-};
+const BANK_STEPS = [
+  { number: '01', label: 'قدّم مهاراتك', icon: Plus },
+  { number: '02', label: 'اكسب ساعات', icon: Clock3 },
+  { number: '03', label: 'تعلّم مهارة جديدة', icon: Search },
+];
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 28, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
-
-function TimeBankSection() {
-  const pillars = [
-    {
-      id: "equal-time",
-      icon: Scale,
-      title: "ساعة تعليم = ساعة تعلم",
-      description:
-        "المهارات متساوية في القيمة الجوهرية. ساعة يقضيها حرفي في تدريب الخياطة أو النجارة تعادل ساعة يقضيها مستشار مالي أو مبرمج سحابي.",
-      badgeText: "تحدي تحقيق توازن عادل",
-    },
-    {
-      id: "zero-fees",
-      icon: Ban,
-      title: "صفر مضاربات وأعباء",
-      description:
-        "تحرر تماماً من عوائق السيولة وحسابات الدفع الإلكتروني المعقدة. لا أحد يطلب منك بطاقة ائتمانية؛ رصيدك يُبنى فقط مما تشاركه من شغف ومعرفة مع رفاق المجتمع.",
-      badgeText: "اكتفاء ذاتي تشاركي",
-    },
-    {
-      id: "escrow-trust",
-      icon: ShieldCheck,
-      title: "توثيق وضمان معتمد",
-      description:
-        "كل اتفاقية تبادل تحظى بحماية تلقائية: يُحجز الرصيد في حساب وسيط (Escrow) ولا يُحرر في دفتر الحسابات إلا بعد مصادقة كلا الطرفين وتقييم تجربة الاستفادة.",
-      badgeText: "حفظ حقوق الجميع",
-    },
-  ];
-
+export default function TimeBankSection() {
   return (
-    <section className="py-section-y bg-surface-elevated">
-      <div className="skillink-container flex flex-col gap-[50px]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <SectionHeader
-            align="center"
-            title="كيف يعمل «بنك الساعات» دون مضاربات مالية؟"
-            description="أسسنا المنصة على مبدأ المساواة الزمنية: ساعة من وقتك في تعليم أي مهارة تعادل بالضبط ساعة من وقت خبير آخر. لا نعتمد المعايير الرأسمالية المجهدة بل نحتفي بالقيمة الإنسانية المتبادلة."
-          />
+    <section id="time-bank" dir="rtl" className="bg-bg-neutral py-section-y">
+      <div className="skillink-container grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
+        {/* النص يميناً */}
+        <motion.div initial={{ opacity: 0, x: 22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} className="order-1 text-right">
+          <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-golden-yellow/15 px-3 py-1 text-[10px] font-bold text-text-secondary"><Gift size={12} /> نظام قائم بساعة</span>
+          <h2 className="m-0 font-heading text-2xl font-extrabold leading-relaxed text-text-primary sm:text-3xl">وقتك هو رصيدك!</h2>
+          <p className="mt-2 max-w-[390px] text-xs leading-6 text-text-muted sm:text-sm">كل ساعة تقدمها في تعليم مهارة تتحول إلى رصيد يمكنك استخدامه لتعلم مهارات جديدة من الآخرين.</p>
+          <Link to="/hours-bank" className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-primary-blue px-5 text-[11px] font-bold text-white shadow-sm transition hover:-translate-y-0.5">اكتشف بنك الساعات <ArrowLeft size={14} /></Link>
         </motion.div>
 
-        <motion.div
-          variants={gridVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-[30px]"
-        >
-          {pillars.map((pillar) => (
-            <motion.div
-              key={pillar.id}
-              variants={cardVariants}
-              whileHover={{ y: -8, scale: 1.015 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-              className="h-full"
-            >
-              <PillarCard
-                icon={pillar.icon}
-                title={pillar.title}
-                description={pillar.description}
-                badgeText={pillar.badgeText}
-              />
-            </motion.div>
-          ))}
+        {/* مخطط بنك الساعات يساراً */}
+        <motion.div initial={{ opacity: 0, x: -22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} className="order-2 rounded-2xl bg-surface p-3 shadow-sm sm:p-4">
+          <div className="flex items-center justify-between rounded-xl bg-primary-blue px-4 py-3 text-white shadow-md sm:px-5 sm:py-4">
+            <span className="flex items-center gap-2 text-[10px] text-white/80"><Clock3 size={15} /> رصيدك الحالي</span>
+            <div className="text-left"><strong dir="ltr" className="block text-2xl font-extrabold sm:text-3xl">02:00</strong><span className="text-[9px] text-white/80">ساعة</span></div>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {BANK_STEPS.map((step) => {
+              const Icon = step.icon;
+              return <div key={step.number} className="flex min-h-[62px] flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-elevated px-1.5 py-2 text-center shadow-sm sm:min-h-[72px]"><span className="flex h-6 w-6 items-center justify-center rounded-md bg-baby-blue text-text-primary"><Icon size={13} /></span><span className="text-[9px] font-bold text-text-secondary">{step.number} - {step.label}</span></div>;
+            })}
+          </div>
+          <p className="mb-0 mt-2 text-center text-[9px] leading-5 text-text-muted">كل ساعة تخصصها لمشاركة مهاراتك، تمنحك رصيداً لتعلم مهارة جديدة.</p>
         </motion.div>
       </div>
     </section>
   );
 }
-
-export default TimeBankSection;

@@ -1,260 +1,222 @@
-import { motion } from "framer-motion";
-import Eyebrow from "../../../components/ui/Eyebrow";
-import SectionHeader from "../../../components/ui/SectionHeader";
-import Button from "../../../components/ui/Button";
-import SkillLinkIcon from "../../../components/ui/SkillLinkIcon";
-import StatCard from "../../../components/ui/StatCard";
-import HeroMetricsBar from "./HeroMetricsBar";
-import heroImg from "../../../assets/hero-exchange.png";
 
-// Brand mark used beside the Arabic network label.
-function ExchangeBrandMark() {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className="block w-full h-full"
-      fill="none"
-    >
-      <circle cx="32" cy="32" r="32" fill="#3929A8" />
-      <path
-        d="M37.5 12.5L51 26L37.5 39.5V31.5H24.5L18 25H37.5V12.5Z"
-        fill="white"
-      />
-      <path
-        d="M26.5 51.5L13 38L26.5 24.5V32.5H39.5L46 39H26.5V51.5Z"
-        fill="white"
-      />
-    </svg>
-  );
-}
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  Palette,
+  Code2,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.08,
-    },
+import learningImage from '../../../assets/e8f3b0e7-8059-4d89-b1c6-24a9bcb36d88 1.svg';
+import designImage from '../../../assets/image 10.svg';
+
+const exchanges = [
+  {
+    id: 'learning',
+    image: learningImage,
+    title: 'تطوير التطبيقات',
+    subtitle: 'تعلّم',
+    icon: Code2,
+    alt: 'تطوير التطبيقات والبرمجة',
   },
-};
+  {
+    id: 'design',
+    image: designImage,
+    title: 'تصميم الهوية البصرية',
+    subtitle: 'تصميم',
+    icon: Palette,
+    alt: 'تصميم الهوية البصرية',
+  },
+];
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 24 },
+const enter = {
+  hidden: { opacity: 0, y: 18 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.65,
+      duration: 0.7,
       ease: [0.22, 1, 0.36, 1],
     },
   },
 };
 
 export default function HeroSection() {
+  const [swapped, setSwapped] = useState(false);
+
+  const visibleExchanges = swapped
+    ? [...exchanges].reverse()
+    : exchanges;
+
   return (
     <section
-      className="relative isolate overflow-hidden bg-surface-elevated border-b border-border-subtle/60 shadow-[0_14px_34px_rgba(55,48,170,0.10)] mb-6"
-      style={{
-        backgroundImage: `
-          radial-gradient(
-            ellipse 48% 78% at 100% 0%,
-            rgba(124, 199, 255, 0.38) 0%,
-            rgba(124, 199, 255, 0.20) 38%,
-            rgba(124, 199, 255, 0.07) 66%,
-            transparent 100%
-          ),
-          radial-gradient(
-            ellipse 52% 78% at 0% 100%,
-            rgba(124, 199, 255, 0.40) 0%,
-            rgba(124, 199, 255, 0.21) 40%,
-            rgba(124, 199, 255, 0.07) 68%,
-            transparent 100%
-          )
-        `,
-      }}
+      className="relative isolate overflow-hidden bg-bg-neutral"
+      dir="rtl"
     >
-      {/* Animated blue glow in the top-right corner */}
-      <motion.div
-        aria-hidden="true"
-        animate={{
-          scale: [1, 1.08, 1],
-          opacity: [0.68, 0.92, 0.68],
-          x: [0, -10, 0],
-          y: [0, 8, 0],
-        }}
-        transition={{
-          duration: 9,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="pointer-events-none absolute -top-[230px] -right-[220px] w-[650px] h-[580px] rounded-[48%] blur-[75px] bg-[radial-gradient(ellipse,rgba(124,199,255,0.42)_0%,rgba(124,199,255,0.20)_48%,transparent_76%)]"
-      />
+      <div className="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-baby-blue/70 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-baby-blue/50 blur-3xl" />
 
-      {/* Animated blue glow in the bottom-left corner */}
-      <motion.div
-        aria-hidden="true"
-        animate={{
-          scale: [1.05, 1, 1.05],
-          opacity: [0.72, 0.96, 0.72],
-          x: [0, 12, 0],
-          y: [0, -8, 0],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="pointer-events-none absolute -bottom-[250px] -left-[230px] w-[700px] h-[600px] rounded-[48%] blur-[80px] bg-[radial-gradient(ellipse,rgba(124,199,255,0.44)_0%,rgba(124,199,255,0.21)_48%,transparent_76%)]"
-      />
+      <div className="skillink-container relative grid grid-cols-1 items-center gap-10 py-section-y lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
 
-      {/* Extra soft edge haze to keep the blue fade visible on all themes */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-[100px] right-0 w-[55%] h-[320px] rounded-full opacity-70 blur-[55px] bg-[radial-gradient(ellipse,rgba(174,222,255,0.40),transparent_70%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[130px] left-0 w-[55%] h-[350px] rounded-full opacity-75 blur-[60px] bg-[radial-gradient(ellipse,rgba(174,222,255,0.44),transparent_70%)]"
-      />
-
-      <div className="skillink-container relative z-10 py-10 lg:py-14">
-        <div className="grid grid-cols-1 xl:grid-cols-12 items-center gap-10 xl:gap-8">
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="w-full xl:col-span-7 flex flex-col items-start gap-6 py-2"
+        {/* النص - الجهة اليمنى */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            visible: {
+              transition: { staggerChildren: 0.13 },
+            },
+          }}
+          className="order-1 flex flex-col items-start text-right"
+        >
+          <motion.span
+            variants={enter}
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-subtle bg-baby-blue px-3 py-1.5 text-[11px] font-bold text-text-primary"
           >
-            <motion.div variants={fadeUpVariants} className="w-full">
-              <SectionHeader
-                align="right"
-                size="lg"
-                eyebrow={
-                  <Eyebrow color="var(--primary-blue)" showDot={false}>
-                    <span className="inline-flex items-center gap-2">
-                      <span className="inline-flex w-[19px] h-[19px] rounded-full overflow-hidden shrink-0">
-                        <ExchangeBrandMark />
-                      </span>
-                      <span>شبكة التبادل المعرفي التكافلي الأولى عربياً</span>
-                    </span>
-                  </Eyebrow>
-                }
-                title={
-                  <>
-                    علّمني الإنجليزية وأصمّم لك
-                    <br />
-                    هويتك البصرية..
-                  </>
-                }
-                highlightText="تبادل المهارات بلا مال!"
-                highlightBlock={true}
-                description="المنصة التشاركية الأولى التي تتيح لك تعلم ومشاركة المعرفة والخدمات الاحترافية دون الحاجة للنقود. كل ساعة تقدمها لتعليم غيرك تُسجّل لك كرصيد في «بنك الساعات» لتنفقها في تعلم أي مهارة ترغب بها بحرية كاملة وتكافؤ إنساني نبيل."
-              />
-            </motion.div>
+            <span className="h-2 w-2 rounded-full bg-golden-yellow" />
+            منصة تبادل المهارات والخبرات
+          </motion.span>
 
-            <motion.div
-              variants={fadeUpVariants}
-              className="flex flex-wrap items-center gap-4 sm:gap-6 pt-1"
+          <motion.h1
+            variants={enter}
+            className="m-0 max-w-[460px] font-heading text-[27px] font-extrabold leading-[1.4] text-text-primary sm:text-[32px]"
+          >
+            علّمني الإنجليزية وأصمّم لك
+            هويتك البصرية..
+            <span className="mt-1 block text-accent-orange">
+              علّم ما تتقنه، وتعلّم ما تحب!
+            </span>
+          </motion.h1>
+
+          <motion.p
+            variants={enter}
+            className="mt-3 max-w-[440px] text-[14px] leading-[1.65] text-text-muted sm:text-[15px]"
+          >
+            في مجتمع مهارة بمهارة، نؤمن أن لكل شخص معرفة تستحق المشاركة
+            ومهارات تستحق الاكتساب. تبادل خبراتك مع الآخرين، وكن معلماً
+            ومتعلماً في مجتمع واحد.
+          </motion.p>
+
+          <motion.div
+            variants={enter}
+            className="mt-5 flex flex-wrap items-center gap-3"
+          >
+            <Link
+              to="/discover"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-blue px-6 text-[12px] font-bold text-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
             >
-              <motion.div
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  to="/discover"
-                  variant="primary"
-                  size="md"
-                  className="h-[44px] px-6 rounded-[10px] font-bold hover:brightness-95 transition-all"
-                >
-                  <span>ابدأ التبادل الآن مجاناً</span>
-                  <SkillLinkIcon name="ArrowLeft" size={17} strokeWidth={2.3} />
-                </Button>
-              </motion.div>
+              سجل وابدأ التبادل
+              <ArrowLeft size={15} />
+            </Link>
 
-              <motion.div
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  to="/skills"
-                  variant="primary"
-                  size="md"
-                  className="h-[44px] px-7 rounded-[10px] font-bold hover:brightness-95 transition-all"
-                >
-                  اكتشف المهارات
-                </Button>
-              </motion.div>
-            </motion.div>
-
-            <motion.div variants={fadeUpVariants} className="w-full">
-              <HeroMetricsBar />
-            </motion.div>
+            <Link
+              to="/skills"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-primary-blue px-6 text-[12px] font-bold text-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+            >
+              اكتشف المهارات
+            </Link>
           </motion.div>
+        </motion.div>
 
-          <div className="w-full xl:col-span-5 flex flex-col gap-20">
-            <motion.div
-              initial={{ opacity: 0, x: -35, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{
-                duration: 0.75,
-                delay: 0.2,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+        {/* الصور - الجهة اليسرى */}
+        <motion.div
+          initial={{ opacity: 0, x: -25 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="order-2 mx-auto w-full max-w-[470px] lg:justify-self-start"
+        >
+          <div
+            className="relative grid grid-cols-2 items-start gap-3 sm:gap-4"
+            dir="ltr"
+          >
+            <AnimatePresence mode="popLayout">
+              {visibleExchanges.map((item, index) => {
+                const Icon = item.icon;
+
+                return (
+                  <motion.article
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: [0, -9, 0],
+                    }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{
+                      opacity: { duration: 0.4 },
+                      scale: { duration: 0.4 },
+                      layout: { duration: 0.6 },
+                      y: {
+                        duration: index === 0 ? 4.5 : 5.2,
+                        repeat: Infinity,
+                        repeatType: 'loop',
+                        ease: 'easeInOut',
+                        delay: index * 0.7,
+                      },
+                    }}
+                    className={`relative min-w-0 ${
+                      index === 0 ? 'mt-[18px]' : 'mt-0'
+                    }`}
+                  >
+                    {/* الصورة */}
+                    <div className="overflow-hidden rounded-xl border-[3px] border-surface-elevated bg-surface-elevated shadow-[0_5px_15px_rgba(11,45,122,0.12)]">
+                      <img
+                        src={item.image}
+                        alt={item.alt}
+                        className="h-[190px] w-full object-cover sm:h-[230px] lg:h-[255px]"
+                      />
+                    </div>
+
+                    {/* بطاقة المهارة */}
+                    <motion.div
+                      whileHover={{ y: -3 }}
+                      transition={{ duration: 0.25 }}
+                      dir="rtl"
+                      className="mt-2 flex min-h-[58px] items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-2 shadow-[0_3px_10px_rgba(11,45,122,0.10)]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-baby-blue text-primary-blue">
+                          <Icon size={16} />
+                        </span>
+
+                        <div className="min-w-0">
+                          <span className="block text-[9px] text-text-muted">
+                            {item.subtitle}:
+                          </span>
+
+                          <span className="block truncate text-[10px] font-extrabold text-text-primary sm:text-[11px]">
+                            {item.title}
+                          </span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+
+            {/* زر تبديل الصورتين */}
+            <motion.button
+              type="button"
+              onClick={() => setSwapped((value) => !value)}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              aria-label="تبديل الصورتين والمهارتين"
+              className="absolute left-1/2 top-[42%] z-20 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border-[3px] border-surface-elevated bg-primary-blue text-golden-yellow shadow-lg sm:h-12 sm:w-12"
             >
-              <motion.div
-                animate={{ y: [0, -9, 0] }}
-                transition={{
-                  duration: 4.5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                whileHover={{ scale: 1.02 }}
-                className="w-full rounded-2xl overflow-hidden bg-surface border border-border-subtle/80 shadow-[0_12px_30px_-8px_rgba(11,45,122,0.12)]"
+              <motion.span
+                animate={{ rotate: swapped ? 180 : 0 }}
+                transition={{ duration: 0.4 }}
               >
-                <img
-                  src={heroImg}
-                  alt="تبادل المهارات والمعرفة في Skil-Link"
-                  className="w-full h-[300px] sm:h-[360px] object-cover"
-                />
-              </motion.div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.65,
-                delay: 0.45,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
-            >
-              <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                <StatCard
-                  iconName="Gift"
-                  iconColor="var(--accent-orange)"
-                  label="رصيد ترحيبي مجاني"
-                  value="02:00 ساعة"
-                  valueColor="var(--ink-black)"
-                  reverseText={true}
-                />
-              </motion.div>
-
-              <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-                <StatCard
-                  iconName="Scale"
-                  iconColor="var(--primary-blue)"
-                  label="مبدأ العدالة التامة"
-                  value="ساعة = ساعة"
-                  valueColor="var(--ink-black)"
-                  reverseText={true}
-                />
-              </motion.div>
-            </motion.div>
+                <ArrowRightLeft size={21} />
+              </motion.span>
+            </motion.button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

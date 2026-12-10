@@ -1,31 +1,31 @@
-import { useLocation } from 'react-router-dom';
-import ActiveSeasonsSection from './components/ActiveSeasonsSection';
-import HeroSection from './components/HeroSection';
-import HomeCtaSection from './components/HomeCtaSection';
-import HowItWorksSection from './components/HowItWorksSection';
-import TargetAudienceSection from './components/TargetAudienceSection';
-import TimeBankSection from './components/TimeBankSection';
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import HeroSection from './components/HeroSection';
+import HowItWorksSection from './components/HowItWorksSection';
+import SkillsCategoriesSection from './components/SkillsCategoriesSection';
+import TimeBankSection from './components/TimeBankSection';
+import TargetAudienceSection from './components/TargetAudienceSection';
+import WhySkillinkSection from './components/WhySkillinkSection';
+import HomeCtaSection from './components/HomeCtaSection';
 
 export default function HomePage() {
   const { hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      const element = document.getElementById(hash.replace("#", ""));
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    }
+    if (!hash) return;
+    const element = document.getElementById(hash.replace('#', ''));
+    element?.scrollIntoView({ behavior: 'smooth' });
   }, [hash]);
+
   return (
-    <div className="w-full">
+    <main className="w-full overflow-hidden" dir="rtl">
       <HeroSection />
-      <TimeBankSection />
       <HowItWorksSection />
+      <SkillsCategoriesSection />
+      <TimeBankSection />
       <TargetAudienceSection />
-      <ActiveSeasonsSection />
+      <WhySkillinkSection />
       <HomeCtaSection />
-    </div>
+    </main>
   );
 }
